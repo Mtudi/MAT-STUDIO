@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c0f">
+  <meta name="description" content="MAT-STUDIO Python Workshop — learn Python by writing and running real code in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://esm.sh; connect-src 'self' https://cdn.jsdelivr.net https://esm.sh; worker-src 'self' blob:; img-src 'self' data: blob:; frame-src 'self' data: blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>MAT-STUDIO · Python Workshop</title>
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="MAT-STUDIO Python Workshop home">
+        <span class="brand-mark">M<span>.</span></span>
+        <span class="brand-copy"><strong>MAT-STUDIO</strong><small>PYTHON WORKSHOP</small></span>
+      </a>
+      <div class="topbar-meta">
+        <span class="runtime-pill"><i id="runtimeDot" class="status-dot"></i><span id="runtimeStatus">Preparing runtime…</span></span>
+        <span class="version-label">PYTHON IN YOUR BROWSER</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="course-panel" aria-label="Course lessons">
+        <div class="eyebrow">YOUR LEARNING PATH</div>
+        <div class="course-heading"><h1>Python, from zero.</h1><p>Learn by building, one small step at a time.</p></div>
+        <div class="progress-block">
+          <div class="progress-copy"><span>YOUR PROGRESS</span><strong id="progressText">0 / 3</strong></div>
+          <div class="progress-track"><span id="progressBar"></span></div>
+        </div>
+        <nav id="lessonList" class="lesson-list" aria-label="Lessons"></nav>
+        <div class="course-note"><span class="note-icon">↗</span><p>Your progress and code are saved on this device.</p></div>
+      </aside>
+
+      <section class="learning-panel">
+        <div class="lesson-heading">
+          <div><div class="eyebrow" id="lessonKicker">LESSON 01 · FOUNDATIONS</div><h2 id="lessonTitle">Your first Python program</h2><p id="lessonDescription">Make the computer follow your first instructions.</p></div>
+          <span class="lesson-tag" id="lessonTag">BEGINNER</span>
+        </div>
+
+        <div class="lesson-content">
+          <div class="lesson-explainer">
+            <div class="explainer-icon">01</div>
+            <div><strong id="conceptTitle">Start with print()</strong><p id="conceptText">The print() function displays information. Change the code, then run it to see what happens.</p></div>
+          </div>
+          <div class="task-strip"><span class="task-label">YOUR CHALLENGE</span><p id="challengeText">Change the name and age, then run the program.</p></div>
+        </div>
+
+        <section class="editor-card" aria-label="Python code editor">
+          <div class="panel-toolbar">
+            <div class="file-tab"><span class="python-icon">Py</span><span id="fileName">lesson_01.py</span><span class="unsaved-dot" id="savedIndicator" title="Saved locally"></span></div>
+            <div class="editor-tools"><span id="lineCount">1 line</span><button class="icon-button" id="resetCode" type="button" title="Reset lesson code">↺ <span>Reset</span></button></div>
+          </div>
+          <div id="editor" class="editor-host" aria-label="Python code editor"></div>
+          <div class="editor-footer"><span>PYTHON 3.14 · WEBASSEMBLY</span><span>CTRL + ENTER TO RUN</span></div>
+        </section>
+
+        <div class="action-row">
+          <button class="run-button" id="runCode" type="button"><span class="play-icon">▶</span> Run code</button>
+          <button class="check-button" id="checkChallenge" type="button">Check challenge <span>→</span></button>
+          <button class="stop-button" id="stopCode" type="button" disabled>Stop</button>
+        </div>
+
+        <div class="io-card">
+          <div class="io-tabs" role="tablist" aria-label="Run results">
+            <button class="io-tab active" id="outputTab" role="tab" aria-selected="true" aria-controls="outputPanel" type="button">OUTPUT <span class="tab-indicator"></span></button>
+            <button class="io-tab" id="previewTab" role="tab" aria-selected="false" aria-controls="previewPanel" type="button">APP PREVIEW</button>
+            <span class="io-spacer"></span><span class="io-live" id="runStatus">READY</span>
+          </div>
+          <section class="output-panel" id="outputPanel" role="tabpanel" aria-labelledby="outputTab">
+            <pre id="outputText" class="output-text" aria-live="polite">Your program output will appear here.</pre>
+            <p id="runtimeHint" class="runtime-hint">The first run downloads the Python runtime. Keep this tab open while it loads.</p>
+          </section>
+          <section class="preview-panel" id="previewPanel" role="tabpanel" aria-labelledby="previewTab" hidden>
+            <div class="preview-empty" id="previewEmpty"><span>▧</span><strong>No app preview yet</strong><p>Build a small HTML page in Python and call <code>show_html(your_html)</code> to display it here.</p></div>
+            <iframe id="appPreview" title="Your Python app preview" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe>
+          </section>
+        </div>
+
+        <div class="runtime-disclaimer"><span>ⓘ</span><p>This workshop runs Python locally in your browser using WebAssembly. It is designed for learning, not for running untrusted code as a secure server sandbox. Some system-level features and packages are not supported.</p></div>
+      </section>
+    </main>
+    <footer class="footer"><span>MAT-STUDIO · BUILT TO HELP YOU LEARN BY DOING</span><a href="../README.md">COURSE GUIDE ↗</a></footer>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

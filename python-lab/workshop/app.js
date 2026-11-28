@@ -1,0 +1,294 @@
+import { basicSetup, EditorView } from "https://esm.sh/codemirror@6.0.1";
+import { python } from "https://esm.sh/@codemirror/lang-python@6.2.1";
+import { oneDark } from "https://esm.sh/@codemirror/theme-one-dark@6.1.2";
+import { lessons } from "./lessons.js";
+
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "mat-studio-python-workshop:v1";
+const state = loadState();
+let currentLesson = lessons.find((lesson) => lesson.id === state.lessonId) || lessons[0];
+let editor;
+let worker;
+let runTimer;
+let currentMode = "run";
+let runInProgress = false;
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return {
+      lessonId: saved.lessonId || "lesson-01",
+      codeByLesson: saved.codeByLesson && typeof saved.codeByLesson === "object" ? saved.codeByLesson : {},
+      completed: Array.isArray(saved.completed) ? saved.completed : []
+    };
+  } catch {
+    return { lessonId: "lesson-01", codeByLesson: {}, completed: [] };
+  }
+}
+
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    $("savedIndicator").title = "Saved on this device";
+  } catch {
+    $("savedIndicator").title = "Browser storage is unavailable";
+  }
+}
+
+function activeCode() {
+  return editor ? editor.state.doc.toString() : (state.codeByLesson[currentLesson.id] || currentLesson.starter);
+}
+
+function updateProgress() {
+  const count = state.completed.length;
+  $("progressText").textContent = count + " / " + lessons.length;
+  $("progressBar").style.width = (count / lessons.length * 100) + "%";
+  document.querySelectorAll(".lesson-item").forEach((button) => {
+    const done = state.completed.includes(button.dataset.lessonId);
+    button.classList.toggle("completed", done);
+    button.querySelector(".lesson-number").textContent = done ? "✓" : lessons.find((lesson) => lesson.id === button.dataset.lessonId).number;
+  });
+}
+
+function renderLessonList() {
+  const list = $("lessonList");
+  list.replaceChildren();
+  lessons.forEach((lesson) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "lesson-item";
+    button.dataset.lessonId = lesson.id;
+    button.setAttribute("aria-current", lesson.id === currentLesson.id ? "step" : "false");
+    const number = document.createElement("span");
+    number.className = "lesson-number";
+    number.textContent = state.completed.includes(lesson.id) ? "✓" : lesson.number;
+    const copy = document.createElement("span");
+    copy.className = "lesson-item-copy";
+    const title = document.createElement("strong");
+    title.textContent = lesson.title;
+    const level = document.createElement("small");
+    level.textContent = lesson.level;
+    copy.append(title, level);
+    button.append(number, copy);
+    button.addEventListener("click", () => selectLesson(lesson.id));
+    list.append(button);
+  });
+  updateProgress();
+}
+
+function setOutput(text, isError = false, append = false) {
+  const output = $("outputText");
+  if (append) output.textContent += text;
+  else output.textContent = text;
+  output.classList.toggle("error", isError);
+}
+
+function switchTab(tab) {
+  const outputActive = tab === "output";
+  $("outputTab").classList.toggle("active", outputActive);
+  $("previewTab").classList.toggle("active", !outputActive);
+  $("outputTab").setAttribute("aria-selected", String(outputActive));
+  $("previewTab").setAttribute("aria-selected", String(!outputActive));
+  $("outputPanel").hidden = !outputActive;
+  $("previewPanel").hidden = outputActive;
+}
+
+function buildPreviewDocument(markup) {
+  const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';
+  const source = String(markup || "");
+  if (/<head[^>]*>/i.test(source)) return source.replace(/<head[^>]*>/i, (head) => head + policy);
+  if (/<html[^>]*>/i.test(source)) return source.replace(/<html[^>]*>/i, (html) => html + "<head>" + policy + "</head>");
+  return "<!doctype html><html><head><meta charset=\"utf-8\">" + policy + "</head><body>" + source + "</body></html>";
+}
+
+function showPreview(markup) {
+  const frame = $("appPreview");
+  const empty = $("previewEmpty");
+  if (!markup) {
+    frame.hidden = true;
+    empty.hidden = false;
+    frame.srcdoc = "";
+  } else {
+    frame.srcdoc = buildPreviewDocument(markup);
+    frame.hidden = false;
+    empty.hidden = true;
+  }
+}
+
+function setRuntimeStatus(label, status) {
+  $("runtimeStatus").textContent = label;
+  $("runtimeDot").className = "status-dot" + (status ? " " + status : "");
+}
+
+function setRunStatus(label, isRunning = false) {
+  $("runStatus").textContent = label;
+  $("runCode").disabled = isRunning;
+  $("checkChallenge").disabled = isRunning;
+  $("stopCode").disabled = !isRunning;
+  runInProgress = isRunning;
+}
+
+function createWorker() {
+  if (worker) worker.terminate();
+  worker = new Worker(new URL("./python-worker.js", import.meta.url), { type: "module" });
+  worker.addEventListener("message", (event) => {
+    const message = event.data || {};
+    if (message.type === "loading") {
+      setRuntimeStatus("Loading Python…", "");
+      $("runtimeHint").textContent = "Downloading the Python WebAssembly runtime. The first load can take a little while.";
+    } else if (message.type === "worker-ready") {
+      setRuntimeStatus("Worker ready", "");
+    } else if (message.type === "running") {
+      clearTimeout(runTimer);
+      runTimer = setTimeout(() => {
+        if (!runInProgress) return;
+        setOutput("Execution took too long. The Python worker was restarted.", true);
+        setRunStatus("TIME LIMIT", false);
+        createWorker();
+      }, 15000);
+    } else if (message.type === "stdout") {
+      setOutput(message.text, false, true);
+    } else if (message.type === "stderr") {
+      setOutput(message.text, true, true);
+    } else if (message.type === "result") {
+      setOutput(message.text + "\n", false, true);
+    } else if (message.type === "preview") {
+      showPreview(message.html);
+      if (message.html) switchTab("preview");
+    } else if (message.type === "python-error" || message.type === "runtime-error") {
+      setOutput(message.text || "Unknown Python error.", true, true);
+      $("runtimeHint").textContent = message.type === "runtime-error" ? "The Python runtime could not start. Check your connection and reload." : "Read the traceback above, find the line mentioned, and fix the cause.";
+      if (message.type === "runtime-error") setRuntimeStatus("Runtime error", "error");
+    } else if (message.type === "challenge-passed") {
+      if (!state.completed.includes(currentLesson.id)) state.completed.push(currentLesson.id);
+      persistState();
+      renderLessonList();
+      setOutput("✓ " + message.label + "\n", false, true);
+    } else if (message.type === "complete") {
+      clearTimeout(runTimer);
+      setRunStatus("FINISHED", false);
+    }
+  });
+  worker.addEventListener("error", (event) => {
+    clearTimeout(runTimer);
+    setOutput("Worker error: " + event.message, true);
+    setRuntimeStatus("Worker error", "error");
+    setRunStatus("ERROR", false);
+  });
+}
+
+function selectLesson(id) {
+  const next = lessons.find((lesson) => lesson.id === id);
+  if (!next || next.id === currentLesson.id) return;
+  state.codeByLesson[currentLesson.id] = activeCode();
+  currentLesson = next;
+  state.lessonId = id;
+  persistState();
+  renderLesson();
+}
+
+function renderLesson() {
+  $("lessonKicker").textContent = "LESSON " + currentLesson.number + " · " + currentLesson.level;
+  $("lessonTitle").textContent = currentLesson.title;
+  $("lessonDescription").textContent = currentLesson.description;
+  $("conceptTitle").textContent = currentLesson.conceptTitle;
+  $("conceptText").textContent = currentLesson.conceptText;
+  $("challengeText").textContent = currentLesson.challenge;
+  $("fileName").textContent = currentLesson.fileName;
+  $("lessonTag").textContent = currentLesson.level;
+  document.querySelectorAll(".lesson-item").forEach((button) => {
+    const active = button.dataset.lessonId === currentLesson.id;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "step" : "false");
+  });
+  const code = state.codeByLesson[currentLesson.id] || currentLesson.starter;
+  if (editor) editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: code } });
+  setOutput("Run your code to see the output here.");
+  showPreview("");
+  switchTab("output");
+  updateLineCount(code);
+  persistState();
+}
+
+function updateLineCount(code) {
+  const count = (code.match(/\n/g) || []).length + 1;
+  $("lineCount").textContent = count + (count === 1 ? " line" : " lines");
+}
+
+function runCode(mode) {
+  if (runInProgress) return;
+  currentMode = mode ? "check" : "run";
+  setOutput(mode ? "Running your code and checking the challenge…" : "Running Python…");
+  $("runtimeHint").textContent = "Execution happens in a browser worker. You can stop a long-running program.";
+  showPreview("");
+  switchTab("output");
+  setRunStatus(mode ? "CHECKING" : "RUNNING", true);
+  if (!worker) createWorker();
+  worker.postMessage({
+    type: "run",
+    mode: currentMode,
+    code: activeCode(),
+    check: currentLesson.check,
+    checkLabel: currentLesson.checkLabel
+  });
+}
+
+function stopCode() {
+  if (!runInProgress) return;
+  clearTimeout(runTimer);
+  setOutput("Execution stopped. The Python session was reset.", true);
+  setRunStatus("STOPPED", false);
+  createWorker();
+}
+
+function initEditor() {
+  editor = new EditorView({
+    doc: state.codeByLesson[currentLesson.id] || currentLesson.starter,
+    extensions: [
+      basicSetup,
+      python(),
+      oneDark,
+      EditorView.theme({
+        "&": { backgroundColor: "#101217", color: "#f1f3f7" },
+        ".cm-content": { caretColor: "#ff5267", padding: "14px 0" },
+        ".cm-cursor": { borderLeftColor: "#ff5267" },
+        ".cm-selectionBackground, ::selection": { backgroundColor: "#4a2630" },
+        ".cm-activeLine": { backgroundColor: "rgba(255,255,255,.035)" }
+      }),
+      EditorView.updateListener.of((update) => {
+        if (update.docChanged) {
+          state.codeByLesson[currentLesson.id] = update.state.doc.toString();
+          persistState();
+          updateLineCount(update.state.doc.toString());
+        }
+      })
+    ],
+    parent: $("editor")
+  });
+}
+
+function init() {
+  renderLessonList();
+  initEditor();
+  renderLesson();
+  $("runCode").addEventListener("click", () => runCode(false));
+  $("checkChallenge").addEventListener("click", () => runCode(true));
+  $("stopCode").addEventListener("click", stopCode);
+  $("resetCode").addEventListener("click", () => {
+    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: currentLesson.starter } });
+    state.codeByLesson[currentLesson.id] = currentLesson.starter;
+    persistState();
+    setOutput("Starter code restored.");
+  });
+  $("outputTab").addEventListener("click", () => switchTab("output"));
+  $("previewTab").addEventListener("click", () => switchTab("preview"));
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      runCode(false);
+    }
+  });
+  createWorker();
+}
+
+init();
