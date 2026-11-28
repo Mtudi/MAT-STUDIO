@@ -20,7 +20,8 @@ The app loads CodeMirror 6 from esm.sh and Pyodide from jsDelivr on first use. A
 - Real Python execution through Pyodide (CPython compiled to WebAssembly).
 - Dedicated module Web Worker so normal Python execution does not block the UI.
 - Captured stdout, stderr, final expression result, and Python tracebacks.
-- Three starter lessons with runnable code and assertion-based challenge checks.
+- Four starter lessons with runnable code and assertion-based challenge checks, including a dedicated `input()` lesson.
+- Browser input form for straightforward scripts: direct `input()` calls are detected before execution, values are collected, then supplied through Pyodide stdin.
 - Local progress and per-lesson code persistence using localStorage.
 - Isolated HTML preview through `show_html(markup)` in Python. Preview iframe has a sandbox and restrictive CSP.
 - Stop button terminates and recreates the worker if code runs too long.
@@ -50,7 +51,7 @@ Module Web Worker
 
 ## Current limits
 
-- `input()` is not interactive in this MVP.
+- Input is collected in a pre-run form rather than a live terminal. The current static analysis supports straightforward, sequential direct calls to the built-in `input()`; calls inside loops, branches, or functions may request values that are not reached or cannot handle an unknown number of repetitions.
 - Pyodide is not identical to a native server Python environment. Packages must have compatible WebAssembly wheels; threading, multiprocessing, sockets, and some OS integrations are limited or unavailable.
 - The Worker improves responsiveness but is **not a hardened security boundary**. Browser-executed code can still use available web APIs/network capabilities. Do not use this setup to execute hostile multi-tenant code or place secrets in the page.
 - The HTML preview is sandboxed from the parent page and has a restrictive CSP, but it is a display feature, not a substitute for a security-reviewed hosting sandbox.
@@ -63,9 +64,10 @@ Module Web Worker
 2. Wait for the Python runtime to become ready.
 3. Run `print("MAT-STUDIO works")` and confirm the output.
 4. Run `print(1 / 0)` and confirm a Python traceback is shown.
-5. Click **Check challenge** on each lesson and confirm progress changes only after its assertions pass.
-6. Run code that calls `show_html('<h1>Hello preview</h1>')` and confirm the preview appears in the isolated iframe.
-7. Reload and confirm code and lesson progress are restored.
-8. Run an infinite loop, press **Stop**, and confirm the UI remains responsive and a fresh worker can run code.
+5. Run a program using `input("Your name? ")`, enter a value in the browser input form, and confirm Python receives it. Test two sequential inputs and numeric conversion.
+6. Click **Check challenge** on each lesson and confirm progress changes only after its assertions pass.
+7. Run code that calls `show_html('<h1>Hello preview</h1>')` and confirm the preview appears in the isolated iframe.
+8. Reload and confirm code and lesson progress are restored.
+9. Run an infinite loop, press **Stop**, and confirm the UI remains responsive and a fresh worker can run code.
 
 These are manual checks to perform; do not interpret this checklist as evidence that they have already passed.
