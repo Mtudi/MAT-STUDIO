@@ -40,5 +40,19 @@ export const lessons = [
     starter: 'score = 85\n\nif score >= 50:\n    result = "passed"\nelse:\n    result = "retry"\n\nprint("Result:", result)',
     check: 'assert "score" in globals() and isinstance(score, (int, float)), "Create a numeric score."\nassert "result" in globals(), "Create result using an if/else statement."\nassert result in ("passed", "retry"), "Set result to passed or retry."',
     checkLabel: "Your decision logic works."
+  },
+  {
+    id: "lesson-04",
+    number: "04",
+    level: "INTERACTION",
+    title: "Ask the user with input()",
+    description: "Make your program respond to information typed by a person.",
+    conceptTitle: "Programs can ask questions",
+    conceptText: "input() pauses your program until you provide a value. It returns text, so convert it with int() or float() when you need a number.",
+    challenge: "Ask for a name, then greet that person. Try your own name before checking the challenge.",
+    fileName: "lesson_04.py",
+    starter: 'name = input("What is your name? ")\n\nprint(f"Hello, {name}!")',
+    check: 'assert "name" in globals() and isinstance(name, str) and name.strip(), "Enter a name using input()."',
+    checkLabel: "Your program collected a name and greeted the user."
   }
 ];

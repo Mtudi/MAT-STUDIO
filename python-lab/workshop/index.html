@@ -74,6 +74,11 @@
           </div>
           <section class="output-panel" id="outputPanel" role="tabpanel" aria-labelledby="outputTab">
             <pre id="outputText" class="output-text" aria-live="polite">Your program output will appear here.</pre>
+            <form id="inputForm" class="stdin-form" hidden>
+              <div class="stdin-heading"><strong>PROGRAM INPUT</strong><span id="inputCount">0 values</span></div>
+              <div id="inputFields" class="stdin-fields"></div>
+              <button class="stdin-submit" type="submit">Continue <span>→</span></button>
+            </form>
             <p id="runtimeHint" class="runtime-hint">The first run downloads the Python runtime. Keep this tab open while it loads.</p>
           </section>
           <section class="preview-panel" id="previewPanel" role="tabpanel" aria-labelledby="previewTab" hidden>

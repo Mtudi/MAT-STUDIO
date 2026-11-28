@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(path, root), "utf8");
 
 test("workshop has a real editor, run controls, output and preview", async () => {
   const html = await read("index.html");
-  for (const id of ["editor", "runCode", "checkChallenge", "stopCode", "outputText", "appPreview"]) {
+  for (const id of ["editor", "runCode", "checkChallenge", "stopCode", "outputText", "appPreview", "inputForm", "inputFields"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(html, /sandbox="allow-scripts"/);
@@ -22,6 +22,8 @@ test("Python execution is delegated to a Pyodide module worker", async () => {
   assert.match(worker, /runPythonAsync/);
   assert.match(worker, /setStdout/);
   assert.match(worker, /setStderr/);
+  assert.match(worker, /setStdin/);
+  assert.match(worker, /provide-inputs/);
 });
 
 test("progress is persisted locally and preview is sandboxed", async () => {
@@ -35,7 +37,7 @@ test("progress is persisted locally and preview is sandboxed", async () => {
 
 test("lessons include runnable starter code and assertion checks", async () => {
   const lessons = await read("lessons.js");
-  assert.equal((lessons.match(/id: "lesson-/g) || []).length, 3);
-  assert.equal((lessons.match(/check: '/g) || []).length, 3);
+  assert.equal((lessons.match(/id: "lesson-/g) || []).length, 4);
+  assert.equal((lessons.match(/check: '/g) || []).length, 4);
   assert.match(lessons, /assert /);
 });

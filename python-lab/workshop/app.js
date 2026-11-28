@@ -116,6 +116,38 @@ function showPreview(markup) {
   }
 }
 
+function renderInputForm(inputs) {
+  const form = $("inputForm");
+  const fields = $("inputFields");
+  fields.replaceChildren();
+  inputs.forEach((item, index) => {
+    const label = document.createElement("label");
+    label.className = "stdin-field";
+    const caption = document.createElement("span");
+    caption.textContent = item.prompt || "Input " + (index + 1);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.name = "python-input-" + index;
+    input.autocomplete = "off";
+    input.maxLength = 2000;
+    input.setAttribute("aria-label", caption.textContent);
+    label.append(caption, input);
+    fields.append(label);
+  });
+  $("inputCount").textContent = inputs.length + (inputs.length === 1 ? " value" : " values");
+  form.hidden = false;
+  fields.querySelector("input")?.focus();
+}
+
+function submitInputValues(event) {
+  event.preventDefault();
+  if (!worker || !runInProgress) return;
+  const values = [...$("inputFields").querySelectorAll("input")].map((input) => input.value);
+  $("inputForm").hidden = true;
+  worker.postMessage({ type: "provide-inputs", values });
+  $("runtimeHint").textContent = "Your answers were sent to Python. The program is continuing.";
+}
+
 function setRuntimeStatus(label, status) {
   $("runtimeStatus").textContent = label;
   $("runtimeDot").className = "status-dot" + (status ? " " + status : "");
@@ -139,11 +171,17 @@ function createWorker() {
     if (message.type === "loading") {
       setRuntimeStatus("Loading Python…", "");
       $("runtimeHint").textContent = "Downloading the Python WebAssembly runtime. The first load can take a little while.";
+    } else if (message.type === "input-plan") {
+      setOutput("Your Python program is waiting for input. Fill in the values below to continue.");
+      renderInputForm(message.inputs || []);
+      setRunStatus("INPUT REQUIRED", true);
+      $("runtimeHint").textContent = "Enter each requested value, then choose Continue. Input is supplied to Python in the order shown.";
     } else if (message.type === "worker-ready") {
       setRuntimeStatus("Ready to run", "");
     } else if (message.type === "ready") {
       setRuntimeStatus("Python ready", "ready");
     } else if (message.type === "running") {
+      $("inputForm").hidden = true;
       $("runStatus").textContent = "EXECUTING";
       clearTimeout(runTimer);
       runTimer = setTimeout(() => {
@@ -174,6 +212,7 @@ function createWorker() {
       renderLessonList();
       setOutput("✓ " + message.label + "\n", false, true);
     } else if (message.type === "complete") {
+      $("inputForm").hidden = true;
       clearTimeout(runTimer);
       if (runInProgress) setRunStatus("FINISHED", false);
     }
@@ -181,6 +220,7 @@ function createWorker() {
   worker.addEventListener("error", (event) => {
     clearTimeout(runTimer);
     const details = event.error?.stack || event.error?.message || event.message || [event.filename, event.lineno, event.colno].filter(Boolean).join(": ") || "The browser could not load the Python worker module.";
+    $("inputForm").hidden = true;
     setOutput("Worker error: " + details, true);
     setRuntimeStatus("Worker error", "error");
     setRunStatus("ERROR", false);
@@ -213,6 +253,7 @@ function renderLesson() {
   });
   const code = state.codeByLesson[currentLesson.id] || currentLesson.starter;
   if (editor) editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: code } });
+  $("inputForm").hidden = true;
   setOutput("Run your code to see the output here.");
   showPreview("");
   switchTab("output");
@@ -229,6 +270,7 @@ function runCode(mode) {
   if (runInProgress) return;
   currentMode = mode ? "check" : "run";
   setOutput("");
+  $("inputForm").hidden = true;
   $("runtimeHint").textContent = "Execution happens in a browser worker. You can stop a long-running program.";
   showPreview("");
   switchTab("output");
@@ -246,6 +288,7 @@ function runCode(mode) {
 function stopCode() {
   if (!runInProgress) return;
   clearTimeout(runTimer);
+  $("inputForm").hidden = true;
   setOutput("Execution stopped. The Python session was reset.", true);
   setRunStatus("STOPPED", false);
   createWorker();
@@ -281,6 +324,7 @@ function init() {
   renderLessonList();
   initEditor();
   renderLesson();
+  $("inputForm").addEventListener("submit", submitInputValues);
   $("runCode").addEventListener("click", () => runCode(false));
   $("checkChallenge").addEventListener("click", () => runCode(true));
   $("stopCode").addEventListener("click", stopCode);

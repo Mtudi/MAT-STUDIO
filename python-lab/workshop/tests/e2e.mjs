@@ -53,6 +53,15 @@ after(async () => {
   if (server) await new Promise((resolveClose) => server.close(resolveClose));
 });
 
+async function submitInputs(values) {
+  const form = page.locator("#inputForm");
+  await form.waitFor({ state: "visible", timeout: 15000 });
+  const fields = form.locator("input");
+  assert.equal(await fields.count(), values.length, "Unexpected number of input() prompts.");
+  for (let index = 0; index < values.length; index += 1) await fields.nth(index).fill(values[index]);
+  await form.locator('button[type="submit"]').click();
+}
+
 async function replaceEditor(code) {
   const editor = page.locator(".cm-content");
   await editor.click();
@@ -75,7 +84,22 @@ test("shows Python traceback on runtime errors", async () => {
 test("challenge checks update saved lesson progress", async () => {
   await page.locator("#resetCode").click();
   await page.locator("#checkChallenge").click();
-  await page.waitForFunction(() => document.querySelector("#progressText")?.textContent === "1 / 3");
+  await page.waitForFunction(() => document.querySelector("#progressText")?.textContent === "1 / 4");
+});
+
+test("input() collects a value and completes the interactive lesson challenge", async () => {
+  await page.locator('[data-lesson-id="lesson-04"]').click();
+  await page.locator("#checkChallenge").click();
+  await submitInputs(["Matudi"]);
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Hello, Matudi!"));
+  await page.waitForFunction(() => document.querySelector("#progressText")?.textContent === "2 / 4");
+});
+
+test("input() supports multiple sequential values and numeric conversion", async () => {
+  await replaceEditor('name = input("Your name? ")\nage = int(input("Your age? "))\nprint(f"{name}: {age + 1}")');
+  await page.locator("#runCode").click();
+  await submitInputs(["Ada", "36"]);
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Ada: 37"));
 });
 
 test("Python can render a real HTML app preview in the sandboxed iframe", async () => {
