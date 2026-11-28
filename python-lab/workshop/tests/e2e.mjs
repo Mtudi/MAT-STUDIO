@@ -43,15 +43,9 @@ before(async () => {
   page.on("requestfailed", (request) => browserDiagnostics.push("request: " + request.url() + " " + (request.failure()?.errorText || "")));
   page.on("pageerror", (error) => browserDiagnostics.push("pageerror: " + error.stack));
   await page.goto(baseUrl + "/index.html");
-  await page.waitForFunction(() => document.querySelector("#runtimeStatus")?.textContent !== "Preparing runtime…", null, { timeout: 30000 }).catch(() => {
-    throw new Error("Workshop app did not initialize. " + browserDiagnostics.join("\\n"));
+  await page.waitForFunction(() => document.querySelector(".cm-content") && document.querySelector("#runtimeStatus")?.textContent === "Ready to run", null, { timeout: 30000 }).catch(() => {
+    throw new Error("Workshop UI or worker did not initialize. " + browserDiagnostics.join("\\n"));
   });
-  await page.waitForFunction(() => {
-    const status = document.querySelector("#runtimeStatus")?.textContent;
-    return ["Python ready", "Runtime error", "Worker error"].includes(status);
-  }, null, { timeout: 90000 });
-  const status = await page.locator("#runtimeStatus").textContent();
-  assert.equal(status, "Python ready", "Python runtime did not initialize: " + await page.locator("#outputText").textContent() + " " + browserDiagnostics.join("\\n"));
 });
 
 after(async () => {
@@ -69,7 +63,7 @@ async function replaceEditor(code) {
 test("runs real Python and displays stdout", async () => {
   await replaceEditor('print("MAT-STUDIO works")');
   await page.locator("#runCode").click();
-  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("MAT-STUDIO works"));
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("MAT-STUDIO works"), null, { timeout: 120000 });
 });
 
 test("shows Python traceback on runtime errors", async () => {
@@ -96,11 +90,7 @@ test("code survives reload on the same device", async () => {
   const saved = 'print("saved across reload")';
   await replaceEditor(saved);
   await page.reload();
-  await page.waitForFunction(() => {
-    const status = document.querySelector("#runtimeStatus")?.textContent;
-    return ["Python ready", "Runtime error", "Worker error"].includes(status);
-  }, null, { timeout: 120000 });
-  assert.equal(await page.locator("#runtimeStatus").textContent(), "Python ready");
+  await page.waitForFunction(() => document.querySelector(".cm-content") && document.querySelector("#runtimeStatus")?.textContent === "Ready to run", null, { timeout: 30000 });
   const restored = await page.locator(".cm-content").textContent();
   assert.equal(restored, saved);
 });
@@ -108,9 +98,15 @@ test("code survives reload on the same device", async () => {
 test("Stop terminates a long-running worker without freezing the UI", async () => {
   await replaceEditor("while True:\n    pass");
   await page.locator("#runCode").click();
-  await page.locator("#stopCode").waitFor({ state: "visible" });
-  await page.waitForFunction(() => !document.querySelector("#stopCode")?.disabled, null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector("#runStatus")?.textContent === "EXECUTING", null, { timeout: 120000 });
   await page.locator("#stopCode").click();
   await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Execution stopped"));
   assert.equal(await page.locator("#runCode").isEnabled(), true);
+});
+
+test("mobile layout stays within the viewport and key controls expose accessible labels", async () => {
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(width <= 1, "Page has unexpected horizontal overflow: " + width + "px");
+  assert.equal(await page.locator("#outputText").getAttribute("aria-live"), "polite");
+  assert.equal(await page.locator("#appPreview").getAttribute("title"), "Your Python app preview");
 });

@@ -139,9 +139,12 @@ function createWorker() {
     if (message.type === "loading") {
       setRuntimeStatus("Loading Python…", "");
       $("runtimeHint").textContent = "Downloading the Python WebAssembly runtime. The first load can take a little while.";
+    } else if (message.type === "worker-ready") {
+      setRuntimeStatus("Ready to run", "");
     } else if (message.type === "ready") {
       setRuntimeStatus("Python ready", "ready");
     } else if (message.type === "running") {
+      $("runStatus").textContent = "EXECUTING";
       clearTimeout(runTimer);
       runTimer = setTimeout(() => {
         if (!runInProgress) return;

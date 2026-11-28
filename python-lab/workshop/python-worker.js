@@ -2,12 +2,18 @@ import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyod
 
 let pyodidePromise;
 let pyodideInstance;
+let runtimeReady = false;
 
 async function getRuntime() {
   if (!pyodidePromise) {
+    self.postMessage({ type: "loading" });
     pyodidePromise = loadPyodide();
   }
   pyodideInstance = await pyodidePromise;
+  if (!runtimeReady) {
+    runtimeReady = true;
+    self.postMessage({ type: "ready" });
+  }
   return pyodideInstance;
 }
 
@@ -62,8 +68,4 @@ self.onmessage = async (event) => {
   }
 };
 
-getRuntime().then(() => {
-  self.postMessage({ type: "ready" });
-}).catch((error) => {
-  self.postMessage({ type: "runtime-error", text: error && error.message ? error.message : String(error) });
-});
+self.postMessage({ type: "worker-ready" });
