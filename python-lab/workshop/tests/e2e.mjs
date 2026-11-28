@@ -11,6 +11,7 @@ let server;
 let browser;
 let page;
 let baseUrl;
+const browserDiagnostics = [];
 
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -38,14 +39,19 @@ before(async () => {
   baseUrl = "http://127.0.0.1:" + server.address().port;
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  page.on("pageerror", (error) => console.error("PAGE ERROR:", error.message));
+  page.on("console", (message) => { if (message.type() === "error") browserDiagnostics.push("console: " + message.text()); });
+  page.on("requestfailed", (request) => browserDiagnostics.push("request: " + request.url() + " " + (request.failure()?.errorText || "")));
+  page.on("pageerror", (error) => browserDiagnostics.push("pageerror: " + error.stack));
   await page.goto(baseUrl + "/index.html");
+  await page.waitForFunction(() => document.querySelector("#runtimeStatus")?.textContent !== "Preparing runtime…", null, { timeout: 30000 }).catch(() => {
+    throw new Error("Workshop app did not initialize. " + browserDiagnostics.join("\\n"));
+  });
   await page.waitForFunction(() => {
     const status = document.querySelector("#runtimeStatus")?.textContent;
     return ["Python ready", "Runtime error", "Worker error"].includes(status);
-  }, null, { timeout: 120000 });
+  }, null, { timeout: 90000 });
   const status = await page.locator("#runtimeStatus").textContent();
-  assert.equal(status, "Python ready", "Python runtime did not initialize: " + await page.locator("#outputText").textContent());
+  assert.equal(status, "Python ready", "Python runtime did not initialize: " + await page.locator("#outputText").textContent() + " " + browserDiagnostics.join("\\n"));
 });
 
 after(async () => {

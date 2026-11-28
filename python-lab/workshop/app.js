@@ -177,7 +177,8 @@ function createWorker() {
   });
   worker.addEventListener("error", (event) => {
     clearTimeout(runTimer);
-    setOutput("Worker error: " + event.message, true);
+    const details = event.error?.stack || event.error?.message || event.message || [event.filename, event.lineno, event.colno].filter(Boolean).join(": ") || "The browser could not load the Python worker module.";
+    setOutput("Worker error: " + details, true);
     setRuntimeStatus("Worker error", "error");
     setRunStatus("ERROR", false);
   });
