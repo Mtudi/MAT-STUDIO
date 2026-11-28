@@ -61,4 +61,8 @@ self.onmessage = async (event) => {
   }
 };
 
-self.postMessage({ type: "worker-ready" });
+getRuntime().then(() => {
+  self.postMessage({ type: "ready" });
+}).catch((error) => {
+  self.postMessage({ type: "runtime-error", text: error && error.message ? error.message : String(error) });
+});

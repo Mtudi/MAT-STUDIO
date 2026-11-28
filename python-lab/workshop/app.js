@@ -44,6 +44,7 @@ function updateProgress() {
   $("progressText").textContent = count + " / " + lessons.length;
   $("progressBar").style.width = (count / lessons.length * 100) + "%";
   document.querySelectorAll(".lesson-item").forEach((button) => {
+    button.disabled = runInProgress;
     const done = state.completed.includes(button.dataset.lessonId);
     button.classList.toggle("completed", done);
     button.querySelector(".lesson-number").textContent = done ? "✓" : lessons.find((lesson) => lesson.id === button.dataset.lessonId).number;
@@ -125,6 +126,7 @@ function setRunStatus(label, isRunning = false) {
   $("runCode").disabled = isRunning;
   $("checkChallenge").disabled = isRunning;
   $("stopCode").disabled = !isRunning;
+  document.querySelectorAll(".lesson-item").forEach((button) => { button.disabled = isRunning; });
   runInProgress = isRunning;
 }
 
@@ -136,8 +138,8 @@ function createWorker() {
     if (message.type === "loading") {
       setRuntimeStatus("Loading Python…", "");
       $("runtimeHint").textContent = "Downloading the Python WebAssembly runtime. The first load can take a little while.";
-    } else if (message.type === "worker-ready") {
-      setRuntimeStatus("Worker ready", "");
+    } else if (message.type === "ready") {
+      setRuntimeStatus("Python ready", "ready");
     } else if (message.type === "running") {
       clearTimeout(runTimer);
       runTimer = setTimeout(() => {

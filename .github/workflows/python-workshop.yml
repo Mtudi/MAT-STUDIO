@@ -1,0 +1,38 @@
+name: Python Workshop checks
+
+on:
+  push:
+    branches:
+      - python-zero-to-builder
+    paths:
+      - "python-lab/workshop/**"
+      - ".github/workflows/python-workshop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workshop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.55.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check JavaScript syntax
+        working-directory: python-lab/workshop
+        run: |
+          node --check app.js
+          node --check lessons.js
+          node --check python-worker.js
+          node --check tests/smoke.mjs
+          node --check tests/e2e.mjs
+      - name: Run workshop smoke and browser tests
+        working-directory: python-lab/workshop
+        run: node --test tests/smoke.mjs tests/e2e.mjs
