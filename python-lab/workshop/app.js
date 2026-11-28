@@ -126,6 +126,7 @@ function setRunStatus(label, isRunning = false) {
   $("runCode").disabled = isRunning;
   $("checkChallenge").disabled = isRunning;
   $("stopCode").disabled = !isRunning;
+  $("resetCode").disabled = isRunning;
   document.querySelectorAll(".lesson-item").forEach((button) => { button.disabled = isRunning; });
   runInProgress = isRunning;
 }
@@ -160,7 +161,10 @@ function createWorker() {
     } else if (message.type === "python-error" || message.type === "runtime-error") {
       setOutput(message.text || "Unknown Python error.", true, true);
       $("runtimeHint").textContent = message.type === "runtime-error" ? "The Python runtime could not start. Check your connection and reload." : "Read the traceback above, find the line mentioned, and fix the cause.";
-      if (message.type === "runtime-error") setRuntimeStatus("Runtime error", "error");
+      if (message.type === "runtime-error") {
+        setRuntimeStatus("Runtime error", "error");
+        setRunStatus("ERROR", false);
+      }
     } else if (message.type === "challenge-passed") {
       if (!state.completed.includes(currentLesson.id)) state.completed.push(currentLesson.id);
       persistState();
@@ -168,7 +172,7 @@ function createWorker() {
       setOutput("✓ " + message.label + "\n", false, true);
     } else if (message.type === "complete") {
       clearTimeout(runTimer);
-      setRunStatus("FINISHED", false);
+      if (runInProgress) setRunStatus("FINISHED", false);
     }
   });
   worker.addEventListener("error", (event) => {
@@ -220,7 +224,7 @@ function updateLineCount(code) {
 function runCode(mode) {
   if (runInProgress) return;
   currentMode = mode ? "check" : "run";
-  setOutput(mode ? "Running your code and checking the challenge…" : "Running Python…");
+  setOutput("");
   $("runtimeHint").textContent = "Execution happens in a browser worker. You can stop a long-running program.";
   showPreview("");
   switchTab("output");

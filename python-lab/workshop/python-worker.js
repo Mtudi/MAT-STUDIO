@@ -58,6 +58,7 @@ self.onmessage = async (event) => {
       type: "runtime-error",
       text: error && error.message ? error.message : String(error)
     });
+    self.postMessage({ type: "complete" });
   }
 };
 
