@@ -53,6 +53,10 @@ These are engineering skills for the coding agent, not substitutes for learning 
 - [caneff/agent-skills — setup-python-repo](https://github.com/caneff/agent-skills/blob/main/setup-python-repo/SKILL.md) — repeatable repository setup with uv, Ruff, ty, pytest, pre-commit, and GitHub Actions.
 - Our project-specific mentor instructions live in [python-mentor](../.agents/skills/python-mentor/SKILL.md).
 
+## Interactive workshop
+
+Open the [MAT-STUDIO Python Workshop](workshop/) for a real browser-based Python editor, Pyodide execution, output and traceback panel, HTML app preview, lesson challenges, and locally saved progress. See its [README](workshop/README.md) for setup and current limitations.
+
 ## First lesson
 
 Start at [Lesson 01 — Your first Python program](lessons/01-first-program.md). For the runnable browser notebook, [open Lesson 01 in Google Colab](https://colab.research.google.com/github/Mtudi/MAT-STUDIO/blob/python-zero-to-builder/python-lab/notebooks/lesson01.ipynb).

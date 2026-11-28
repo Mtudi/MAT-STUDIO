@@ -40,11 +40,12 @@ before(async () => {
   page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.on("pageerror", (error) => console.error("PAGE ERROR:", error.message));
   await page.goto(baseUrl + "/index.html");
-  await page.waitForFunction(
-    () => document.querySelector("#runtimeStatus")?.textContent === "Python ready",
-    null,
-    { timeout: 120000 }
-  );
+  await page.waitForFunction(() => {
+    const status = document.querySelector("#runtimeStatus")?.textContent;
+    return ["Python ready", "Runtime error", "Worker error"].includes(status);
+  }, null, { timeout: 120000 });
+  const status = await page.locator("#runtimeStatus").textContent();
+  assert.equal(status, "Python ready", "Python runtime did not initialize: " + await page.locator("#outputText").textContent());
 });
 
 after(async () => {
@@ -89,11 +90,11 @@ test("code survives reload on the same device", async () => {
   const saved = 'print("saved across reload")';
   await replaceEditor(saved);
   await page.reload();
-  await page.waitForFunction(
-    () => document.querySelector("#runtimeStatus")?.textContent === "Python ready",
-    null,
-    { timeout: 120000 }
-  );
+  await page.waitForFunction(() => {
+    const status = document.querySelector("#runtimeStatus")?.textContent;
+    return ["Python ready", "Runtime error", "Worker error"].includes(status);
+  }, null, { timeout: 120000 });
+  assert.equal(await page.locator("#runtimeStatus").textContent(), "Python ready");
   const restored = await page.locator(".cm-content").textContent();
   assert.equal(restored, saved);
 });
