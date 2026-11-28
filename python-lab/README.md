@@ -43,9 +43,19 @@ A realistic target is 12–20 weeks at around 45–90 minutes on most days. Prog
 - FastAPI for backend/API projects
 - SQLite first, PostgreSQL when the project needs it
 
+## Curated AI-agent skills
+
+These are engineering skills for the coding agent, not substitutes for learning the language. We use only the relevant skill for the task instead of installing everything indiscriminately.
+
+- [Paldom/python-skills](https://github.com/Paldom/python-skills) — focused skills for Ruff, typing, pytest, packaging, releases, CI, pre-commit, and supply-chain security.
+- [wshobson/agents](https://github.com/wshobson/agents) — deeper patterns for Python performance, project structure, async code, error handling, design patterns, and type safety.
+- [gvre/skills — python-developer](https://github.com/gvre/skills/blob/main/python-developer/SKILL.md) — modern Python engineering workflow with uv, Ruff, type checking, pytest, packaging, and code review.
+- [caneff/agent-skills — setup-python-repo](https://github.com/caneff/agent-skills/blob/main/setup-python-repo/SKILL.md) — repeatable repository setup with uv, Ruff, ty, pytest, pre-commit, and GitHub Actions.
+- Our project-specific mentor instructions live in [python-mentor](../.agents/skills/python-mentor/SKILL.md).
+
 ## First lesson
 
-Start at [Lesson 01 — Your first Python program](lessons/01-first-program.md).
+Start at [Lesson 01 — Your first Python program](lessons/01-first-program.md). For the runnable browser notebook, [open Lesson 01 in Google Colab](https://colab.research.google.com/github/Mtudi/MAT-STUDIO/blob/python-zero-to-builder/python-lab/notebooks/lesson01.ipynb).
 
 ## Ground rules
 
