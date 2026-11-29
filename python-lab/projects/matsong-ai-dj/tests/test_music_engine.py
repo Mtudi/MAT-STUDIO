@@ -105,6 +105,7 @@ def test_build_playlist_selects_unique_tracks_and_respects_limit() -> None:
     assert len({track["id"] for track in playlist}) == 2
     assert all("match_score" in track for track in playlist)
     assert {track["id"] for track in playlist} == {"focus-a", "focus-b"}
+    assert playlist == build_playlist(tracks, "Focus", limit=2)
 
 
 def test_build_playlist_handles_empty_and_single_track() -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 from collections.abc import Sequence
+from functools import partial
 from typing import Any
 
 KEY_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
@@ -107,6 +108,18 @@ def key_compatibility(left: str | None, right: str | None) -> float:
     )
 
 
+def _transition_cost(
+    previous: dict[str, Any], candidate: dict[str, Any]
+) -> float:
+    tempo_gap = min(
+        abs(float(previous["tempo_bpm"]) - float(candidate["tempo_bpm"])) / 60.0,
+        1.0,
+    )
+    energy_gap = abs(float(previous["energy"]) - float(candidate["energy"]))
+    key_cost = 1.0 - key_compatibility(previous.get("key"), candidate.get("key"))
+    return tempo_gap * 0.45 + energy_gap * 0.35 + key_cost * 0.20
+
+
 def analyze_audio(audio_bytes: bytes, filename: str) -> dict[str, Any]:
     """Analyze up to 90 seconds of an uploaded track in memory."""
     if not audio_bytes:
@@ -207,16 +220,7 @@ def build_playlist(
     while selected:
         previous = ordered[-1]
 
-        def transition_cost(candidate: dict[str, Any]) -> float:
-            tempo_gap = min(
-                abs(float(previous["tempo_bpm"]) - float(candidate["tempo_bpm"])) / 60.0,
-                1.0,
-            )
-            energy_gap = abs(float(previous["energy"]) - float(candidate["energy"]))
-            key_cost = 1.0 - key_compatibility(previous.get("key"), candidate.get("key"))
-            return tempo_gap * 0.45 + energy_gap * 0.35 + key_cost * 0.20
-
-        next_track = min(selected, key=transition_cost)
+        next_track = min(selected, key=partial(_transition_cost, previous))
         selected.remove(next_track)
         ordered.append(next_track)
 
