@@ -1,0 +1,38 @@
+name: MATSONG AI DJ checks
+
+on:
+  push:
+    branches:
+      - python-zero-to-builder
+    paths:
+      - "python-lab/projects/matsong-ai-dj/**"
+      - ".github/workflows/matsong-ai-dj.yml"
+  pull_request:
+    paths:
+      - "python-lab/projects/matsong-ai-dj/**"
+      - ".github/workflows/matsong-ai-dj.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: python-lab/projects/matsong-ai-dj
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: python-lab/projects/matsong-ai-dj/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Ruff lint
+        run: python -m ruff check .
+      - name: Python tests
+        run: python -m pytest -q

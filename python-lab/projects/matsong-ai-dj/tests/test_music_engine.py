@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import pytest
+
+from music_engine import (
+    ACTIVITY_PRESETS,
+    AudioAnalysisError,
+    analyze_audio,
+    build_playlist,
+    estimate_key,
+    key_compatibility,
+    score_track,
+)
+
+
+def make_track(
+    track_id: str,
+    *,
+    bpm: float = 110,
+    energy: float = 0.5,
+    brightness: float = 0.5,
+    key: str = "C major",
+) -> dict[str, object]:
+    return {
+        "id": track_id,
+        "name": track_id,
+        "tempo_bpm": bpm,
+        "energy": energy,
+        "brightness": brightness,
+        "key": key,
+    }
+
+
+def test_activity_presets_have_documented_targets() -> None:
+    assert set(ACTIVITY_PRESETS) == {"Focus", "Workout", "Chill", "Balanced"}
+    assert all(0 <= float(preset["energy"]) <= 1 for preset in ACTIVITY_PRESETS.values())
+
+
+def test_estimate_key_rejects_invalid_chroma_profiles() -> None:
+    with pytest.raises(ValueError, match="12 values"):
+        estimate_key([0.1, 0.2])
+    with pytest.raises(ValueError, match="finite"):
+        estimate_key([float("inf")] + [0.0] * 11)
+
+
+def test_key_compatibility_rewards_same_and_relative_keys() -> None:
+    assert key_compatibility("C major", "C major") == 1.0
+    assert key_compatibility("C major", "A minor") == 0.85
+    assert key_compatibility("C major", "F# minor") < 0.5
+    assert key_compatibility(None, "C major") == 0.5
+
+
+def test_score_track_prefers_target_energy_and_tempo() -> None:
+    workout_target = make_track("target", bpm=138, energy=0.78, brightness=0.62)
+    slow_track = make_track("slow", bpm=70, energy=0.12, brightness=0.2)
+    assert score_track(workout_target, "Workout") > score_track(slow_track, "Workout")
+
+
+def test_score_track_rejects_unknown_activity() -> None:
+    with pytest.raises(ValueError, match="Unknown activity"):
+        score_track(make_track("x"), "Party")
+
+
+def test_build_playlist_selects_unique_tracks_and_respects_limit() -> None:
+    tracks = [
+        make_track("focus-a", bpm=94, energy=0.25, key="C major"),
+        make_track("focus-b", bpm=98, energy=0.29, key="G major"),
+        make_track("workout", bpm=160, energy=0.95, key="F# minor"),
+        make_track("focus-a", bpm=94, energy=0.25, key="C major"),
+    ]
+    playlist = build_playlist(tracks, "Focus", limit=2)
+    assert len(playlist) == 2
+    assert len({track["id"] for track in playlist}) == 2
+    assert all("match_score" in track for track in playlist)
+    assert {track["id"] for track in playlist} == {"focus-a", "focus-b"}
+
+
+def test_build_playlist_handles_empty_and_single_track() -> None:
+    assert build_playlist([], "Focus") == []
+    only = make_track("only")
+    assert build_playlist([only], "Focus") == [{**only, "match_score": score_track(only, "Focus")}]
+
+
+def test_build_playlist_rejects_invalid_options() -> None:
+    with pytest.raises(ValueError, match="at least 1"):
+        build_playlist([make_track("x")], "Focus", limit=0)
+    with pytest.raises(ValueError, match="Unknown activity"):
+        build_playlist([make_track("x")], "Unknown")
+
+
+def test_analyze_audio_rejects_empty_or_oversized_uploads() -> None:
+    with pytest.raises(AudioAnalysisError, match="empty"):
+        analyze_audio(b"", "empty.wav")
+    with pytest.raises(AudioAnalysisError, match="30 MB"):
+        analyze_audio(b"x" * (30 * 1024 * 1024 + 1), "large.wav")
