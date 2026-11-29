@@ -1,4 +1,3 @@
-import './style.css';
 import { t } from './core/i18n.js';
 import { migrateLegacyOnce, loadData, saveNote, deleteNote, saveTask, deleteTask, savePreferences, saveHabit, saveGoal, exportAll, importAll } from './data/db.js';
 import { render, safeText } from './ui/render.js';
