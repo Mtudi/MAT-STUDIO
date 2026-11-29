@@ -47,7 +47,7 @@ function validProjectPath(path) {
   if (parts.length > 4 || parts.some((part) => !part || part === "." || part === "..")) return false;
   const file = parts.pop();
   return /^[A-Za-z_][A-Za-z0-9_]{0,39}\.py$/.test(file) &&
-    parts.every((part) => /^[A-Za-z_][A-Za-z0-9_-]{0,39}$/.test(part));
+    parts.every((part) => /^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(part));
 }
 function projectFolders() {
   const folders = new Set();
@@ -124,7 +124,7 @@ function renameProjectFolder(oldFolder) {
   const next = window.prompt("New folder path:", oldFolder);
   if (next === null) return;
   const name = next.trim();
-  if (!name || name.split("/").length > 3 || name.split("/").some((part) => !/^[A-Za-z_][A-Za-z0-9_-]{0,39}$/.test(part)) || name === oldFolder || name.startsWith(oldFolder + "/")) {
+  if (!name || name.split("/").length > 3 || name.split("/").some((part) => !/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(part)) || name === oldFolder || name.startsWith(oldFolder + "/")) {
     $("projectFileHint").textContent = "Invalid folder name."; return;
   }
   const affected = Object.keys(state.projectFiles).filter((path) => path.startsWith(oldFolder + "/"));
@@ -158,7 +158,7 @@ function addProjectFile() {
 }
 function addProjectFolder() {
   const input = $("newProjectFolder"), folder = input.value.trim();
-  if (!folder || folder.split("/").length > 3 || folder.split("/").some((part) => !/^[A-Za-z_][A-Za-z0-9_-]{0,39}$/.test(part))) {
+  if (!folder || folder.split("/").length > 3 || folder.split("/").some((part) => !/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(part))) {
     $("projectFileHint").textContent = "Use a folder name such as utils or package/helpers."; return;
   }
   if (Object.keys(state.projectFiles).length >= 30) { $("projectFileHint").textContent = "This project supports up to 30 files."; return; }
