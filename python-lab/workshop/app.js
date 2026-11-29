@@ -42,19 +42,46 @@ function activeCode() {
   return editor ? editor.state.doc.toString() : (state.codeByLesson[currentLesson.id] || currentLesson.starter);
 }
 
-function validProjectFilename(name) { return /^[A-Za-z_][A-Za-z0-9_]{0,39}\.py$/.test(name); }
+function validProjectPath(path) {
+  const parts = String(path).split("/");
+  if (parts.length > 4 || parts.some((part) => !part || part === "." || part === "..")) return false;
+  const file = parts.pop();
+  return /^[A-Za-z_][A-Za-z0-9_]{0,39}\.py$/.test(file) &&
+    parts.every((part) => /^[A-Za-z_][A-Za-z0-9_-]{0,39}$/.test(part));
+}
+function projectFolders() {
+  const folders = new Set();
+  Object.keys(state.projectFiles).forEach((path) => {
+    const parts = path.split("/");
+    for (let i = 1; i < parts.length; i++) folders.add(parts.slice(0, i).join("/"));
+  });
+  return [...folders].sort();
+}
 function renderProjectFiles() {
   const list = $("projectFileList"); list.replaceChildren();
+  projectFolders().forEach((folder) => {
+    const row = document.createElement("div"); row.className = "project-folder-row";
+    const label = document.createElement("span"); label.className = "project-folder-name"; label.textContent = "▸ " + folder + "/";
+    const rename = document.createElement("button"); rename.type = "button"; rename.className = "project-mini-action"; rename.textContent = "Rename";
+    rename.setAttribute("aria-label", "Rename folder " + folder); rename.addEventListener("click", () => renameProjectFolder(folder));
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "project-mini-action danger"; remove.textContent = "Delete";
+    remove.setAttribute("aria-label", "Delete folder " + folder); remove.addEventListener("click", () => deleteProjectFolder(folder));
+    row.append(label, rename, remove); list.append(row);
+  });
   Object.keys(state.projectFiles).sort().forEach((name) => {
+    const row = document.createElement("div"); row.className = "project-file-row";
     const button = document.createElement("button"); button.type = "button";
     button.className = "project-file" + (name === state.activeProjectFile ? " active" : "");
     button.textContent = "Py  " + name; button.setAttribute("aria-current", name === state.activeProjectFile ? "page" : "false");
     button.addEventListener("click", () => {
       if (runInProgress || name === state.activeProjectFile) return;
-      state.projectFiles[state.activeProjectFile] = activeCode(); state.activeProjectFile = name;
-      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[name] } });
-      $("fileName").textContent = name; renderProjectFiles(); persistState();
-    }); list.append(button);
+      state.projectFiles[state.activeProjectFile] = activeCode(); activateProjectFile(name);
+    });
+    const rename = document.createElement("button"); rename.type = "button"; rename.className = "project-mini-action"; rename.textContent = "Rename";
+    rename.setAttribute("aria-label", "Rename file " + name); rename.addEventListener("click", () => renameProjectFile(name));
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "project-mini-action danger"; remove.textContent = "Delete";
+    remove.setAttribute("aria-label", "Delete file " + name); remove.addEventListener("click", () => deleteProjectFile(name));
+    row.append(button, rename, remove); list.append(row);
   });
   $("projectFilesPanel").hidden = !state.projectMode;
   $("lessonList").parentElement.hidden = state.projectMode;
@@ -64,13 +91,79 @@ function renderProjectFiles() {
   $("resetCode").hidden = state.projectMode; $("checkChallenge").hidden = state.projectMode;
   $("fileName").textContent = state.projectMode ? state.activeProjectFile : currentLesson.fileName;
 }
+function activateProjectFile(name) {
+  state.activeProjectFile = name;
+  editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[name] || "" } });
+  $("fileName").textContent = name; updateLineCount(activeCode()); renderProjectFiles(); persistState();
+}
+function renameProjectFile(oldPath) {
+  if (runInProgress) return;
+  const next = window.prompt("New file path (use folder/name.py for folders):", oldPath);
+  if (next === null) return;
+  const name = next.trim();
+  if (!validProjectPath(name)) { $("projectFileHint").textContent = "Invalid path. Use .py files and safe folder names."; return; }
+  if (name !== oldPath && Object.hasOwn(state.projectFiles, name)) { $("projectFileHint").textContent = "That file already exists."; return; }
+  state.projectFiles[state.activeProjectFile] = activeCode();
+  state.projectFiles[name] = state.projectFiles[oldPath]; delete state.projectFiles[oldPath];
+  activateProjectFile(state.activeProjectFile === oldPath ? name : state.activeProjectFile);
+  $("projectFileHint").textContent = "File renamed.";
+}
+function deleteProjectFile(path) {
+  if (runInProgress) return;
+  if (Object.keys(state.projectFiles).length <= 1) { $("projectFileHint").textContent = "A project must keep at least one Python file."; return; }
+  if (!window.confirm("Delete " + path + "? This cannot be undone.")) return;
+  state.projectFiles[state.activeProjectFile] = activeCode(); delete state.projectFiles[path];
+  if (state.activeProjectFile === path) activateProjectFile(Object.hasOwn(state.projectFiles, "main.py") ? "main.py" : Object.keys(state.projectFiles).sort()[0]);
+  else { renderProjectFiles(); persistState(); }
+  $("projectFileHint").textContent = "File deleted.";
+}
+function renameProjectFolder(oldFolder) {
+  if (runInProgress) return;
+  const next = window.prompt("New folder path:", oldFolder);
+  if (next === null) return;
+  const name = next.trim();
+  if (!name || name.split("/").length > 3 || name.split("/").some((part) => !/^[A-Za-z_][A-Za-z0-9_-]{0,39}$/.test(part)) || name === oldFolder || name.startsWith(oldFolder + "/")) {
+    $("projectFileHint").textContent = "Invalid folder name."; return;
+  }
+  const affected = Object.keys(state.projectFiles).filter((path) => path.startsWith(oldFolder + "/"));
+  const mapping = affected.map((path) => [path, name + path.slice(oldFolder.length)]);
+  if (mapping.some(([oldPath, newPath]) => Object.hasOwn(state.projectFiles, newPath) && !affected.includes(newPath))) {
+    $("projectFileHint").textContent = "The destination already contains a file."; return;
+  }
+  state.projectFiles[state.activeProjectFile] = activeCode();
+  const moved = mapping.map(([oldPath, newPath]) => [newPath, state.projectFiles[oldPath]]);
+  affected.forEach((path) => delete state.projectFiles[path]); moved.forEach(([path, code]) => { state.projectFiles[path] = code; });
+  const active = state.activeProjectFile.startsWith(oldFolder + "/") ? name + state.activeProjectFile.slice(oldFolder.length) : state.activeProjectFile;
+  activateProjectFile(active); $("projectFileHint").textContent = "Folder renamed.";
+}
+function deleteProjectFolder(folder) {
+  if (runInProgress) return;
+  const affected = Object.keys(state.projectFiles).filter((path) => path.startsWith(folder + "/"));
+  if (affected.length >= Object.keys(state.projectFiles).length) { $("projectFileHint").textContent = "A project must keep at least one Python file."; return; }
+  if (!window.confirm("Delete folder " + folder + " and its " + affected.length + " file(s)? This cannot be undone.")) return;
+  state.projectFiles[state.activeProjectFile] = activeCode(); affected.forEach((path) => delete state.projectFiles[path]);
+  if (affected.includes(state.activeProjectFile)) activateProjectFile(Object.hasOwn(state.projectFiles, "main.py") ? "main.py" : Object.keys(state.projectFiles).sort()[0]);
+  else { renderProjectFiles(); persistState(); }
+  $("projectFileHint").textContent = "Folder and its files deleted.";
+}
 function addProjectFile() {
   const input = $("newProjectFilename"), name = input.value.trim();
-  if (!validProjectFilename(name)) { $("projectFileHint").textContent = "Use a Python filename, e.g. tools.py (letters, numbers, underscores)."; return; }
+  if (!validProjectPath(name)) { $("projectFileHint").textContent = "Use a Python path, e.g. tools.py or utils/tools.py."; return; }
   if (Object.hasOwn(state.projectFiles, name)) { $("projectFileHint").textContent = "That file already exists."; return; }
+  if (Object.keys(state.projectFiles).length >= 30) { $("projectFileHint").textContent = "This project supports up to 30 files."; return; }
   state.projectFiles[state.activeProjectFile] = activeCode(); state.projectFiles[name] = "# " + name + "\n";
-  state.activeProjectFile = name; editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[name] } });
-  input.value = ""; $("projectFileHint").textContent = "Created and saved locally."; renderProjectFiles(); persistState();
+  activateProjectFile(name); input.value = ""; $("projectFileHint").textContent = "Created and saved locally.";
+}
+function addProjectFolder() {
+  const input = $("newProjectFolder"), folder = input.value.trim();
+  if (!folder || folder.split("/").length > 3 || folder.split("/").some((part) => !/^[A-Za-z_][A-Za-z0-9_-]{0,39}$/.test(part))) {
+    $("projectFileHint").textContent = "Use a folder name such as utils or package/helpers."; return;
+  }
+  if (Object.keys(state.projectFiles).length >= 30) { $("projectFileHint").textContent = "This project supports up to 30 files."; return; }
+  const path = folder + "/__init__.py";
+  if (Object.hasOwn(state.projectFiles, path)) { $("projectFileHint").textContent = "That folder already exists."; return; }
+  state.projectFiles[state.activeProjectFile] = activeCode(); state.projectFiles[path] = '"""' + folder + ' package."""\n';
+  activateProjectFile(path); input.value = ""; $("projectFileHint").textContent = "Folder created with __init__.py.";
 }
 
 function updateProgress() {
@@ -380,6 +473,8 @@ function init() {
     }
   });
   $("addProjectFile").addEventListener("click", addProjectFile);
+  $("addProjectFolder").addEventListener("click", addProjectFolder);
+  $("newProjectFolder").addEventListener("keydown", (event) => { if (event.key === "Enter") addProjectFolder(); });
   $("newProjectFilename").addEventListener("keydown", (event) => { if (event.key === "Enter") addProjectFile(); });
   $("runCode").addEventListener("click", () => runCode(false));
   $("checkChallenge").addEventListener("click", () => runCode(true));
