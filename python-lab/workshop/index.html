@@ -42,7 +42,7 @@
         <section id="projectFilesPanel" class="project-files-panel" hidden aria-label="Project files">
           <div class="project-files-top"><strong>PROJECT EXPLORER</strong><span>LOCAL WORKSPACE</span></div>
           <div id="projectFileList" class="project-file-list"></div>
-          <div class="project-file-create"><input id="newProjectFilename" type="text" maxlength="44" placeholder="new_file.py" aria-label="New Python filename"><button id="addProjectFile" type="button">＋ Add file</button></div>
+          <div class="project-file-create"><input id="newProjectFilename" type="text" maxlength="100" placeholder="new_file.py or utils/new_file.py" aria-label="New Python file path"><button id="addProjectFile" type="button">＋ Add file</button></div><div class="project-file-create folder-create"><input id="newProjectFolder" type="text" maxlength="100" placeholder="utils or package/helpers" aria-label="New folder name"><button id="addProjectFolder" type="button">＋ Add folder</button></div>
           <p id="projectFileHint" class="project-file-hint">Run main.py to start your project. Import other files with normal Python import syntax.</p>
         </section>
         <div class="lesson-heading" id="lessonHeadingWrap">
