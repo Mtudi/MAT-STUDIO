@@ -76,6 +76,8 @@ def test_key_compatibility_rewards_same_and_relative_keys() -> None:
     assert key_compatibility("C major", "C major") == 1.0
     assert key_compatibility("C major", "A minor") == 0.85
     assert key_compatibility("C major", "C minor") == 0.65
+    assert key_compatibility("C major", "G major") == 0.75
+    assert key_compatibility("C major", "C# major") == 0.25
     assert key_compatibility("C major", "F# minor") < 0.5
     assert key_compatibility(None, "C major") == 0.5
 

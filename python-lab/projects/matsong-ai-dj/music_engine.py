@@ -102,7 +102,7 @@ def key_compatibility(left: str | None, right: str | None) -> float:
         return 0.85
     if a[0] == b[0] and a[1] != b[1]:
         return 0.65
-    return {1: 0.75, 2: 0.55, 3: 0.4, 4: 0.3, 5: 0.25, 6: 0.2}.get(
+    return {1: 0.25, 2: 0.4, 3: 0.55, 4: 0.3, 5: 0.75, 6: 0.2}.get(
         distance, 0.25
     )
 
