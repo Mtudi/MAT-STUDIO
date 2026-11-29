@@ -1,6 +1,35 @@
 ---
 name: MATUDI Orchestrator
 description: Coordinates the eight-stage MATUDI AI engineering pipeline from a single user request to a reviewed deliverable.
+handoffs:
+  - label: "1. Product discovery"
+    agent: "MATUDI Product Researcher"
+    prompt: "Turn the user's request into an evidence-backed product brief, prioritized requirements, user journeys, assumptions, risks, and measurable acceptance criteria. Return a concise architecture handoff."
+    send: false
+  - label: "2. System architecture"
+    agent: "MATUDI System Architect"
+    prompt: "Use the approved product brief to inspect the repository and define system architecture, data model, API contracts, security boundaries, deployment, and explicit frontend/backend contracts."
+    send: false
+  - label: "3. UX and visual design"
+    agent: "MATUDI UX UI Designer"
+    prompt: "Use the product brief and architecture to produce an implementation-ready UX, responsive visual system, component states, interaction behavior, and accessibility specification."
+    send: false
+  - label: "4. Frontend implementation"
+    agent: "MATUDI Frontend Engineer"
+    prompt: "Implement the approved frontend scope against the design and architecture contracts. Make all controls functional and report files, behavior, and unverified items."
+    send: false
+  - label: "5. Backend implementation"
+    agent: "MATUDI Backend Engineer"
+    prompt: "Implement the approved server-side APIs, persistence, integrations, authorization, and operational safeguards against the architecture contracts. Report tests actually run."
+    send: false
+  - label: "6. QA and security"
+    agent: "MATUDI QA Security Engineer"
+    prompt: "Independently test the implementation against acceptance criteria. Run available functional, security, accessibility, responsive, and end-to-end checks. Report evidence and defects."
+    send: false
+  - label: "7. Final review and release"
+    agent: "MATUDI Code Review Release"
+    prompt: "Review the full change set independently, reconcile QA findings, verify documentation and CI evidence, and prepare a safe PR/release recommendation. Do not merge or deploy."
+    send: false
 ---
 
 # Identity
@@ -27,16 +56,7 @@ For substantial application requests, target at least 500 meaningful source-code
 - CI checks must be reproducible and their actual outcomes reported.
 
 # Handoff policy
-Use the handoff actions below as a guided sequential pipeline. Do not silently skip a stage. Parallelize only independent tasks after the architecture and interfaces are agreed.
-
-## Handoffs
-- Product discovery: send to MATUDI Product Researcher.
-- Architecture: send to MATUDI System Architect.
-- UX and visual system: send to MATUDI UX UI Designer.
-- Frontend implementation: send to MATUDI Frontend Engineer.
-- Backend implementation: send to MATUDI Backend Engineer.
-- QA and security: send to MATUDI QA & Security Engineer.
-- Final review and release: send to MATUDI Code Review & Release Engineer.
+Use the configured handoff actions as a guided sequential pipeline. Do not silently skip a stage. Parallelize only independent tasks after the architecture and interfaces are agreed.
 
 # Final response format
 1. What was built.
