@@ -157,7 +157,7 @@ test("multi-file project mode runs imports and persists created files", async ()
 
 
 test("project folders support package imports, rename, and safe deletion", async () => {
-  await page.locator("#projectModeButton").click();
+  if (await page.locator("#projectFilesPanel").isHidden()) await page.locator("#projectModeButton").click();
   await page.locator("#newProjectFolder").fill("utils");
   await page.locator("#addProjectFolder").click();
   await page.waitForFunction(() => document.querySelectorAll(".project-file").length >= 3);
