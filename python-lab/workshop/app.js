@@ -361,6 +361,12 @@ function init() {
   renderLessonList();
   initEditor();
   renderLesson();
+  if (state.projectMode) {
+    state.activeProjectFile = Object.hasOwn(state.projectFiles, state.activeProjectFile) ? state.activeProjectFile : "main.py";
+    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[state.activeProjectFile] || "" } });
+    renderProjectFiles();
+    updateLineCount(activeCode());
+  }
   $("inputForm").addEventListener("submit", submitInputValues);
   $("projectModeButton").addEventListener("click", () => {
     if (runInProgress) return;
