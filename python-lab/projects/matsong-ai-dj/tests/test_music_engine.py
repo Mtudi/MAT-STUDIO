@@ -177,7 +177,9 @@ def test_preference_fit_rewards_similar_tracks() -> None:
     profile = {"tempo_bpm": 125.0, "energy": 0.75, "brightness": 0.7}
     close = make_track("close", bpm=124, energy=0.74, brightness=0.68)
     far = make_track("far", bpm=65, energy=0.1, brightness=0.1)
-    assert preference_fit_score(close, profile) > preference_fit_score(far, profile)\n    with_dislike = {**profile, "disliked_profiles": [dict(tempo_bpm=124, energy=0.74, brightness=0.68)]}\n    assert preference_fit_score(close, with_dislike) < preference_fit_score(close, profile)
+    assert preference_fit_score(close, profile) > preference_fit_score(far, profile)
+    with_dislike = {**profile, "disliked_profiles": [dict(tempo_bpm=124, energy=0.74, brightness=0.68)]}
+    assert preference_fit_score(close, with_dislike) < preference_fit_score(close, profile)
 
 
 def test_personalized_playlist_blends_activity_and_taste() -> None:
