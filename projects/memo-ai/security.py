@@ -43,15 +43,31 @@ def _authenticated(request: Request) -> bool:
 
 
 def _same_origin(request: Request) -> bool:
+    # Railway terminates TLS at its edge. Prefer the externally visible host
+    # when the proxy supplies it, while retaining Host as the fallback.
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+    if not host:
+        return False
+    host = host.split(",", 1)[0].strip().casefold()
     origin = request.headers.get("origin")
-    host = request.headers.get("host")
-    if not origin or not host:
-        return False
-    try:
-        return urlsplit(origin).netloc.casefold() == host.casefold()
-    except ValueError:
-        return False
+    if origin:
+        try:
+            if urlsplit(origin).netloc.casefold() == host:
+                return True
+        except ValueError:
+            pass
 
+    # Some embedded Android browsers send an opaque/mismatched Origin for a
+    # native form POST. Accept only a same-host Referer AND Fetch Metadata
+    # explicitly marking the request same-origin; never trust Referer alone.
+    referer = request.headers.get("referer")
+    fetch_site = request.headers.get("sec-fetch-site", "").casefold()
+    if referer and fetch_site == "same-origin":
+        try:
+            return urlsplit(referer).netloc.casefold() == host
+        except ValueError:
+            return False
+    return False
 
 def _client_key(request: Request) -> str:
     # Do not trust arbitrary X-Forwarded-For values supplied by clients.
