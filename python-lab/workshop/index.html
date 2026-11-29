@@ -38,12 +38,19 @@
       </aside>
 
       <section class="learning-panel">
-        <div class="lesson-heading">
+        <div class="mode-switch"><button id="projectModeButton" type="button" aria-pressed="false">Project Files</button><span>Build with multiple Python modules</span></div>
+        <section id="projectFilesPanel" class="project-files-panel" hidden aria-label="Project files">
+          <div class="project-files-top"><strong>PROJECT EXPLORER</strong><span>LOCAL WORKSPACE</span></div>
+          <div id="projectFileList" class="project-file-list"></div>
+          <div class="project-file-create"><input id="newProjectFilename" type="text" maxlength="44" placeholder="new_file.py" aria-label="New Python filename"><button id="addProjectFile" type="button">＋ Add file</button></div>
+          <p id="projectFileHint" class="project-file-hint">Run main.py to start your project. Import other files with normal Python import syntax.</p>
+        </section>
+        <div class="lesson-heading" id="lessonHeadingWrap">
           <div><div class="eyebrow" id="lessonKicker">LESSON 01 · FOUNDATIONS</div><h2 id="lessonTitle">Your first Python program</h2><p id="lessonDescription">Make the computer follow your first instructions.</p></div>
           <span class="lesson-tag" id="lessonTag">BEGINNER</span>
         </div>
 
-        <div class="lesson-content">
+        <div class="lesson-content" id="lessonContent">
           <div class="lesson-explainer">
             <div class="explainer-icon">01</div>
             <div><strong id="conceptTitle">Start with print()</strong><p id="conceptText">The print() function displays information. Change the code, then run it to see what happens.</p></div>
