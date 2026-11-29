@@ -17,7 +17,9 @@ def configure_private(monkeypatch, tmp_path):
 def test_private_routes_require_login(tmp_path, monkeypatch):
     app = configure_private(monkeypatch, tmp_path)
     with TestClient(app, base_url="https://testserver") as client:
-        assert client.get("/").status_code == 303
+        root = client.get("/", follow_redirects=False)
+        assert root.status_code == 303
+        assert root.headers["location"] == "/login"
         assert client.get("/api/notes").status_code == 401
         assert client.get("/api/docs").status_code == 401
         assert client.get("/static/app.js").status_code == 401
