@@ -168,6 +168,54 @@ function addProjectFolder() {
   activateProjectFile(path); input.value = ""; $("projectFileHint").textContent = "Folder created with __init__.py.";
 }
 
+
+const projectTemplates = {
+  calculator: {
+    label: "Calculator",
+    description: "A command-line calculator using input(), conditions, and functions.",
+    files: {
+      "main.py": 'from calculator import calculate\n\nfirst = float(input("First number: "))\noperator = input("Operation (+, -, *, /): ")\nsecond = float(input("Second number: "))\n\ntry:\n    print("Result:", calculate(first, operator, second))\nexcept ValueError as error:\n    print("Error:", error)\n',
+      "calculator.py": 'def calculate(first, operator, second):\n    if operator == "+":\n        return first + second\n    if operator == "-":\n        return first - second\n    if operator == "*":\n        return first * second\n    if operator == "/":\n        if second == 0:\n            raise ValueError("Cannot divide by zero.")\n        return first / second\n    raise ValueError("Unknown operation.")\n'
+    }
+  },
+  todo: {
+    label: "To-do List",
+    description: "Manage a small task list with functions, loops, and conditions.",
+    files: {
+      "main.py": 'from tasks import add_task, show_tasks\n\ntasks = ["Learn Python", "Build a project"]\nadd_task(tasks, "Practice for 20 minutes")\nshow_tasks(tasks)\n',
+      "tasks.py": 'def add_task(tasks, title):\n    if title.strip():\n        tasks.append(title.strip())\n\ndef show_tasks(tasks):\n    print("MY TASKS")\n    for number, task in enumerate(tasks, start=1):\n        print(f"{number}. {task}")\n    print(f"Total: {len(tasks)} task(s)")\n'
+    }
+  },
+  quiz: {
+    label: "Quiz Game",
+    description: "Ask questions, check answers, and calculate a score.",
+    files: {
+      "main.py": 'from quiz import ask_question\n\nscore = 0\nscore += ask_question("Which keyword defines a function?", "def")\nscore += ask_question("What does len() return?", "length")\nscore += ask_question("Which type stores True or False?", "bool")\nprint(f"\\nFinal score: {score}/3")\n',
+      "quiz.py": 'def ask_question(question, answer):\n    print("\\n" + question)\n    user_answer = input("Your answer: ").strip().lower()\n    if user_answer == answer:\n        print("Correct!")\n        return 1\n    print("Not quite. Answer:", answer)\n    return 0\n'
+    }
+  }
+};
+function loadProjectTemplate() {
+  if (runInProgress) return;
+  const key = $("projectTemplateSelect").value;
+  const template = projectTemplates[key];
+  if (!template) return;
+  const hasWork = Object.keys(state.projectFiles).length > 0 &&
+    (Object.keys(state.projectFiles).length !== 2 ||
+     state.projectFiles["main.py"] !== projectTemplates.calculator.files["main.py"]);
+  if (hasWork && !window.confirm("Load " + template.label + "? This replaces the current project files.")) return;
+  state.projectFiles = structuredClone(template.files);
+  state.activeProjectFile = "main.py";
+  state.projectMode = true;
+  editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles["main.py"] } });
+  renderProjectFiles();
+  updateLineCount(activeCode());
+  persistState();
+  $("projectFileHint").textContent = template.label + " template loaded. " + template.description;
+  setOutput(template.label + " project ready. Run main.py to try it.");
+  switchTab("output");
+}
+
 function updateProgress() {
   const count = state.completed.length;
   $("progressText").textContent = count + " / " + lessons.length;
@@ -474,6 +522,7 @@ function init() {
       renderProjectFiles(); updateLineCount(activeCode()); persistState();
     }
   });
+  $("loadProjectTemplate").addEventListener("click", loadProjectTemplate);
   $("addProjectFile").addEventListener("click", addProjectFile);
   $("addProjectFolder").addEventListener("click", addProjectFolder);
   $("newProjectFolder").addEventListener("keydown", (event) => { if (event.key === "Enter") addProjectFolder(); });
