@@ -28,7 +28,7 @@ function prepareProject(pyodide, message) {
   for (const name of names) {
     const parts = name.split("/");
     const filename = parts.pop();
-    if (parts.length > 3 || parts.some((part) => !/^[A-Za-z_][A-Za-z0-9_-]{0,39}$/.test(part)) ||
+    if (parts.length > 3 || parts.some((part) => !/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(part)) ||
         !/^[A-Za-z_][A-Za-z0-9_]{0,39}\.py$/.test(filename)) {
       throw new Error("Invalid project path: " + name);
     }
