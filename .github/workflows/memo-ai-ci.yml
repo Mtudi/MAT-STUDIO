@@ -24,9 +24,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
+      - name: Install Python and browser-test dependencies
+        run: pip install -r requirements.txt playwright
       - name: Run API and organizer tests
         run: pytest -q
+      - name: Install Chromium for Playwright
+        run: playwright install --with-deps chromium
       - name: Check browser JavaScript syntax
         run: node --check static/app.js
+      - name: Run Chromium UI workflows
+        run: pytest -q tests/test_ui_browser.py
