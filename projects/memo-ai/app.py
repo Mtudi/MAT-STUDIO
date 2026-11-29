@@ -8,12 +8,14 @@ from fastapi import FastAPI, HTTPException, Query, UploadFile, File
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from security import install_security
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = Path(os.getenv("MEMO_DATA_DIR", ROOT / "data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DEFAULT_DB = DATA_DIR / "memo.db"
 app = FastAPI(title="MATUDI Memo AI", version="0.1.0", docs_url="/api/docs")
+install_security(app)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 def now_iso() -> str:
