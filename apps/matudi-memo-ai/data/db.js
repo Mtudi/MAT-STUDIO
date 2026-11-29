@@ -26,7 +26,7 @@ function migrateLegacy(raw) {
     const old = JSON.parse(raw);
     if (!old || !Array.isArray(old.notes) || !Array.isArray(old.tasks)) throw new Error('Invalid legacy payload');
     const notes = old.notes.map((n) => ({ id: String(n.id || uid()), title: String(n.title || ''), blocks: [{ id: uid(), type: 'paragraph', text: String(n.body || '') }], category: String(n.cat || ''), tags: Array.isArray(n.tags) ? n.tags.map(String).slice(0, 30) : [], pinned: !!n.pin, createdAt: Number(n.created) || Date.now(), updatedAt: Number(n.updated) || Date.now() }));
-    const tasks = old.tasks.map((x) => ({ id: String(x.id || uid()), title: String(x.title || 'Untitled'), description: String(x.desc || ''), priority: ([0, 1, 2].includes(Number(x.priority)) ? Number(x.priority) : 0), dueDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(x.due || '') ? x.due : '', reminderAt: /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(x.remind || '') ? x.remind : '', completed: !!x.done, category: String(x.cat || ''), createdAt: Number(x.created) || Date.now(), updatedAt: Number(x.updated) || Date.now() }));
+    const tasks = old.tasks.map((x) => ({ id: String(x.id || uid()), title: String(x.title || 'Untitled'), description: String(x.desc || ''), priority: ([0, 1, 2].includes(Number(x.priority)) ? Number(x.priority) : 0), dueDate: /^\d{4}-\d{2}-\d{2}$/.test(x.due || '') ? x.due : '', reminderAt: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.remind || '') ? x.remind : '', completed: !!x.done, category: String(x.cat || ''), createdAt: Number(x.created) || Date.now(), updatedAt: Number(x.updated) || Date.now() }));
     return { notes, tasks, categories: Array.isArray(old.cats) ? old.cats.map(String) : [] };
 }
 export async function migrateLegacyOnce() {
