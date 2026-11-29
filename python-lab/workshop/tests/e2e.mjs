@@ -191,3 +191,24 @@ test("project folders support package imports, rename, and safe deletion", async
   await page.getByRole("button", { name: "Delete file renamed.py" }).click();
   assert.equal(await page.locator(".project-file").filter({ hasText: "renamed.py" }).count(), 0);
 });
+
+
+test("starter templates load real multi-file projects and execute imports", async () => {
+  if (await page.locator("#projectFilesPanel").isHidden()) await page.locator("#projectModeButton").click();
+
+  await page.locator("#projectTemplateSelect").selectOption("calculator");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("#loadProjectTemplate").click();
+  assert.equal(await page.locator(".project-file").filter({ hasText: "calculator.py" }).count(), 1);
+  await page.locator("#runCode").click();
+  await submitInputs(["5", "+", "3"]);
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Result: 8"));
+
+  await page.locator("#projectTemplateSelect").selectOption("todo");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("#loadProjectTemplate").click();
+  assert.equal(await page.locator(".project-file").filter({ hasText: "tasks.py" }).count(), 1);
+  await page.locator("#runCode").click();
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Practice for 20 minutes"));
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Total: 3 task(s)"));
+});
