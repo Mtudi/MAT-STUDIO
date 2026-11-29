@@ -18,11 +18,23 @@ async function getRuntime() {
   return pyodideInstance;
 }
 
+function prepareProject(pyodide, message) {
+  const files = message.projectFiles && typeof message.projectFiles === "object" ? message.projectFiles : {};
+  const names = Object.keys(files);
+  if (!names.length || names.length > 30) throw new Error("A project must contain between 1 and 30 Python files.");
+  const root = "/home/pyodide/workshop_project"; pyodide.FS.mkdirTree(root);
+  for (const name of names) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,39}\\.py$/.test(name)) throw new Error("Invalid project filename: " + name);
+    const content = String(files[name] ?? ""); if (content.length > 50000) throw new Error("Each project file must be 50 KB or smaller.");
+    pyodide.FS.writeFile(root + "/" + name, content);
+  }
+  const entry = Object.hasOwn(files, "main.py") ? "main.py" : names[0];
+  pyodide.runPython(`import os, sys, importlib\n_project_root = ${JSON.stringify(root)}\nos.chdir(_project_root)\nif _project_root not in sys.path: sys.path.insert(0, _project_root)\nimportlib.invalidate_caches()\nfor _name in list(sys.modules):\n    if _name in ${JSON.stringify(names.map(n => n.slice(0,-3)))}: sys.modules.pop(_name, None)`);
+  return pyodide.FS.readFile(root + "/" + entry, { encoding: "utf8" });
+}
 function buildProgram(message) {
   const source = String(message.code || "");
-  return message.mode === "check"
-    ? source + "\n\n# Workshop challenge checks\n" + String(message.check || "")
-    : source;
+  return message.mode === "check" ? source + "\n\n# Workshop challenge checks\n" + String(message.check || "") : source;
 }
 
 function findInputPlan(pyodide, program) {
@@ -112,8 +124,9 @@ self.onmessage = async (event) => {
     self.postMessage({ type: "complete" });
     return;
   }
-  const program = buildProgram(message);
+  let program;
   try {
+    program = message.projectMode ? prepareProject(pyodide, message) : buildProgram(message);
     const inputs = findInputPlan(pyodide, program);
     if (inputs.length) {
       pendingExecution = { pyodide, message, program };
