@@ -37,8 +37,8 @@ A realistic target is 12–20 weeks at around 45–90 minutes on most days. Prog
 - Git and GitHub for version history and portfolio
 - uv for environments and dependencies
 - Ruff for linting and formatting
-- pytest for automated tests
-- ty or mypy for static type checking when useful
+- pytest for tests
+- ty or mypy for static type checking when useful; do not add multiple checkers without a reason
 - GitHub Actions for repeatable CI checks
 - FastAPI for backend/API projects
 - SQLite first, PostgreSQL when the project needs it
@@ -56,6 +56,10 @@ These are engineering skills for the coding agent, not substitutes for learning 
 ## Interactive workshop
 
 Open the [MAT-STUDIO Python Workshop](workshop/) for a real browser-based Python editor, Pyodide execution, output and traceback panel, HTML app preview, lesson challenges, and locally saved progress. See its [README](workshop/README.md) for setup and current limitations.
+
+## Project lab
+
+- [MATSONG AI DJ](projects/matsong-ai-dj/) — a standalone CPython app for audio feature analysis and activity-based playlist ordering. See its [build brief and self-review](projects/matsong-ai-dj/BUILD_SPEC.md).
 
 ## First lesson
 

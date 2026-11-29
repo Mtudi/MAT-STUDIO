@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import csv
 import io
 import math
 import wave
 
 import pytest
 
+from app import make_csv
 from music_engine import (
     ACTIVITY_PRESETS,
     MAJOR_PROFILE,
@@ -72,6 +74,7 @@ def test_estimate_key_rejects_invalid_chroma_profiles() -> None:
 def test_key_compatibility_rewards_same_and_relative_keys() -> None:
     assert key_compatibility("C major", "C major") == 1.0
     assert key_compatibility("C major", "A minor") == 0.85
+    assert key_compatibility("C major", "C minor") == 0.65
     assert key_compatibility("C major", "F# minor") < 0.5
     assert key_compatibility(None, "C major") == 0.5
 
@@ -131,3 +134,17 @@ def test_analyze_audio_extracts_finite_features_from_wav() -> None:
     assert 0.0 <= result["energy"] <= 1.0
     assert 0.0 <= result["brightness"] <= 1.0
     assert result["key"].endswith(("major", "minor"))
+
+
+def test_csv_export_neutralizes_spreadsheet_formula_names() -> None:
+    playlist = [
+        {
+            "name": "=2+2",
+            "tempo_bpm": 120,
+            "key": "C major",
+            "energy": 0.4,
+            "match_score": 92.0,
+        }
+    ]
+    rows = list(csv.reader(io.StringIO(make_csv(playlist).decode("utf-8-sig"))))
+    assert rows[1][1] == "'=2+2"

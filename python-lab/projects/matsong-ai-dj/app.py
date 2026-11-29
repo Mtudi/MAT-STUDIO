@@ -24,6 +24,7 @@ AUDIO_MIME = {
 
 
 def make_csv(playlist: list[dict[str, Any]]) -> bytes:
+    """Export playlist metadata and neutralize formula-leading track names."""
     output = io.StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(["position", "track", "bpm", "estimated_key", "energy", "match_score"])
@@ -103,7 +104,7 @@ def main() -> None:
         if st.button("Clear analyzed library", use_container_width=True):
             st.session_state["matdj_tracks"] = {}
             st.session_state.pop("matdj_playlist", None)
-            st.session_state.pop("matdj_playlist_activity", None)
+            st.session_state.pop("matdj_playlist_config", None)
             st.session_state["matdj_upload_version"] += 1
             st.rerun()
 
@@ -124,19 +125,20 @@ def main() -> None:
         for uploaded in uploaded_files:
             audio_bytes = uploaded.getvalue()
             if len(audio_bytes) > MAX_UPLOAD_BYTES:
-                st.warning(f"{uploaded.name}: file is larger than 30 MB and was skipped.")
+                st.warning("A file was skipped because it exceeds the 30 MB per-file limit.")
+                st.text(uploaded.name)
                 continue
             track_id = hashlib.sha256(audio_bytes).hexdigest()
             if track_id in st.session_state["matdj_tracks"]:
                 continue
             if len(st.session_state["matdj_tracks"]) >= MAX_TRACKS:
-                st.warning(f"{uploaded.name}: the library is limited to {MAX_TRACKS} tracks.")
-                continue
+                st.warning(f"The library is limited to {MAX_TRACKS} tracks.")
+                break
             if current_bytes + len(audio_bytes) > MAX_LIBRARY_BYTES:
                 st.warning("The session library has reached its 200 MB storage limit.")
                 break
             try:
-                with st.spinner(f"Analyzing {uploaded.name}…"):
+                with st.spinner("Analyzing uploaded audio…"):
                     features = analyze_audio(audio_bytes, uploaded.name)
                 st.session_state["matdj_tracks"][track_id] = {
                     **features,
@@ -147,10 +149,14 @@ def main() -> None:
                     ),
                 }
                 current_bytes += len(audio_bytes)
+                st.session_state.pop("matdj_playlist", None)
+                st.session_state.pop("matdj_playlist_config", None)
             except AudioAnalysisError as exc:
-                st.warning(f"{uploaded.name}: {exc}")
+                st.warning("An audio file could not be analyzed.")
+                st.text(f"{uploaded.name}: {exc}")
             except Exception as exc:
-                st.error(f"{uploaded.name}: unexpected analysis error ({type(exc).__name__}).")
+                st.error("An unexpected analysis error occurred.")
+                st.text(f"{uploaded.name}: {type(exc).__name__}.")
 
     tracks = list(st.session_state["matdj_tracks"].values())
     library_tab, mix_tab, guide_tab = st.tabs(
@@ -195,15 +201,20 @@ def main() -> None:
         if len(tracks) < 2:
             st.info("Add at least two tracks to create a mix.")
         else:
+            current_config = (
+                activity,
+                playlist_limit,
+                tuple(sorted(track["id"] for track in tracks)),
+            )
             if st.button("Generate my mix", type="primary", use_container_width=True):
                 st.session_state["matdj_playlist"] = build_playlist(
                     tracks, activity, playlist_limit
                 )
-                st.session_state["matdj_playlist_activity"] = activity
+                st.session_state["matdj_playlist_config"] = current_config
 
             playlist = st.session_state.get("matdj_playlist", [])
-            playlist_activity = st.session_state.get("matdj_playlist_activity")
-            if playlist and playlist_activity == activity:
+            saved_config = st.session_state.get("matdj_playlist_config")
+            if playlist and saved_config == current_config:
                 st.success(f"Created a {len(playlist)}-track listening order.")
                 for position, track in enumerate(playlist, start=1):
                     with st.container(border=True):
@@ -231,7 +242,7 @@ def main() -> None:
                     "or a guarantee of a seamless DJ transition."
                 )
             elif playlist:
-                st.info("Your listening mode changed. Generate a new mix for this mode.")
+                st.info("Your library or mix settings changed. Generate a new mix to update it.")
 
     with guide_tab:
         st.subheader("What the engine measures")

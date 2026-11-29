@@ -9,7 +9,8 @@ A local-first Python music analyst that reads audio files, extracts transparent 
 - Estimates tempo (BPM), RMS-based energy, spectral brightness, and musical key.
 - Builds Focus, Workout, Chill, and Balanced listening orders.
 - Shows audio previews and exports a CSV playlist report.
-- Keeps uploaded audio in memory for the current app session; it does not write tracks to a library folder or send them to an AI service.
+- Keeps uploaded audio in memory for the current app session; it does not write tracks to a library folder or send them to an external AI service.
+- Limits each file to 30 MB and each session library to 50 tracks / 200 MB.
 
 ## What it does not claim
 
@@ -62,15 +63,15 @@ matsong-ai-dj/
 ├── music_engine.py
 ├── requirements.txt
 ├── pyproject.toml
-├── tests/
-│   └── test_music_engine.py
-└── README.md
+├── BUILD_SPEC.md
+└── tests/
+    └── test_music_engine.py
 ```
 
 ## Design and processing notes
 
 - Audio is decoded in memory by librosa; the application does not construct filesystem paths from uploaded filenames.
-- Each file is capped at 30 MB. Only a 90-second analysis window is decoded to keep processing bounded.
+- Analysis is bounded to a 90-second window to keep processing predictable.
 - Identical audio uploads are de-duplicated by SHA-256 within the current session.
 - The playlist score is a simple 0–100 heuristic based on distance from activity targets. It should be treated as a ranking aid, not an objective quality score.
 - For production use, consider a persistent local database, full-track streaming analysis, stronger audio-format validation, and an explicit opt-in learning loop for user preferences.
