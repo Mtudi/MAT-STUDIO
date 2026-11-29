@@ -19,7 +19,7 @@ Open http://127.0.0.1:8000. Data is stored in data/memo.db. Set MEMO_DB_PATH to 
 
 - Arabic-first responsive dashboard for notes, tasks and reminders.
 - SQLite persistence, search, categories, pinning, task priorities and completion.
-- JSON backup export.
+- JSON backup export.\n- Google Keep Takeout ZIP import with a review preview, duplicate detection, and safe bounded archive parsing.
 - Browser notifications for due reminders while the app tab is open and notification permission is granted.
 - Local heuristic organizer endpoint; pasted content is not sent to an external AI provider.
 - API documentation at /api/docs.
@@ -44,3 +44,4 @@ pytest -q
 2. Optional encrypted sync backend and account authentication.
 3. Reliable scheduled notifications using a worker and push provider after choosing hosting and credentials.
 4. AI provider adapter for semantic summaries, classification and natural-language task extraction.
+\n## Import Google Keep notes\n\n1. Open Google Takeout and select Google Keep only.\n2. Export and download the ZIP archive.\n3. In MATUDI Memo AI, open Notes and choose **استيراد Google Keep**.\n4. Select the Takeout ZIP, review the preview and duplicate count, then confirm.\n\nImport reads JSON and HTML note exports without extracting archive paths to disk. Existing notes are not overwritten; matching title/body notes are skipped. Checklist entries are retained as text. Import does not connect to your Google account or perform ongoing sync.\n
