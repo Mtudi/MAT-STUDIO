@@ -34,6 +34,7 @@ MAT-STUDIO is the public source hub for Matudi's independent digital products an
 
 - [Standard](docs/MATUDI-PES/STANDARD.md) — mandatory baseline for all projects.
 - [Project starter](docs/MATUDI-PES/PROJECT-STARTER.md) — pre-flight, implementation, and delivery checklist.
+- [Pre-Design & Production Readiness Gate](docs/MATUDI-PES/PRODUCTION-READINESS.md) — mandatory 14-layer decision gate before design, plus production verification before release.
 - [Project brief template](docs/MATUDI-PES/PROJECT-BRIEF-TEMPLATE.md) — define each project's vision and acceptance criteria.
 - [Quality gates](docs/MATUDI-PES/QUALITY-GATES.md) — operational five-layer QA process.
 - [Changelog](docs/MATUDI-PES/CHANGELOG.md) — versioned record of improvements.
