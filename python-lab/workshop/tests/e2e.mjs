@@ -211,4 +211,12 @@ test("starter templates load real multi-file projects and execute imports", asyn
   await page.locator("#runCode").click();
   await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Practice for 20 minutes"));
   await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Total: 3 task(s)"));
+
+  await page.locator("#projectTemplateSelect").selectOption("quiz");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("#loadProjectTemplate").click();
+  assert.equal(await page.locator(".project-file").filter({ hasText: "quiz.py" }).count(), 1);
+  await page.locator("#runCode").click();
+  await submitInputs(["def", "length", "bool"]);
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Final score: 3/3"));
 });
