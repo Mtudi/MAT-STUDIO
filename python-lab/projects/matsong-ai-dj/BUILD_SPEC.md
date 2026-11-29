@@ -5,7 +5,7 @@
 Act as a senior Python audio-software engineer, product designer, and QA reviewer. Build **MATSONG AI DJ**, a local-first personal music analysis and playlist-ordering tool that can later integrate with the MATSONG music player.
 
 ### Product outcome
-A user can upload a personal collection of audio files, inspect measurable audio characteristics, choose a listening activity, and receive a transparent, editable listening order. Deliver a working MVP rather than a mockup.
+A user can upload a personal collection of audio files, inspect measurable audio characteristics, choose a listening activity, and receive a transparent listening order. Deliver a working MVP rather than a mockup.
 
 ### Engineering requirements
 1. Use maintained, documented Python libraries and a small dependency surface.

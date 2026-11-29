@@ -6,6 +6,7 @@ import math
 import wave
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from app import make_csv
 from music_engine import (
@@ -148,3 +149,8 @@ def test_csv_export_neutralizes_spreadsheet_formula_names() -> None:
     ]
     rows = list(csv.reader(io.StringIO(make_csv(playlist).decode("utf-8-sig"))))
     assert rows[1][1] == "'=2+2"
+
+
+def test_streamlit_app_renders_without_uploaded_tracks() -> None:
+    app_test = AppTest.from_file("app.py", default_timeout=20).run()
+    assert not app_test.exception
