@@ -2,23 +2,33 @@
 
 Use this checklist at the start of every new project or major project phase.
 
+## Before design — mandatory gate
+- Read the latest STANDARD.md, CHANGELOG.md, QUALITY-GATES.md, and PRODUCTION-READINESS.md.
+- Define the problem, audience, product purpose, primary journeys, scope, and non-goals.
+- Research relevant global leaders, direct competitors, design references, and technical documentation when useful.
+- Identify target platforms, devices, browsers, accessibility needs, budget, and operating constraints.
+- Classify data and decide authentication, authorization, secret handling, database, hosting, integrations, privacy, and abuse controls.
+- Complete the 14-layer readiness matrix in PRODUCTION-READINESS.md: mark each Required / Optional / Not applicable, explain why, and assign an owner/next action.
+- Record architecture direction, dependencies, risks, acceptance criteria, and test plan.
+- Do not begin visual design or implementation while critical product, data, permission, or architecture decisions remain unresolved.
+
 ## Before implementation
-- Read the latest STANDARD.md, CHANGELOG.md, and QUALITY-GATES.md.
 - Inspect the current repository/files and preserve existing work.
 - Write or update the project brief using PROJECT-BRIEF-TEMPLATE.md.
-- Identify user journeys, required interactions, target devices, and acceptance criteria.
-- Research relevant competitors, references, and technical documentation when useful.
+- Confirm the design direction reflects the real architecture and security constraints.
 - Choose the simplest suitable architecture and implementation plan.
 
 ## During implementation
 - Follow the approved project identity and design direction.
 - Keep code maintainable and dependencies justified.
 - Make controls functional and states understandable.
+- Implement every required readiness layer in the correct system boundary (client, server, provider, or operations).
 - Optimize mobile responsiveness, motion, accessibility, and resource use.
 - Keep a short list of decisions, risks, and discovered issues.
 - When a defect appears, reproduce and trace root cause before changing code.
 
 ## Before delivery — required quality gates
+- Revisit every layer marked Required in PRODUCTION-READINESS.md; verify its implementation and record evidence.
 - Run syntax, lint, type, and build checks that fit the stack.
 - Review the complete change set for correctness, security, maintainability, and regressions.
 - Run security checks appropriate to the app, auth model, dependencies, and CI workflows.
@@ -30,6 +40,7 @@ Use this checklist at the start of every new project or major project phase.
 - Fix issues and rerun failed and impacted checks.
 - Record passed, failed, skipped gates and reasons in the delivery report.
 - Report verified, not verified, and known limitations honestly.
+- Classify the release as Prototype, Beta, or Production-Ready. Do not use Production-Ready while a critical required control is incomplete or unverified.
 - Provide the live preview/source link when available.
 
 ## Continuous updates
