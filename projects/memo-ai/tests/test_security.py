@@ -66,3 +66,18 @@ def test_private_login_rejects_cross_origin(tmp_path, monkeypatch):
         response = client.post("/api/login", data={"password": "a-long-test-password-that-is-not-real"},
                                headers={"origin": "https://attacker.example"})
         assert response.status_code == 403
+
+def test_private_origin_guard_accepts_verified_same_origin_referer_fallback(tmp_path, monkeypatch):
+    app = configure_private(monkeypatch, tmp_path)
+    with TestClient(app, base_url="https://testserver") as client:
+        response = client.post(
+            "/api/login",
+            data={"password": "a-long-test-password-that-is-not-real"},
+            headers={
+                "origin": "null",
+                "referer": "https://testserver/login",
+                "sec-fetch-site": "same-origin",
+            },
+            follow_redirects=False,
+        )
+        assert response.status_code == 303
