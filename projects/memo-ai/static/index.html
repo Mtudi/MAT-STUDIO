@@ -57,7 +57,7 @@
         <textarea id="quickText" rows="3" placeholder="اكتب أي شيء تريد الاحتفاظ به..."></textarea>
         <div class="capture-footer">
           <select id="quickCategory" aria-label="تصنيف الملاحظة"><option value="Personal">شخصي</option><option value="Study">دراسة</option><option value="Work">عمل</option><option value="Projects">مشاريع</option><option value="Shopping">مشتريات</option><option value="Ideas">أفكار</option></select>
-          <div class="capture-actions"><button class="secondary-btn" id="quickOrganize">ترتيب النص</button><button class="primary-btn" id="quickSave">حفظ الملاحظة</button></div>
+          <div class="capture-actions"><button class="secondary-btn" id="quickOrganize">ترتيب النص</button><button class="secondary-btn" id="quickNewTask">＋ مهمة جديدة</button><button class="primary-btn" id="quickSave">حفظ الملاحظة</button></div>
         </div>
         <div class="organize-preview" id="organizePreview" hidden></div>
       </section>
@@ -134,6 +134,15 @@
     <div class="form-grid"><div><label class="field-label" for="taskPriority">الأولوية</label><select class="form-input" id="taskPriority"><option value="low">منخفضة</option><option value="medium">متوسطة</option><option value="high">عالية</option></select></div><div><label class="field-label" for="taskCategory">التصنيف</label><select class="form-input" id="taskCategory"><option value="Personal">شخصي</option><option value="Study">دراسة</option><option value="Work">عمل</option><option value="Projects">مشاريع</option><option value="Shopping">مشتريات</option><option value="Ideas">أفكار</option></select></div></div>
     <label class="field-label" for="taskDue">الموعد النهائي (اختياري)</label><input class="form-input" id="taskDue" type="datetime-local">
     <div class="modal-actions"><button type="button" class="secondary-btn" data-close-task>إلغاء</button><button type="submit" class="primary-btn">حفظ المهمة</button></div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="reminderModal" aria-hidden="true">
+  <form class="modal-sheet" id="reminderForm" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
+    <div class="modal-heading"><div><span class="eyebrow">REMINDER</span><h2 id="reminderModalTitle">تذكير جديد</h2></div><button type="button" class="icon-btn" data-close-reminder aria-label="إغلاق">×</button></div>
+    <label class="field-label" for="reminderTitle">عنوان التذكير</label><input class="form-input" id="reminderTitle" maxlength="240" required>
+    <label class="field-label" for="reminderDue">التاريخ والوقت</label><input class="form-input" id="reminderDue" type="datetime-local" required>
+    <div class="modal-actions"><button type="button" class="secondary-btn" data-close-reminder>إلغاء</button><button type="submit" class="primary-btn">حفظ التذكير</button></div>
   </form>
 </div>
 
