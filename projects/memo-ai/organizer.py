@@ -9,7 +9,7 @@ CATEGORIES={
  "Personal":("family","travel","health","doctor","دبي","سفر","شخصي","طبيب","عائلة"),
  "Ideas":("idea","concept","فكرة","اقتراح"),
 }
-ACTION=re.compile(r"^(?:[-*•☐□]\\s*)?(?:todo:?\\s*)?(?:buy|order|call|send|finish|create|build|study|read|book|print|change|update|check|ابحث|اطلب|اشتري|اطبع|غيّر|غير|راجع|اتصل|احجز|ادرس|أنشئ|سوي|سوّي|اكمل|افتح)\\b",re.I)
+ACTION=re.compile(r"^(?:[-*•☐□]\s*)?(?:todo:?\s*)?(?:buy|order|call|send|finish|create|build|study|read|book|print|change|update|check|ابحث|اطلب|اشتري|اطبع|غيّر|غير|راجع|اتصل|احجز|ادرس|أنشئ|سوي|سوّي|اكمل|افتح)\b",re.I)
 
 def classify(text:str)->str:
     lowered=text.casefold()
@@ -18,7 +18,7 @@ def classify(text:str)->str:
     return winner if scores[winner] else "Personal"
 
 def clean_title(line:str)->str:
-    return re.sub(r"^[\\s\\-_*•☐□]+","",line).strip()[:90] or "Untitled note"
+    return re.sub(r"^[\s\-_*•☐□]+","",line).strip()[:90] or "Untitled note"
 
 def organize_text(source:str)->dict:
     lines=[x.strip() for x in source.splitlines() if x.strip()]
