@@ -42,7 +42,7 @@ function activeCode() {
   return editor ? editor.state.doc.toString() : (state.codeByLesson[currentLesson.id] || currentLesson.starter);
 }
 
-function validProjectFilename(name) { return /^[A-Za-z_][A-Za-z0-9_]{0,39}\\.py$/.test(name); }
+function validProjectFilename(name) { return /^[A-Za-z_][A-Za-z0-9_]{0,39}\.py$/.test(name); }
 function renderProjectFiles() {
   const list = $("projectFileList"); list.replaceChildren();
   Object.keys(state.projectFiles).sort().forEach((name) => {
@@ -68,7 +68,7 @@ function addProjectFile() {
   const input = $("newProjectFilename"), name = input.value.trim();
   if (!validProjectFilename(name)) { $("projectFileHint").textContent = "Use a Python filename, e.g. tools.py (letters, numbers, underscores)."; return; }
   if (Object.hasOwn(state.projectFiles, name)) { $("projectFileHint").textContent = "That file already exists."; return; }
-  state.projectFiles[state.activeProjectFile] = activeCode(); state.projectFiles[name] = "# " + name + "\\n";
+  state.projectFiles[state.activeProjectFile] = activeCode(); state.projectFiles[name] = "# " + name + "\n";
   state.activeProjectFile = name; editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[name] } });
   input.value = ""; $("projectFileHint").textContent = "Created and saved locally."; renderProjectFiles(); persistState();
 }
@@ -373,7 +373,7 @@ function init() {
     if (state.projectMode) { state.projectFiles[state.activeProjectFile] = activeCode(); state.projectMode = false; renderProjectFiles(); renderLesson(); }
     else {
       state.codeByLesson[currentLesson.id] = activeCode(); state.projectMode = true;
-      if (!state.projectFiles || !Object.keys(state.projectFiles).length) state.projectFiles = { "main.py": 'from helper import greet\\n\\ngreet("Python Workshop")\\n', "helper.py": 'def greet(name):\\n    print(f"Hello, {name}!")\\n' };
+      if (!state.projectFiles || !Object.keys(state.projectFiles).length) state.projectFiles = { "main.py": 'from helper import greet\n\ngreet("Python Workshop")\n', "helper.py": 'def greet(name):\n    print(f"Hello, {name}!")\n' };
       state.activeProjectFile = Object.hasOwn(state.projectFiles, state.activeProjectFile) ? state.activeProjectFile : "main.py";
       editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[state.activeProjectFile] } });
       renderProjectFiles(); updateLineCount(activeCode()); persistState();
