@@ -1,0 +1,32 @@
+name: MATUDI Memo AI CI
+on:
+  pull_request:
+    paths:
+      - 'projects/memo-ai/**'
+      - '.github/workflows/memo-ai-ci.yml'
+  push:
+    paths:
+      - 'projects/memo-ai/**'
+      - '.github/workflows/memo-ai-ci.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/memo-ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: projects/memo-ai/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Run API and organizer tests
+        run: pytest -q
+      - name: Check browser JavaScript syntax
+        run: node --check static/app.js
