@@ -2,7 +2,7 @@
 ## MATUDI Professional Execution Standard
 
 **Status:** Active  
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Scope:** Default execution framework for all MATUDI projects unless the user explicitly overrides a project-specific rule.
 
 > Build products that prove their quality through the real experience, not through code volume, screenshots, or claims.
@@ -10,13 +10,13 @@
 ## 0. Mandatory Pre-Flight: Read Before Building
 
 Before starting any new project or making substantial changes:
-1. Read this standard and the current project-specific brief.
+1. Read this standard, the current project-specific brief, and the [Pre-Design & Production Readiness Gate](PRODUCTION-READINESS.md).
 2. Inspect the existing repository, files, architecture, design system, deployment setup, and known issues before editing.
 3. Identify what must be preserved, what is missing, and what is safe to change.
 4. Establish the intended user experience, target platforms, core interactions, constraints, and acceptance criteria.
 5. Research relevant leading products, competitors, real websites, open-source implementations, and technical references when that research can materially improve the result.
-6. Choose a suitable implementation plan. Do not begin coding while critical product requirements remain unclear.
-7. Do not ask the user to repeat information already available in project files, conversation context, or this standard.
+6. Complete the pre-design readiness gate: classify the 14 layers, record architecture/security decisions, and identify required services before visual design or coding.
+7. Choose a suitable implementation plan. Do not begin design or coding while critical product, data, permission, or architecture requirements remain unclear.
 
 For autonomous execution requests, make reasonable low-risk decisions independently. Ask only when a missing decision materially changes the product or involves destructive, security, privacy, or financial risk.
 
