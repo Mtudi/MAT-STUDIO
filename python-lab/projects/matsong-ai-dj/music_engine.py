@@ -9,10 +9,30 @@ MAJOR_PROFILE = (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.2
 MINOR_PROFILE = (6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17)
 
 ACTIVITY_PRESETS: dict[str, dict[str, float | str]] = {
-    "Focus": {"energy": 0.28, "bpm": 96.0, "brightness": 0.38, "description": "Steady, lower-energy tracks for focused work."},
-    "Workout": {"energy": 0.78, "bpm": 138.0, "brightness": 0.62, "description": "Higher-energy tracks with a faster pulse."},
-    "Chill": {"energy": 0.20, "bpm": 82.0, "brightness": 0.32, "description": "Calmer tracks with a gentler pace."},
-    "Balanced": {"energy": 0.50, "bpm": 112.0, "brightness": 0.48, "description": "A middle ground for everyday listening."},
+    "Focus": {
+        "energy": 0.28,
+        "bpm": 96.0,
+        "brightness": 0.38,
+        "description": "Steady, lower-energy tracks for focused work.",
+    },
+    "Workout": {
+        "energy": 0.78,
+        "bpm": 138.0,
+        "brightness": 0.62,
+        "description": "Higher-energy tracks with a faster pulse.",
+    },
+    "Chill": {
+        "energy": 0.20,
+        "bpm": 82.0,
+        "brightness": 0.32,
+        "description": "Calmer tracks with a gentler pace.",
+    },
+    "Balanced": {
+        "energy": 0.50,
+        "bpm": 112.0,
+        "brightness": 0.48,
+        "description": "A middle ground for everyday listening.",
+    },
 }
 
 
@@ -26,7 +46,9 @@ def _correlation(left: Sequence[float], right: Sequence[float]) -> float:
     right_mean = sum(right) / len(right)
     left_centered = [value - left_mean for value in left]
     right_centered = [value - right_mean for value in right]
-    numerator = sum(a * b for a, b in zip(left_centered, right_centered, strict=True))
+    numerator = sum(
+        a * b for a, b in zip(left_centered, right_centered, strict=True)
+    )
     left_norm = sum(value * value for value in left_centered) ** 0.5
     right_norm = sum(value * value for value in right_centered) ** 0.5
     if left_norm == 0 or right_norm == 0:
@@ -48,12 +70,12 @@ def estimate_key(chroma: Sequence[float]) -> tuple[str, float]:
 
     candidates: list[tuple[float, str]] = []
     for root, name in enumerate(KEY_NAMES):
-        major = values[-root:] + values[:-root] if root else values
-        minor = major
-        candidates.append((_correlation(major, MAJOR_PROFILE), f"{name} major"))
-        candidates.append((_correlation(minor, MINOR_PROFILE), f"{name} minor"))
+        rotated = values[root:] + values[:root] if root else values
+        candidates.append((_correlation(rotated, MAJOR_PROFILE), f"{name} major"))
+        candidates.append((_correlation(rotated, MINOR_PROFILE), f"{name} minor"))
     score, key = max(candidates, key=lambda item: item[0])
-    return key, round(max(0.0, min(1.0, (score + 1.0) / 2.0)), 3)
+    confidence = max(0.0, min(1.0, (score + 1.0) / 2.0))
+    return key, round(confidence, 3)
 
 
 def _key_parts(key: str | None) -> tuple[int, str] | None:
@@ -66,17 +88,22 @@ def _key_parts(key: str | None) -> tuple[int, str] | None:
 
 
 def key_compatibility(left: str | None, right: str | None) -> float:
-    """Heuristic harmonic compatibility; this is guidance, not a mixing guarantee."""
+    """Return a harmonic-compatibility heuristic, not a mixing guarantee."""
     a = _key_parts(left)
     b = _key_parts(right)
     if a is None or b is None:
         return 0.5
     if a == b:
         return 1.0
-    if a[0] == b[0] and a[1] != b[1]:
-        return 0.85
+
     distance = min((a[0] - b[0]) % 12, (b[0] - a[0]) % 12)
-    return {1: 0.75, 2: 0.55, 3: 0.4, 4: 0.3, 5: 0.25, 6: 0.2}.get(distance, 0.25)
+    if a[1] != b[1] and distance == 3:
+        return 0.85
+    if a[0] == b[0] and a[1] != b[1]:
+        return 0.65
+    return {1: 0.75, 2: 0.55, 3: 0.4, 4: 0.3, 5: 0.25, 6: 0.2}.get(
+        distance, 0.25
+    )
 
 
 def analyze_audio(audio_bytes: bytes, filename: str) -> dict[str, Any]:
@@ -180,7 +207,10 @@ def build_playlist(
         previous = ordered[-1]
 
         def transition_cost(candidate: dict[str, Any]) -> float:
-            tempo_gap = min(abs(float(previous["tempo_bpm"]) - float(candidate["tempo_bpm"])) / 60.0, 1.0)
+            tempo_gap = min(
+                abs(float(previous["tempo_bpm"]) - float(candidate["tempo_bpm"])) / 60.0,
+                1.0,
+            )
             energy_gap = abs(float(previous["energy"]) - float(candidate["energy"]))
             key_cost = 1.0 - key_compatibility(previous.get("key"), candidate.get("key"))
             return tempo_gap * 0.45 + energy_gap * 0.35 + key_cost * 0.20

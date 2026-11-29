@@ -11,6 +11,8 @@ import streamlit as st
 from music_engine import ACTIVITY_PRESETS, AudioAnalysisError, analyze_audio, build_playlist
 
 MAX_UPLOAD_BYTES = 30 * 1024 * 1024
+MAX_LIBRARY_BYTES = 200 * 1024 * 1024
+MAX_TRACKS = 50
 AUDIO_TYPES = ["wav", "flac", "ogg", "mp3", "m4a"]
 AUDIO_MIME = {
     "wav": "audio/wav",
@@ -21,20 +23,18 @@ AUDIO_MIME = {
 }
 
 
-@st.cache_data(show_spinner=False, max_entries=100)
-def cached_analysis(audio_bytes: bytes, filename: str) -> dict[str, Any]:
-    return analyze_audio(audio_bytes, filename)
-
-
 def make_csv(playlist: list[dict[str, Any]]) -> bytes:
     output = io.StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(["position", "track", "bpm", "estimated_key", "energy", "match_score"])
     for position, track in enumerate(playlist, start=1):
+        name = str(track["name"])
+        if name.lstrip().startswith(("=", "+", "-", "@")):
+            name = "'" + name
         writer.writerow(
             [
                 position,
-                track["name"],
+                name,
                 track["tempo_bpm"],
                 track["key"],
                 track["energy"],
@@ -60,7 +60,6 @@ def inject_styles() -> None:
         .hero p { color: #b8b5ba; max-width: 700px; margin-bottom: 0; }
         div[data-testid="stMetric"] { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07);
                                      padding: 14px; border-radius: 15px; }
-        .small-note { color: #aaa5ad; font-size: .82rem; }
         div.stButton > button[kind="primary"] { background: #e9364f; border: 0; }
         </style>
         """,
@@ -76,6 +75,11 @@ def main() -> None:
         initial_sidebar_state="expanded",
     )
     inject_styles()
+
+    if "matdj_tracks" not in st.session_state:
+        st.session_state["matdj_tracks"] = {}
+    if "matdj_upload_version" not in st.session_state:
+        st.session_state["matdj_upload_version"] = 0
 
     st.markdown(
         """
@@ -95,24 +99,28 @@ def main() -> None:
         st.caption(str(ACTIVITY_PRESETS[activity]["description"]))
         playlist_limit = st.slider("Tracks in mix", min_value=1, max_value=30, value=12)
         st.divider()
-        st.caption("Private by design: files are analyzed in memory and are not written to a library folder.")
+        st.caption("Uploads stay in this app session; no external AI service is used.")
         if st.button("Clear analyzed library", use_container_width=True):
             st.session_state["matdj_tracks"] = {}
             st.session_state.pop("matdj_playlist", None)
+            st.session_state.pop("matdj_playlist_activity", None)
+            st.session_state["matdj_upload_version"] += 1
             st.rerun()
 
-    if "matdj_tracks" not in st.session_state:
-        st.session_state["matdj_tracks"] = {}
-
+    upload_key = f"music_upload_{st.session_state['matdj_upload_version']}"
     uploaded_files = st.file_uploader(
         "Add music to your DJ library",
         type=AUDIO_TYPES,
         accept_multiple_files=True,
         max_upload_size=30,
-        help="WAV, FLAC and OGG have the broadest compatibility. MP3/M4A decoding depends on your system audio codecs.",
+        key=upload_key,
+        help="WAV, FLAC and OGG have the broadest compatibility. MP3/M4A decoding depends on system codecs.",
     )
 
     if uploaded_files:
+        current_bytes = sum(
+            len(track["audio_bytes"]) for track in st.session_state["matdj_tracks"].values()
+        )
         for uploaded in uploaded_files:
             audio_bytes = uploaded.getvalue()
             if len(audio_bytes) > MAX_UPLOAD_BYTES:
@@ -121,22 +129,33 @@ def main() -> None:
             track_id = hashlib.sha256(audio_bytes).hexdigest()
             if track_id in st.session_state["matdj_tracks"]:
                 continue
+            if len(st.session_state["matdj_tracks"]) >= MAX_TRACKS:
+                st.warning(f"{uploaded.name}: the library is limited to {MAX_TRACKS} tracks.")
+                continue
+            if current_bytes + len(audio_bytes) > MAX_LIBRARY_BYTES:
+                st.warning("The session library has reached its 200 MB storage limit.")
+                break
             try:
                 with st.spinner(f"Analyzing {uploaded.name}…"):
-                    features = cached_analysis(audio_bytes, uploaded.name)
+                    features = analyze_audio(audio_bytes, uploaded.name)
                 st.session_state["matdj_tracks"][track_id] = {
                     **features,
                     "id": track_id,
                     "audio_bytes": audio_bytes,
-                    "mime": AUDIO_MIME.get(uploaded.name.rsplit(".", 1)[-1].lower(), "audio/mpeg"),
+                    "mime": AUDIO_MIME.get(
+                        uploaded.name.rsplit(".", 1)[-1].lower(), "audio/mpeg"
+                    ),
                 }
+                current_bytes += len(audio_bytes)
             except AudioAnalysisError as exc:
                 st.warning(f"{uploaded.name}: {exc}")
-            except Exception as exc:  # keep one malformed file from breaking the library
+            except Exception as exc:
                 st.error(f"{uploaded.name}: unexpected analysis error ({type(exc).__name__}).")
 
     tracks = list(st.session_state["matdj_tracks"].values())
-    library_tab, mix_tab, guide_tab = st.tabs(["🎵 Library", "⚡ Build a mix", "ⓘ How it works"])
+    library_tab, mix_tab, guide_tab = st.tabs(
+        ["🎵 Library", "⚡ Build a mix", "ⓘ How it works"]
+    )
 
     with library_tab:
         st.subheader("Your analyzed tracks")
@@ -145,8 +164,10 @@ def main() -> None:
         else:
             metric_columns = st.columns(3)
             metric_columns[0].metric("Tracks analyzed", len(tracks))
-            metric_columns[1].metric("Average BPM", f"{sum(t['tempo_bpm'] for t in tracks) / len(tracks):.0f}")
-            metric_columns[2].metric("Average energy", f"{sum(t['energy'] for t in tracks) / len(tracks):.2f}")
+            average_bpm = sum(track["tempo_bpm"] for track in tracks) / len(tracks)
+            average_energy = sum(track["energy"] for track in tracks) / len(tracks)
+            metric_columns[1].metric("Average BPM", f"{average_bpm:.0f}")
+            metric_columns[2].metric("Average energy", f"{average_energy:.2f}")
             rows = [
                 {
                     "Track": track["name"],
@@ -161,8 +182,12 @@ def main() -> None:
             st.dataframe(rows, hide_index=True, width="stretch")
             with st.expander("Preview uploaded audio"):
                 for track in tracks:
-                    st.markdown(f"**{track['name']}**")
-                    st.audio(track["audio_bytes"], format=track["mime"], alt=f"Audio preview: {track['name']}")
+                    st.text(track["name"])
+                    st.audio(
+                        track["audio_bytes"],
+                        format=track["mime"],
+                        alt=f"Audio preview: {track['name']}",
+                    )
 
     with mix_tab:
         st.subheader(f"Build your {activity.lower()} mix")
@@ -171,14 +196,19 @@ def main() -> None:
             st.info("Add at least two tracks to create a mix.")
         else:
             if st.button("Generate my mix", type="primary", use_container_width=True):
-                st.session_state["matdj_playlist"] = build_playlist(tracks, activity, playlist_limit)
+                st.session_state["matdj_playlist"] = build_playlist(
+                    tracks, activity, playlist_limit
+                )
+                st.session_state["matdj_playlist_activity"] = activity
+
             playlist = st.session_state.get("matdj_playlist", [])
-            if playlist:
+            playlist_activity = st.session_state.get("matdj_playlist_activity")
+            if playlist and playlist_activity == activity:
                 st.success(f"Created a {len(playlist)}-track listening order.")
                 for position, track in enumerate(playlist, start=1):
                     with st.container(border=True):
                         left, right = st.columns([5, 1])
-                        left.markdown(f"**{position:02d} · {track['name']}**")
+                        left.text(f"{position:02d} · {track['name']}")
                         left.caption(
                             f"{track['tempo_bpm']} BPM · {track['key']} · "
                             f"Energy {track['energy']:.2f}"
@@ -197,9 +227,11 @@ def main() -> None:
                     use_container_width=True,
                 )
                 st.caption(
-                    "The fit score and track order are transparent heuristics, not a trained AI model "
+                    "Fit scores and track order are transparent heuristics, not a trained AI model "
                     "or a guarantee of a seamless DJ transition."
                 )
+            elif playlist:
+                st.info("Your listening mode changed. Generate a new mix for this mode.")
 
     with guide_tab:
         st.subheader("What the engine measures")
@@ -215,7 +247,7 @@ def main() -> None:
         )
         st.warning(
             "This first release analyzes up to 90 seconds per file. It does not stream music, "
-            "crossfade tracks, beatmatch live, or infer emotions reliably. No audio is uploaded to an AI service."
+            "crossfade tracks, beatmatch live, or infer emotions reliably. No audio is sent to an external AI service."
         )
 
 

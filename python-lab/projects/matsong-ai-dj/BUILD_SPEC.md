@@ -15,15 +15,15 @@ A user can upload a personal collection of audio files, inspect measurable audio
 5. Extract tempo, RMS-based energy, spectral centroid/brightness, chroma-based estimated key, and an analysis-window duration.
 6. Provide Focus, Workout, Chill, and Balanced presets with visible target logic.
 7. Recommend tracks and order them using explainable feature distances. Label all scores as heuristics.
-8. Keep uploaded bytes in memory, enforce a 30 MB per-file cap, analyze no more than 90 seconds per track in this MVP, and never construct a filesystem path from an uploaded filename.
-9. Provide audio preview, a track table, and CSV export.
+8. Keep uploaded bytes in memory, enforce a 30 MB per-file cap, a 200 MB session-library cap, and a 50-track cap; analyze no more than 90 seconds per track in this MVP.
+9. Provide audio preview, a track table, and CSV export with spreadsheet-formula protection for track names.
 10. Include type-aware functions, clear errors, pytest coverage, Ruff configuration, setup instructions, and GitHub Actions CI.
 11. Use MATSONG's black/charcoal/white/crimson identity with responsive layout and accessible labels.
 12. Do not add paid services, API keys, external AI calls, Spotify integration, telemetry, or cloud storage.
 
 ### Acceptance criteria
 - A clean environment can install dependencies and launch the app using the documented commands.
-- Feature extraction returns finite values for a valid audio clip and rejects empty, oversized, or undecodable inputs with a useful error.
+- Feature extraction returns finite values for a valid WAV fixture and rejects empty, oversized, or undecodable inputs with a useful error.
 - Activity ranking prefers tracks closer to the selected target.
 - Playlist generation is deterministic, respects the requested limit, removes duplicate IDs, and handles empty/single-track inputs.
 - The UI previews uploaded tracks and exports the generated order.
@@ -36,9 +36,10 @@ A user can upload a personal collection of audio files, inspect measurable audio
 | The current Python Workshop uses Pyodide; native audio dependencies may not be compatible. | Build this as an independent CPython project under python-lab/projects, not as a browser-workshop template. |
 | Calling the recommender "AI" could imply a trained model that does not exist. | Keep the product name, but describe v1 as signal-feature analysis plus deterministic heuristics. |
 | BPM and key estimates are not always reliable, especially with short, noisy, or rhythmically complex music. | Label them estimates; expose key confidence only as a relative index, not a probability. |
-| Full-track analysis could be slow and memory-heavy. | Bound each analysis to a 90-second window and cap each upload at 30 MB. |
+| Full-track analysis could be slow and memory-heavy. | Bound each analysis to a 90-second window, cap each upload at 30 MB, and cap the session library at 200 MB / 50 tracks. |
 | Audio decoding differs across systems. | Recommend WAV/FLAC/OGG and document that MP3/M4A depend on installed codecs. |
 | A playlist order is not the same as a DJ mix. | Do not claim crossfades, beatmatching, live mixing, or seamless transitions. |
+| Uploaded filenames are untrusted and CSV can trigger spreadsheet formulas. | Never use names as filesystem paths; escape formula-leading names in exported CSV. |
 | Essentia has powerful descriptors but its AGPLv3 license needs careful product review. | Do not introduce it into this first release. |
 | Basic Pitch solves audio-to-MIDI transcription, not the core playlist ranking problem. | Keep it out of the runtime dependency set. |
 | A deep-learning stack adds install weight without user-preference data. | Defer model training until explicit feedback and enough listening data exist. |

@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import io
+import math
+import wave
+
 import pytest
 
 from music_engine import (
     ACTIVITY_PRESETS,
+    MAJOR_PROFILE,
     AudioAnalysisError,
     analyze_audio,
     build_playlist,
@@ -31,9 +36,30 @@ def make_track(
     }
 
 
+def make_sine_wav(seconds: float = 3.0, sample_rate: int = 22_050) -> bytes:
+    """Create a tiny mono WAV fixture without external audio files."""
+    samples = bytearray()
+    for index in range(int(seconds * sample_rate)):
+        amplitude = int(12_000 * math.sin(2 * math.pi * 440 * index / sample_rate))
+        samples.extend(amplitude.to_bytes(2, byteorder="little", signed=True))
+    output = io.BytesIO()
+    with wave.open(output, "wb") as wav_file:
+        wav_file.setnchannels(1)
+        wav_file.setsampwidth(2)
+        wav_file.setframerate(sample_rate)
+        wav_file.writeframes(samples)
+    return output.getvalue()
+
+
 def test_activity_presets_have_documented_targets() -> None:
     assert set(ACTIVITY_PRESETS) == {"Focus", "Workout", "Chill", "Balanced"}
     assert all(0 <= float(preset["energy"]) <= 1 for preset in ACTIVITY_PRESETS.values())
+
+
+def test_estimate_key_identifies_a_c_major_template() -> None:
+    key, confidence = estimate_key(MAJOR_PROFILE)
+    assert key == "C major"
+    assert 0.5 <= confidence <= 1.0
 
 
 def test_estimate_key_rejects_invalid_chroma_profiles() -> None:
@@ -78,7 +104,9 @@ def test_build_playlist_selects_unique_tracks_and_respects_limit() -> None:
 def test_build_playlist_handles_empty_and_single_track() -> None:
     assert build_playlist([], "Focus") == []
     only = make_track("only")
-    assert build_playlist([only], "Focus") == [{**only, "match_score": score_track(only, "Focus")}]
+    assert build_playlist([only], "Focus") == [
+        {**only, "match_score": score_track(only, "Focus")}
+    ]
 
 
 def test_build_playlist_rejects_invalid_options() -> None:
@@ -93,3 +121,13 @@ def test_analyze_audio_rejects_empty_or_oversized_uploads() -> None:
         analyze_audio(b"", "empty.wav")
     with pytest.raises(AudioAnalysisError, match="30 MB"):
         analyze_audio(b"x" * (30 * 1024 * 1024 + 1), "large.wav")
+
+
+def test_analyze_audio_extracts_finite_features_from_wav() -> None:
+    result = analyze_audio(make_sine_wav(), "test-tone.wav")
+    assert result["name"] == "test-tone.wav"
+    assert result["analyzed_seconds"] == 3.0
+    assert math.isfinite(result["tempo_bpm"])
+    assert 0.0 <= result["energy"] <= 1.0
+    assert 0.0 <= result["brightness"] <= 1.0
+    assert result["key"].endswith(("major", "minor"))
