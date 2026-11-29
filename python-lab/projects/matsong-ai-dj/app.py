@@ -79,7 +79,8 @@ def main() -> None:
 
     if "matdj_tracks" not in st.session_state:
         st.session_state["matdj_tracks"] = {}
-    st.session_state.setdefault("matdj_ratings", {})\n    if "matdj_upload_version" not in st.session_state:
+    st.session_state.setdefault("matdj_ratings", {})
+    if "matdj_upload_version" not in st.session_state:
         st.session_state["matdj_upload_version"] = 0
 
     st.markdown(
@@ -102,7 +103,8 @@ def main() -> None:
         st.divider()
         st.caption("Uploads stay in this app session; no external AI service is used.")
         if st.button("Clear analyzed library", use_container_width=True):
-            st.session_state["matdj_tracks"] = {}\n            st.session_state["matdj_ratings"] = {}
+            st.session_state["matdj_tracks"] = {}
+            st.session_state["matdj_ratings"] = {}
             st.session_state.pop("matdj_playlist", None)
             st.session_state.pop("matdj_playlist_config", None)
             st.session_state["matdj_upload_version"] += 1
@@ -159,8 +161,11 @@ def main() -> None:
                 st.text(f"{uploaded.name}: {type(exc).__name__}.")
 
     tracks = list(st.session_state["matdj_tracks"].values())
+    ratings = st.session_state["matdj_ratings"]
+    profile = build_preference_profile(tracks, ratings)
+    rated_count = sum(value in {1, 2, 4, 5} for value in ratings.values())
     library_tab, mix_tab, guide_tab = st.tabs(
-        ["🎵 Library", "⚡ Build a mix", "ⓘ How it works"]
+        ["🎵 Library & taste", "⚡ Build a mix", "ⓘ How it works"]
     )
 
     with library_tab:
@@ -174,6 +179,22 @@ def main() -> None:
             average_energy = sum(track["energy"] for track in tracks) / len(tracks)
             metric_columns[1].metric("Average BPM", f"{average_bpm:.0f}")
             metric_columns[2].metric("Average energy", f"{average_energy:.2f}")
+            st.markdown("#### Teach your DJ")
+            st.caption("Rate tracks: 1–2 = not your style · 3 = neutral · 4–5 = like.")
+            for track in tracks:
+                previous_rating = int(ratings.get(track["id"], 3))
+                selected_rating = st.select_slider(
+                    track["name"], options=[1, 2, 3, 4, 5],
+                    value=previous_rating, key=f"taste_{track['id']}",
+                )
+                if selected_rating != previous_rating:
+                    ratings[track["id"]] = selected_rating
+                    st.session_state.pop("matdj_playlist", None)
+                    st.session_state.pop("matdj_playlist_config", None)
+            if profile:
+                st.success(f"Personal taste profile active · {rated_count} rated tracks. Session-only.")
+            else:
+                st.info("Rate a few tracks to start personalizing recommendations.")
             rows = [
                 {
                     "Track": track["name"],
@@ -197,7 +218,9 @@ def main() -> None:
 
     with mix_tab:
         st.subheader(f"Build your {activity.lower()} mix")
-        st.write(str(ACTIVITY_PRESETS[activity]["description"]))\n        if profile:\n            st.caption("Personalized score: 65% activity fit + 35% taste similarity.")
+        st.write(str(ACTIVITY_PRESETS[activity]["description"]))
+        if profile:
+            st.caption("Personalized score: 65% activity fit + 35% taste similarity.")
         if len(tracks) < 2:
             st.info("Add at least two tracks to create a mix.")
         else:
@@ -205,10 +228,11 @@ def main() -> None:
                 activity,
                 playlist_limit,
                 tuple(sorted(track["id"] for track in tracks)),
+                tuple(sorted(ratings.items())),
             )
             if st.button("Generate my mix", type="primary", use_container_width=True):
                 st.session_state["matdj_playlist"] = build_playlist(
-                    tracks, activity, playlist_limit
+                    tracks, activity, playlist_limit, preferences=profile
                 )
                 st.session_state["matdj_playlist_config"] = current_config
 

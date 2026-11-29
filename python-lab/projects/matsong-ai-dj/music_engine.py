@@ -218,8 +218,11 @@ def preference_fit_score(track: dict[str, Any], profile: Mapping[str, float]) ->
     energy = max(0.0, 1.0 - abs(float(track["energy"]) - profile["energy"]))
     brightness = max(0.0, 1.0 - abs(float(track["brightness"]) - profile["brightness"]))
     return round(100.0 * (tempo * 0.45 + energy * 0.35 + brightness * 0.20), 1)
-\n\ndef build_playlist(
-    tracks: Sequence[dict[str, Any]], activity: str, limit: int = 20
+
+
+def build_playlist(
+    tracks: Sequence[dict[str, Any]], activity: str, limit: int = 20,
+    preferences: Mapping[str, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Select tracks for an activity, then order them with smooth heuristic transitions."""
     if activity not in ACTIVITY_PRESETS:

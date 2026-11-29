@@ -112,7 +112,8 @@ def test_build_playlist_handles_empty_and_single_track() -> None:
     assert build_playlist([], "Focus") == []
     only = make_track("only")
     assert build_playlist([only], "Focus") == [
-        {**only, "match_score": score_track(only, "Focus")}
+        {**only, "id": "only", "match_score": score_track(only, "Focus"),
+         "activity_score": score_track(only, "Focus"), "taste_score": None}
     ]
 
 
