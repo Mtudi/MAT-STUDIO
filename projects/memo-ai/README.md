@@ -1,36 +1,51 @@
-# MATUDI Memo AI — v0.1
+# MATUDI Memo AI — Private Preview
 
-A private-by-default, local-first notes, tasks and reminders workspace built with Python (FastAPI), SQLite and vanilla JavaScript.
+Arabic-first, single-user notes, tasks and reminders workspace built with FastAPI, SQLite and vanilla JavaScript.
 
 ## Run locally
 
 ~~~bash
 cd projects/memo-ai
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ~~~
 
-Open http://127.0.0.1:8000. Data is stored in data/memo.db. Set MEMO_DB_PATH to move the SQLite database.
+Open http://127.0.0.1:8000. Local development runs without the cloud login wall unless `MEMO_ENV=production`.
 
-## Included
+## Private Railway deployment
 
-- Arabic-first responsive dashboard for notes, tasks and reminders.
-- SQLite persistence, search, categories, pinning, task priorities and completion.
-- JSON backup export.\n- Google Keep Takeout ZIP import with a review preview, duplicate detection, and safe bounded archive parsing.
-- Browser notifications for due reminders while the app tab is open and notification permission is granted.
-- Local heuristic organizer endpoint; pasted content is not sent to an external AI provider.
-- API documentation at /api/docs.
+The production container is built from the repository-root Dockerfile. Configure these variables in Railway **secret variables** (never commit them):
 
-## Important limits
+- `MEMO_ENV=production`
+- `MEMO_ACCESS_PASSWORD`: unique random password of at least 20 characters.
+- `MEMO_SESSION_SECRET`: random signing secret of at least 32 characters.
+- `MEMO_DB_PATH=/data/memo.db`
 
-- This version is a local single-user app. Do not expose it to the public internet: authentication, authorization and encrypted remote storage are not implemented.
-- Browser notifications are not push notifications. The app must be open; notifications are not guaranteed if the browser or device suspends it.
-- Google Keep does not provide a generally available public API for direct two-way sync. This release supports manual capture and JSON backup; Keep import/export needs a separate implementation.
-- The organizer is rule-based, not a large language model. Real AI requires an explicitly configured provider and secure server-side credentials.
-- No reminder has been scheduled in the Android operating system itself.
+Attach a persistent Railway volume at `/data` before deploying. Keep one application replica because SQLite is used. The app fails closed at startup if production auth secrets are missing/weak or the database directory is not writable. Use HTTPS only.
+
+The login wall protects all pages, static assets, APIs and API docs. Sessions are HttpOnly, Secure, SameSite=Strict, expire after 12 hours, and are signed server-side. Five failed attempts from one client address trigger a 15-minute lockout. State-changing requests require a same-origin Origin header. Health check at `/api/health` reveals only a minimal status.
+
+## Features
+
+- Notes CRUD, categories, pinning and search.
+- Tasks with priorities and completion.
+- Reminders and browser notifications while the app tab is open and permission is granted.
+- JSON backup export.
+- Google Keep Takeout ZIP import with preview, duplicate detection and bounded archive parsing.
+- Local rule-based organizer; pasted text is not sent to an external AI provider.
+
+## Privacy and limitations
+
+- This is a private single-user preview, not a multi-user production service.
+- Do not disable authentication or expose a deployment without the login wall.
+- No direct Google Keep API, account connection or continuous sync. Import is a one-time Google Takeout ZIP workflow.
+- SQLite persistence depends on the mounted volume and a single application replica.
+- Browser notifications are not Android system alarms or guaranteed push notifications.
+- The organizer is deterministic/rule-based, not an LLM.
+- Do not upload private notes ZIPs to public places. Import only after confirming the private login and storage are working.
 
 ## Tests
 
@@ -38,10 +53,3 @@ Open http://127.0.0.1:8000. Data is stored in data/memo.db. Set MEMO_DB_PATH to 
 pytest -q
 ~~~
 
-## Next milestones
-
-1. Import Google Keep Takeout HTML/JSON with preview and duplicate detection.
-2. Optional encrypted sync backend and account authentication.
-3. Reliable scheduled notifications using a worker and push provider after choosing hosting and credentials.
-4. AI provider adapter for semantic summaries, classification and natural-language task extraction.
-\n## Import Google Keep notes\n\n1. Open Google Takeout and select Google Keep only.\n2. Export and download the ZIP archive.\n3. In MATUDI Memo AI, open Notes and choose **استيراد Google Keep**.\n4. Select the Takeout ZIP, review the preview and duplicate count, then confirm.\n\nImport reads JSON and HTML note exports without extracting archive paths to disk. Existing notes are not overwritten; matching title/body notes are skipped. Checklist entries are retained as text. Import does not connect to your Google account or perform ongoing sync.\n
