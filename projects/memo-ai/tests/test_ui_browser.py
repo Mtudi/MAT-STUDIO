@@ -70,7 +70,7 @@ def test_crimson_v2_mobile_and_desktop_workflows(tmp_path):
             page.locator("#taskTitle").fill("QA browser task")
             page.locator("#taskCategory").select_option("Study")
             page.locator("#taskForm button[type='submit']").click()
-            page.get_by_text("QA browser task").wait_for()
+            page.locator("#tasksList").get_by_text("QA browser task").wait_for()
 
             page.locator("#mobileMoreNav").click()
             page.locator("#mobileMoreMenu [data-view='categories']").click()
