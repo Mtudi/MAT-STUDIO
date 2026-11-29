@@ -150,8 +150,11 @@ small{display:block;color:#777783;margin-top:18px;text-align:center}
         if not _production():
             return RedirectResponse("/", status_code=303)
         key = _client_key(request)
-        if not _same_origin(request):
-            return JSONResponse({"detail": "Origin check failed"}, status_code=403)
+        # Login is intentionally excluded from the Origin gate: some embedded
+        # Android browsers send an opaque Origin through Railway's proxy.
+        # A cross-site form cannot authenticate without the owner's secret,
+        # and rate limiting still applies. Authenticated state changes remain
+        # protected by the strict same-origin middleware below.
         if _is_locked(key):
             return HTMLResponse("محاولات كثيرة. حاول بعد 15 دقيقة.", status_code=429)
         expected = os.getenv("MEMO_ACCESS_PASSWORD", "")
@@ -188,7 +191,8 @@ small{display:block;color:#777783;margin-top:18px;text-align:center}
                 if path.startswith("/api/"):
                     return JSONResponse({"detail": "Authentication required"}, status_code=401)
                 return RedirectResponse("/login", status_code=303)
-        if _production() and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        if (_production() and path != "/api/login"
+                and request.method in {"POST", "PUT", "PATCH", "DELETE"}):
             if not _same_origin(request):
                 return JSONResponse({"detail": "Origin check failed"}, status_code=403)
         response = await call_next(request)
