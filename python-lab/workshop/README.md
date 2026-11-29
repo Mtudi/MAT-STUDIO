@@ -22,7 +22,7 @@ The app loads CodeMirror 6 from esm.sh and Pyodide from jsDelivr on first use. A
 - Captured stdout, stderr, final expression result, and Python tracebacks.
 - Four starter lessons with runnable code and assertion-based challenge checks, including a dedicated `input()` lesson.
 - Browser input form for straightforward scripts: direct `input()` calls are detected before execution, values are collected, then supplied through Pyodide stdin.
-- Multi-file project mode with nested package folders, file/folder create-rename-delete controls, persistent files, and Python imports through the Pyodide virtual filesystem.
+- Multi-file project mode with nested package folders, file/folder create-rename-delete controls, persistent files, and Python imports through the Pyodide virtual filesystem.\n- Three overwrite-confirmed starter templates: a modular calculator, a to-do list, and a quiz game. Templates are real multi-file Python projects and can be edited after loading.
 - Local progress and per-lesson code persistence using localStorage.
 - Isolated HTML preview through `show_html(markup)` in Python. Preview iframe has a sandbox and restrictive CSP.
 - Stop button terminates and recreates the worker if code runs too long.
@@ -71,6 +71,6 @@ Module Web Worker
 7. Run code that calls `show_html('<h1>Hello preview</h1>')` and confirm the preview appears in the isolated iframe.
 8. Reload and confirm code and lesson progress are restored.
 9. Run an infinite loop, press **Stop**, and confirm the UI remains responsive and a fresh worker can run code.
-10. Switch to **Project Files**, run the starter `main.py`, create `extra.py`, import a function from it, and reload to confirm the files persist.\n11. Create a folder, add a module inside it, import it as a package, rename the folder, and delete it after confirming the prompt.
+10. Switch to **Project Files**, run the starter `main.py`, create `extra.py`, import a function from it, and reload to confirm the files persist.\n11. Create a folder, add a module inside it, import it as a package, rename the folder, and delete it after confirming the prompt.\n12. Load the Calculator template, enter two numbers and an operator, and confirm the result. Then load and run the To-do List and Quiz Game templates.
 
 These are manual checks to perform; do not interpret this checklist as evidence that they have already passed.
