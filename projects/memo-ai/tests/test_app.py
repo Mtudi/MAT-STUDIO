@@ -34,5 +34,5 @@ def test_organizer_stays_local():
     from organizer import organize_text
     result=organize_text("Google Scholar research\n- Read paper\nاطبع الملف")
     assert result["category"] in {"Study","Personal"}
-    assert "- Read paper" in result["tasks"]
+    assert "Read paper" in result["tasks"]
     assert result["privacy"]=="local"
