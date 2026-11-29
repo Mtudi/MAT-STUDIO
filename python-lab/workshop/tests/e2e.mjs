@@ -154,3 +154,28 @@ test("multi-file project mode runs imports and persists created files", async ()
   assert.ok((await page.locator(".cm-content").textContent()).includes("from extra import announce"));
 });
 
+
+
+test("project folders support package imports, rename, and safe deletion", async () => {
+  await page.locator("#projectModeButton").click();
+  await page.locator("#newProjectFolder").fill("utils");
+  await page.locator("#addProjectFolder").click();
+  await page.waitForFunction(() => document.querySelectorAll(".project-file").length >= 3);
+  await page.locator("#newProjectFilename").fill("utils/helper.py");
+  await page.locator("#addProjectFile").click();
+  await replaceEditor('def value():\\n    return "package import works"');
+  await page.locator(".project-file").filter({ hasText: "main.py" }).click();
+  await replaceEditor("from utils.helper import value\\nprint(value())");
+  await page.locator("#runCode").click();
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("package import works"));
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Rename folder utils" }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll(".project-folder-name")].some((el) => el.textContent.includes("helpers/")));
+  assert.equal(await page.locator(".project-file").filter({ hasText: "helpers/helper.py" }).count(), 1);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete folder helpers" }).click();
+  await page.waitForFunction(() => ![...document.querySelectorAll(".project-file")].some((el) => el.textContent.includes("helpers/")));
+  assert.ok(await page.locator(".project-file").count() >= 1);
+});
