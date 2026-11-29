@@ -167,7 +167,7 @@ def test_preference_profile_uses_explicit_likes_and_dislikes() -> None:
     disliked = make_track("disliked", bpm=70, energy=0.1, brightness=0.2)
     profile = build_preference_profile([liked, disliked], {"liked": 5, "disliked": 1})
     assert profile is not None
-    assert profile["tempo_bpm"] > 130
+    assert profile["tempo_bpm"] == pytest.approx(130)
     assert profile["energy"] == pytest.approx(0.8)
     assert len(profile["disliked_profiles"]) == 1
     assert build_preference_profile([liked], {"liked": 3}) is None
@@ -177,7 +177,7 @@ def test_preference_fit_rewards_similar_tracks() -> None:
     profile = {"tempo_bpm": 125.0, "energy": 0.75, "brightness": 0.7}
     close = make_track("close", bpm=124, energy=0.74, brightness=0.68)
     far = make_track("far", bpm=65, energy=0.1, brightness=0.1)
-    assert preference_fit_score(close, profile) > preference_fit_score(far, profile)
+    assert preference_fit_score(close, profile) > preference_fit_score(far, profile)\n    with_dislike = {**profile, "disliked_profiles": [dict(tempo_bpm=124, energy=0.74, brightness=0.68)]}\n    assert preference_fit_score(close, with_dislike) < preference_fit_score(close, profile)
 
 
 def test_personalized_playlist_blends_activity_and_taste() -> None:

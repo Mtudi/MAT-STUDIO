@@ -227,7 +227,7 @@ def preference_fit_score(track: dict[str, Any], profile: Mapping[str, Any]) -> f
 
 def build_playlist(
     tracks: Sequence[dict[str, Any]], activity: str, limit: int = 20,
-    preferences: Mapping[str, float] | None = None,
+    preferences: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Select tracks for an activity, then order them with smooth heuristic transitions."""
     if activity not in ACTIVITY_PRESETS:
