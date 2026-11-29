@@ -89,7 +89,7 @@ def test_crimson_v2_mobile_and_desktop_workflows(tmp_path):
             page.locator("#noteTitle").fill("QA browser note")
             page.locator("#noteBody").fill("A unique search phrase for browser testing.")
             page.locator("#noteEditorForm button[type='submit']").click()
-            page.get_by_text("QA browser note").wait_for()
+            page.locator("#notesList").get_by_text("QA browser note").wait_for()
 
             page.locator("#searchBtn").click()
             page.locator("#globalSearch").fill("unique search phrase")
