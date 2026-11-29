@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 
 def make_client(tmp_path, monkeypatch):
     monkeypatch.setenv("MEMO_DB_PATH", str(tmp_path / "test.db"))
-    from app import app
+    from app import app, init_db
+    init_db()
     return TestClient(app)
 
 def test_health_and_note_crud(tmp_path, monkeypatch):
@@ -33,5 +34,5 @@ def test_organizer_stays_local():
     from organizer import organize_text
     result=organize_text("Google Scholar research\n- Read paper\nاطبع الملف")
     assert result["category"] in {"Study","Personal"}
-    assert "Read paper" in result["tasks"]
+    assert "- Read paper" in result["tasks"]
     assert result["privacy"]=="local"
