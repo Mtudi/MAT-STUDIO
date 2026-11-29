@@ -19,7 +19,10 @@ function loadState() {
     return {
       lessonId: saved.lessonId || "lesson-01",
       codeByLesson: saved.codeByLesson && typeof saved.codeByLesson === "object" ? saved.codeByLesson : {},
-      completed: Array.isArray(saved.completed) ? saved.completed : []
+      completed: Array.isArray(saved.completed) ? saved.completed : [],
+      projectFiles: saved.projectFiles && typeof saved.projectFiles === "object" ? saved.projectFiles : { "main.py": 'from helper import greet\n\ngreet("Python Workshop")\n', "helper.py": 'def greet(name):\n    print(f"Hello, {name}!")\n' },
+      activeProjectFile: typeof saved.activeProjectFile === "string" ? saved.activeProjectFile : "main.py",
+      projectMode: Boolean(saved.projectMode)
     };
   } catch {
     return { lessonId: "lesson-01", codeByLesson: {}, completed: [] };
@@ -37,6 +40,37 @@ function persistState() {
 
 function activeCode() {
   return editor ? editor.state.doc.toString() : (state.codeByLesson[currentLesson.id] || currentLesson.starter);
+}
+
+function validProjectFilename(name) { return /^[A-Za-z_][A-Za-z0-9_]{0,39}\\.py$/.test(name); }
+function renderProjectFiles() {
+  const list = $("projectFileList"); list.replaceChildren();
+  Object.keys(state.projectFiles).sort().forEach((name) => {
+    const button = document.createElement("button"); button.type = "button";
+    button.className = "project-file" + (name === state.activeProjectFile ? " active" : "");
+    button.textContent = "Py  " + name; button.setAttribute("aria-current", name === state.activeProjectFile ? "page" : "false");
+    button.addEventListener("click", () => {
+      if (runInProgress || name === state.activeProjectFile) return;
+      state.projectFiles[state.activeProjectFile] = activeCode(); state.activeProjectFile = name;
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[name] } });
+      $("fileName").textContent = name; renderProjectFiles(); persistState();
+    }); list.append(button);
+  });
+  $("projectFilesPanel").hidden = !state.projectMode;
+  $("lessonList").parentElement.hidden = state.projectMode;
+  $("projectModeButton").setAttribute("aria-pressed", String(state.projectMode));
+  $("projectModeButton").textContent = state.projectMode ? "← Lessons" : "Project Files";
+  $("lessonHeadingWrap").hidden = state.projectMode; $("lessonContent").hidden = state.projectMode;
+  $("resetCode").hidden = state.projectMode; $("checkChallenge").hidden = state.projectMode;
+  $("fileName").textContent = state.projectMode ? state.activeProjectFile : currentLesson.fileName;
+}
+function addProjectFile() {
+  const input = $("newProjectFilename"), name = input.value.trim();
+  if (!validProjectFilename(name)) { $("projectFileHint").textContent = "Use a Python filename, e.g. tools.py (letters, numbers, underscores)."; return; }
+  if (Object.hasOwn(state.projectFiles, name)) { $("projectFileHint").textContent = "That file already exists."; return; }
+  state.projectFiles[state.activeProjectFile] = activeCode(); state.projectFiles[name] = "# " + name + "\\n";
+  state.activeProjectFile = name; editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[name] } });
+  input.value = ""; $("projectFileHint").textContent = "Created and saved locally."; renderProjectFiles(); persistState();
 }
 
 function updateProgress() {
@@ -280,6 +314,8 @@ function runCode(mode) {
     type: "run",
     mode: currentMode,
     code: activeCode(),
+    projectMode: state.projectMode,
+    projectFiles: state.projectMode ? { ...state.projectFiles, [state.activeProjectFile]: activeCode() } : undefined,
     check: currentLesson.check,
     checkLabel: currentLesson.checkLabel
   });
@@ -310,7 +346,8 @@ function initEditor() {
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged) {
-          state.codeByLesson[currentLesson.id] = update.state.doc.toString();
+          if (state.projectMode) state.projectFiles[state.activeProjectFile] = update.state.doc.toString();
+          else state.codeByLesson[currentLesson.id] = update.state.doc.toString();
           persistState();
           updateLineCount(update.state.doc.toString());
         }
@@ -325,6 +362,19 @@ function init() {
   initEditor();
   renderLesson();
   $("inputForm").addEventListener("submit", submitInputValues);
+  $("projectModeButton").addEventListener("click", () => {
+    if (runInProgress) return;
+    if (state.projectMode) { state.projectFiles[state.activeProjectFile] = activeCode(); state.projectMode = false; renderProjectFiles(); renderLesson(); }
+    else {
+      state.codeByLesson[currentLesson.id] = activeCode(); state.projectMode = true;
+      if (!state.projectFiles || !Object.keys(state.projectFiles).length) state.projectFiles = { "main.py": 'from helper import greet\\n\\ngreet("Python Workshop")\\n', "helper.py": 'def greet(name):\\n    print(f"Hello, {name}!")\\n' };
+      state.activeProjectFile = Object.hasOwn(state.projectFiles, state.activeProjectFile) ? state.activeProjectFile : "main.py";
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles[state.activeProjectFile] } });
+      renderProjectFiles(); updateLineCount(activeCode()); persistState();
+    }
+  });
+  $("addProjectFile").addEventListener("click", addProjectFile);
+  $("newProjectFilename").addEventListener("keydown", (event) => { if (event.key === "Enter") addProjectFile(); });
   $("runCode").addEventListener("click", () => runCode(false));
   $("checkChallenge").addEventListener("click", () => runCode(true));
   $("stopCode").addEventListener("click", stopCode);
