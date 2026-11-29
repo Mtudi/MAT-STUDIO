@@ -23,6 +23,7 @@ function prepareProject(pyodide, message) {
   const names = Object.keys(files);
   if (!names.length || names.length > 30) throw new Error("A project must contain between 1 and 30 Python files.");
   const root = "/home/pyodide/workshop_project";
+  pyodide.runPython(`import shutil\nshutil.rmtree(${JSON.stringify(root)}, ignore_errors=True)`);
   pyodide.FS.mkdirTree(root);
   for (const name of names) {
     const parts = name.split("/");
