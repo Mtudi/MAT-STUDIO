@@ -39,15 +39,15 @@ function prepareProject(pyodide, message) {
     pyodide.FS.writeFile(directory + "/" + filename, content);
   }
   const entry = Object.hasOwn(files, "main.py") ? "main.py" : names[0];
-  const modules = names.map((name) => name.endsWith("/__init__.py") ? name.slice(0, -12).replaceAll("/", ".") : name.replace(/\.py$/, "").replaceAll("/", "."));
-  pyodide.runPython(\`import os, sys, importlib
+  pyodide.runPython(`import os, sys, importlib
 _project_root = ${JSON.stringify(root)}
 os.chdir(_project_root)
 if _project_root not in sys.path: sys.path.insert(0, _project_root)
 importlib.invalidate_caches()
-for _name in list(sys.modules):
-    if any(_name == _module or _name.startswith(_module + ".") for _module in ${JSON.stringify(modules)}):
-        sys.modules.pop(_name, None)\`);
+for _name, _module in list(sys.modules.items()):
+    _file = getattr(_module, "__file__", None)
+    if _file and os.path.abspath(_file).startswith(os.path.abspath(_project_root) + os.sep):
+        sys.modules.pop(_name, None)`);
   return pyodide.FS.readFile(root + "/" + entry, { encoding: "utf8" });
 }
 function buildProgram(message) {
