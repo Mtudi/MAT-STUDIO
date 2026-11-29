@@ -24,7 +24,7 @@ function prepareProject(pyodide, message) {
   if (!names.length || names.length > 30) throw new Error("A project must contain between 1 and 30 Python files.");
   const root = "/home/pyodide/workshop_project"; pyodide.FS.mkdirTree(root);
   for (const name of names) {
-    if (!/^[A-Za-z_][A-Za-z0-9_]{0,39}\\.py$/.test(name)) throw new Error("Invalid project filename: " + name);
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,39}\.py$/.test(name)) throw new Error("Invalid project filename: " + name);
     const content = String(files[name] ?? ""); if (content.length > 50000) throw new Error("Each project file must be 50 KB or smaller.");
     pyodide.FS.writeFile(root + "/" + name, content);
   }
