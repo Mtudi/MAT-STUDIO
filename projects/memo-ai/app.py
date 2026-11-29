@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, UploadFile, File
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -227,6 +227,46 @@ def export_data():
           "tasks":[as_dict(r) for r in db.execute("SELECT * FROM tasks ORDER BY id")],
           "reminders":[as_dict(r) for r in db.execute("SELECT * FROM reminders ORDER BY id")]}
     return data
+
+@app.post("/api/import/keep")
+async def import_keep(file: UploadFile = File(...), preview: bool = Query(default=True)):
+    from keep_import import parse_keep_takeout, KeepImportError
+    if not file.filename or not file.filename.lower().endswith(".zip"):
+        raise HTTPException(415, "ارفع ملف Google Takeout بصيغة ZIP.")
+    raw = await file.read(100 * 1024 * 1024 + 1)
+    await file.close()
+    try:
+        notes = parse_keep_takeout(raw)
+    except KeepImportError as exc:
+        raise HTTPException(422, str(exc))
+    existing = set()
+    with connect() as db:
+        for row in db.execute("SELECT title,body FROM notes"):
+            existing.add((row["title"].strip().casefold(), row["body"].strip()))
+        fresh = []
+        skipped = 0
+        incoming = set()
+        for note in notes:
+            key = (note["title"].strip().casefold(), note["body"].strip())
+            if key in existing or key in incoming:
+                skipped += 1
+                continue
+            incoming.add(key)
+            fresh.append(note)
+        if not preview:
+            stamp = now_iso()
+            for note in fresh:
+                db.execute("""INSERT INTO notes(title,body,category,pinned,created_at,updated_at)
+                    VALUES(?,?,?,?,?,?)""", (
+                    note["title"], note["body"], note["category"], int(note["pinned"]),
+                    note["created_at"] or stamp, note["updated_at"] or stamp
+                ))
+    return {
+        "preview": preview, "found": len(notes), "to_import": len(fresh),
+        "duplicates_skipped": skipped, "imported": 0 if preview else len(fresh),
+        "sample": [{"title": n["title"], "category": n["category"], "pinned": n["pinned"],
+                    "body_preview": n["body"][:180]} for n in fresh[:8]]
+    }
 
 @app.post("/api/organize")
 def organize(payload:dict[str,str]):
