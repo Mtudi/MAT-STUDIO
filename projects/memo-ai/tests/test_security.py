@@ -22,7 +22,9 @@ def test_private_routes_require_login(tmp_path, monkeypatch):
         assert root.headers["location"] == "/login"
         assert client.get("/api/notes").status_code == 401
         assert client.get("/api/docs").status_code == 401
-        assert client.get("/static/app.js").status_code == 401
+        static_asset = client.get("/static/app.js", follow_redirects=False)
+        assert static_asset.status_code == 303
+        assert static_asset.headers["location"] == "/login"
         assert client.get("/api/health").status_code == 200
         assert client.get("/login").status_code == 200
 
