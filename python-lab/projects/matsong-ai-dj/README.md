@@ -90,3 +90,10 @@ matsong-ai-dj/
 ## Status
 
 MVP implementation. Run the quality checks above and test with a varied set of real audio files before relying on its estimates.
+
+
+## Personal taste feedback (v0.2)
+
+Rate tracks 1–5 in the Library & taste tab. Ratings 4–5 are likes, 1–2 are dislikes, and 3 is neutral. When feedback is available, playlist ranking blends 65% activity fit with 35% similarity to a weighted profile of tempo, energy, and brightness.
+
+This is a transparent feature-based heuristic, not a trained ML model. Ratings and uploaded audio stay in Streamlit session memory and reset when the session ends or the library is cleared.

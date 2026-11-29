@@ -62,3 +62,14 @@ A user can upload a personal collection of audio files, inspect measurable audio
 - [ ] Verify duplicate uploads are deduplicated and the clear-library control resets state.
 - [ ] Check the interface at desktop and mobile widths.
 - [ ] Confirm all limitations are visible and no AI, mixing, or privacy claim exceeds implementation evidence.
+
+
+## Personalization extension
+
+Explicit 1–5 track ratings create a session-only preference profile. Positive ratings pull the profile toward the liked tracks; negative ratings contribute a smaller opposing weight. Personalized ranking blends activity fit (65%) and taste similarity (35%). The profile uses BPM, energy, and brightness only; it is not a trained model and does not persist after the session.
+
+### Additional acceptance criteria
+- Neutral-only ratings do not activate a taste profile.
+- Likes and dislikes influence the profile in opposite directions.
+- Similarity scoring rewards tracks close to the profile.
+- Personalized playlist scores expose their activity and taste components for auditability.

@@ -192,7 +192,33 @@ def score_track(track: dict[str, Any], activity: str) -> float:
     return round(max(0.0, min(100.0, 100.0 - energy_cost - tempo_cost - brightness_cost)), 1)
 
 
-def build_playlist(
+
+
+def build_preference_profile(tracks: Sequence[dict[str, Any]], ratings: Mapping[str, int]) -> dict[str, float] | None:
+    """Create a compact preference profile from explicit likes and dislikes."""
+    examples = []
+    for track in tracks:
+        rating = ratings.get(str(track.get("id", "")))
+        if rating not in {1, 2, 4, 5}:
+            continue
+        weight = float(abs(rating - 3)) * (1.0 if rating >= 4 else -0.65)
+        examples.append((track, weight))
+    total = sum(weight for _, weight in examples)
+    if not examples or total <= 0:
+        return None
+    return {
+        field: sum(float(track[field]) * weight for track, weight in examples) / total
+        for field in ("tempo_bpm", "energy", "brightness")
+    }
+
+
+def preference_fit_score(track: dict[str, Any], profile: Mapping[str, float]) -> float:
+    """Compare a track with the explicit-feedback profile; returns a heuristic 0–100."""
+    tempo = max(0.0, 1.0 - abs(float(track["tempo_bpm"]) - profile["tempo_bpm"]) / 80.0)
+    energy = max(0.0, 1.0 - abs(float(track["energy"]) - profile["energy"]))
+    brightness = max(0.0, 1.0 - abs(float(track["brightness"]) - profile["brightness"]))
+    return round(100.0 * (tempo * 0.45 + energy * 0.35 + brightness * 0.20), 1)
+\n\ndef build_playlist(
     tracks: Sequence[dict[str, Any]], activity: str, limit: int = 20
 ) -> list[dict[str, Any]]:
     """Select tracks for an activity, then order them with smooth heuristic transitions."""
@@ -210,7 +236,13 @@ def build_playlist(
         if track_id in seen_ids:
             continue
         seen_ids.add(track_id)
-        ranked.append({**track, "id": track_id, "match_score": score_track(track, activity)})
+        activity_score = score_track(track, activity)
+        taste_score = preference_fit_score(track, preferences) if preferences else None
+        final_score = activity_score if taste_score is None else round(activity_score * 0.65 + taste_score * 0.35, 1)
+        ranked.append({
+            **track, "id": track_id, "match_score": final_score,
+            "activity_score": activity_score, "taste_score": taste_score,
+        })
 
     selected = sorted(ranked, key=lambda item: item["match_score"], reverse=True)[:limit]
     if len(selected) < 2:

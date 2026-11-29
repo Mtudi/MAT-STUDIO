@@ -8,7 +8,7 @@ from typing import Any
 
 import streamlit as st
 
-from music_engine import ACTIVITY_PRESETS, AudioAnalysisError, analyze_audio, build_playlist
+from music_engine import (ACTIVITY_PRESETS, AudioAnalysisError, analyze_audio, build_playlist, build_preference_profile)
 
 MAX_UPLOAD_BYTES = 30 * 1024 * 1024
 MAX_LIBRARY_BYTES = 200 * 1024 * 1024
@@ -79,7 +79,7 @@ def main() -> None:
 
     if "matdj_tracks" not in st.session_state:
         st.session_state["matdj_tracks"] = {}
-    if "matdj_upload_version" not in st.session_state:
+    st.session_state.setdefault("matdj_ratings", {})\n    if "matdj_upload_version" not in st.session_state:
         st.session_state["matdj_upload_version"] = 0
 
     st.markdown(
@@ -102,7 +102,7 @@ def main() -> None:
         st.divider()
         st.caption("Uploads stay in this app session; no external AI service is used.")
         if st.button("Clear analyzed library", use_container_width=True):
-            st.session_state["matdj_tracks"] = {}
+            st.session_state["matdj_tracks"] = {}\n            st.session_state["matdj_ratings"] = {}
             st.session_state.pop("matdj_playlist", None)
             st.session_state.pop("matdj_playlist_config", None)
             st.session_state["matdj_upload_version"] += 1
@@ -197,7 +197,7 @@ def main() -> None:
 
     with mix_tab:
         st.subheader(f"Build your {activity.lower()} mix")
-        st.write(str(ACTIVITY_PRESETS[activity]["description"]))
+        st.write(str(ACTIVITY_PRESETS[activity]["description"]))\n        if profile:\n            st.caption("Personalized score: 65% activity fit + 35% taste similarity.")
         if len(tracks) < 2:
             st.info("Add at least two tracks to create a mix.")
         else:
