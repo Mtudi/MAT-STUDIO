@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-const state={view:"home",taskFilter:"open",notes:[],tasks:[],reminders:[],notified:new Set(),organized:null};
+const state={view:"home",taskFilter:"open",notes:[],tasks:[],reminders:[],notified:new Set(),organized:null,keepFile:null};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(path,opts={}){const res=await fetch(path,{headers:{"Content-Type":"application/json",...(opts.headers||{})},...opts});if(!res.ok){const data=await res.json().catch(()=>({}));throw Error(data.detail||"حدث خطأ. حاول مرة ثانية.");}return res.status===204?null:res.json();}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2500);}
@@ -25,6 +25,8 @@ function newTask(){openModal("إضافة مهمة",field("عنوان المهم�
 function newReminder(){openModal("تذكير جديد",field("عنوان التذكير","title")+field("التاريخ والوقت","due_at","datetime-local","","required"),async d=>{if(!d.due_at)throw Error("حدد وقت التذكير");await api("/api/reminders",{method:"POST",body:JSON.stringify({title:d.title,due_at:new Date(d.due_at).toISOString()})});toast("تم حفظ التذكير");});}
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;try{
  if(b.dataset.view){go(b.dataset.view);return;}if(b.dataset.go){go(b.dataset.go);return;}
+ if(b.id==="keepImportBtn"){$("#keepFileInput").click();return;}\n if(b.id==="cancelKeepImport"){state.keepFile=null;$("#keepFileInput").value="";$("#keepImportPreview").hidden=true;return;}
+ if(b.id==="commitKeepImport"&&state.keepFile){const result=await uploadKeep(state.keepFile,false);$("#keepImportPreview").innerHTML='<div class="import-result"><strong>تم استيراد '+result.imported+' ملاحظة بنجاح.</strong><p>تم تجاوز '+result.duplicates_skipped+' ملاحظة مكررة.</p></div>';state.keepFile=null;$("#keepFileInput").value="";await refresh();return;}
  if(b.id==="newNote"){newNote();return;}if(b.id==="newTask"){newTask();return;}if(b.id==="newReminder"){newReminder();return;}
  if(b.id==="quickOrganize"){const source=$("#quickText").value.trim();if(!source)return toast("الصق ملاحظتك أولاً");const result=await api("/api/organize",{method:"POST",body:JSON.stringify({text:source})});state.organized=result;const tasks=result.tasks||[];$("#organizePreview").hidden=false;$("#organizePreview").innerHTML="<strong>التصنيف المقترح: "+esc(result.category)+"</strong><p>"+esc(result.summary)+"</p>"+(tasks.length?"<ul>"+tasks.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul>":"<small>ما استخرجت مهام واضحة من النص.</small>")+"<button class=\"primary-btn\" id=\"saveOrganized\">حفظ الملاحظة والمهام ("+tasks.length+")</button>";return;}
  if(b.id==="saveOrganized"&&state.organized){const result=state.organized;const body=$("#quickText").value.trim();await api("/api/notes",{method:"POST",body:JSON.stringify({title:result.title,body,category:result.category})});for(const title of result.tasks||[]){await api("/api/tasks",{method:"POST",body:JSON.stringify({title,category:result.category,priority:"medium"})});}state.organized=null;$("#quickText").value="";$("#organizePreview").hidden=true;await refresh();toast("انحفظت الملاحظة والمهام المستخرجة");return;}
@@ -40,6 +42,22 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  }catch(err){toast(err.message);}});
 document.addEventListener("change",async e=>{if(e.target.matches("[data-toggle-task]")){try{await api("/api/tasks/"+e.target.dataset.toggleTask,{method:"PATCH",body:JSON.stringify({done:e.target.checked})});await refresh();}catch(err){toast(err.message);}}});
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{state.taskFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));render();}));
+async function uploadKeep(file,preview){
+ const form=new FormData();form.append("file",file);
+ const response=await fetch("/api/import/keep?preview="+(preview?"true":"false"),{method:"POST",body:form});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(result.detail||"تعذر استيراد ملف Google Keep");
+ return result;
+}
+$("#keepFileInput").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(file.size>100*1024*1024){toast("حجم الملف يتجاوز 100MB");e.target.value="";return;}
+ try{
+  state.keepFile=file;const result=await uploadKeep(file,true);const box=$("#keepImportPreview");
+  box.hidden=false;
+  box.innerHTML='<div class="import-head"><div><span class="eyebrow">GOOGLE TAKEOUT</span><h3>معاينة الاستيراد</h3></div><button class="mini-btn" id="cancelKeepImport">إلغاء</button></div><div class="import-stats"><span><b>'+result.found+'</b> ملاحظة مكتشفة</span><span><b>'+result.to_import+'</b> جديدة</span><span><b>'+result.duplicates_skipped+'</b> مكررة سيتم تجاوزها</span></div><ul class="import-samples">'+result.sample.map(n=>'<li><strong>'+esc(n.title)+'</strong><small>'+esc(n.category)+' · '+esc(n.body_preview)+'</small></li>').join("")+'</ul><p class="hint">لن يتم استبدال أي ملاحظة موجودة. راجع المعاينة قبل التأكيد.</p><button class="primary-btn" id="commitKeepImport" '+(result.to_import===0?"disabled":"")+'>تأكيد استيراد '+result.to_import+' ملاحظة</button>';
+ }catch(err){state.keepFile=null;e.target.value="";toast(err.message);}
+});
 $("#noteSearch").addEventListener("input",()=>{clearTimeout(window.searchTimer);window.searchTimer=setTimeout(async()=>{try{state.notes=await api("/api/notes?search="+encodeURIComponent($("#noteSearch").value));$("#notesGrid").innerHTML=state.notes.length?state.notes.map(noteCard).join(""):'<div class="empty-state">ما لقينا نتائج.</div>';}catch(e){toast(e.message);}},180);});
 $("#modal").addEventListener("click",e=>{if(e.target===$("#modal"))closeModal();});
 async function checkReminders(){if(!("Notification"in window)||Notification.permission!=="granted")return;const now=Date.now();for(const r of state.reminders){if(r.done||state.notified.has(r.id))continue;const due=new Date(r.due_at).getTime();if(Number.isFinite(due)&&due<=now&&due>now-86400000){new Notification("MATUDI Memo AI",{body:r.title,tag:"memo-"+r.id});state.notified.add(r.id);}}}
