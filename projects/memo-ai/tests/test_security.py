@@ -60,12 +60,16 @@ def test_private_origin_guard_and_expired_session(tmp_path, monkeypatch):
         assert client.get("/api/notes").status_code == 401
 
 
-def test_private_login_rejects_cross_origin(tmp_path, monkeypatch):
+def test_private_login_allows_opaque_or_mismatched_origin_but_still_checks_password(tmp_path, monkeypatch):
     app = configure_private(monkeypatch, tmp_path)
     with TestClient(app, base_url="https://testserver") as client:
-        response = client.post("/api/login", data={"password": "a-long-test-password-that-is-not-real"},
-                               headers={"origin": "https://attacker.example"})
-        assert response.status_code == 403
+        response = client.post(
+            "/api/login",
+            data={"password": "wrong"},
+            headers={"origin": "https://embedded-browser.example"},
+            follow_redirects=False,
+        )
+        assert response.status_code == 401
 
 def test_private_origin_guard_accepts_verified_same_origin_referer_fallback(tmp_path, monkeypatch):
     app = configure_private(monkeypatch, tmp_path)
