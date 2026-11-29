@@ -36,3 +36,41 @@ def test_organizer_stays_local():
     assert result["category"] in {"Study","Personal"}
     assert "Read paper" in result["tasks"]
     assert result["privacy"]=="local"
+
+
+def make_takeout_zip():
+    import io, zipfile, json
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("Takeout/Keep/Study.json", json.dumps({
+            "title": "Study plan", "textContent": "Read chapter 4",
+            "labels": [{"name": "Study"}], "isPinned": True
+        }))
+        archive.writestr("Takeout/Keep/Shopping.html",
+            "<html><body><h1>Shopping list</h1><p>Milk and bread</p></body></html>")
+    return buffer.getvalue()
+
+def test_google_keep_takeout_preview_and_import(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    payload = make_takeout_zip()
+    preview = client.post("/api/import/keep?preview=true",
+        files={"file": ("takeout.zip", payload, "application/zip")})
+    assert preview.status_code == 200
+    assert preview.json()["found"] == 2
+    assert preview.json()["to_import"] == 2
+    assert client.get("/api/notes").json() == []
+    imported = client.post("/api/import/keep?preview=false",
+        files={"file": ("takeout.zip", payload, "application/zip")})
+    assert imported.status_code == 200
+    assert imported.json()["imported"] == 2
+    assert len(client.get("/api/notes").json()) == 2
+    repeated = client.post("/api/import/keep?preview=false",
+        files={"file": ("takeout.zip", payload, "application/zip")})
+    assert repeated.json()["imported"] == 0
+    assert repeated.json()["duplicates_skipped"] == 2
+
+def test_google_keep_rejects_non_zip(tmp_path, monkeypatch):
+    client = make_client(tmp_path, monkeypatch)
+    response = client.post("/api/import/keep",
+        files={"file": ("notes.txt", b"not a zip", "text/plain")})
+    assert response.status_code == 415
