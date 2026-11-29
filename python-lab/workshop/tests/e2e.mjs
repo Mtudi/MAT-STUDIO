@@ -173,7 +173,7 @@ test("project folders support package imports, rename, and safe deletion", async
   await page.getByRole("button", { name: "Rename folder utils" }).click();
   await page.waitForFunction(() => [...document.querySelectorAll(".project-folder-name")].some((el) => el.textContent.includes("helpers/")));
   assert.equal(await page.locator(".project-file").filter({ hasText: "helpers/helper.py" }).count(), 1);
-  await replaceEditor("from helpers.helper import value\\nprint(value())");
+  await replaceEditor("from helpers.helper import value\nprint(value())");
   await page.locator("#runCode").click();
   await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("package import works"));
 
