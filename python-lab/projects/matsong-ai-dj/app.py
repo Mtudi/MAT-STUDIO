@@ -195,6 +195,8 @@ def main() -> None:
                 st.success(f"Personal taste profile active · {rated_count} rated tracks. Session-only.")
             else:
                 st.info("Rate a few tracks to start personalizing recommendations.")
+            profile = build_preference_profile(tracks, ratings)
+            rated_count = sum(value in {1, 2, 4, 5} for value in ratings.values())
             rows = [
                 {
                     "Track": track["name"],

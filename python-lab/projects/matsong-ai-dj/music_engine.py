@@ -194,30 +194,35 @@ def score_track(track: dict[str, Any], activity: str) -> float:
 
 
 
-def build_preference_profile(tracks: Sequence[dict[str, Any]], ratings: Mapping[str, int]) -> dict[str, float] | None:
-    """Create a compact preference profile from explicit likes and dislikes."""
-    examples = []
-    for track in tracks:
-        rating = ratings.get(str(track.get("id", "")))
-        if rating not in {1, 2, 4, 5}:
-            continue
-        weight = float(abs(rating - 3)) * (1.0 if rating >= 4 else -0.65)
-        examples.append((track, weight))
-    total = sum(weight for _, weight in examples)
-    if not examples or total <= 0:
+def build_preference_profile(tracks: Sequence[dict[str, Any]], ratings: Mapping[str, int]) -> dict[str, Any] | None:
+    """Build a positive taste centroid and retain dislikes as negative examples."""
+    liked = [(track, float(ratings[str(track.get('id', ''))] - 3)) for track in tracks
+             if ratings.get(str(track.get('id', ''))) in {4, 5}]
+    disliked = [{field: float(track[field]) for field in ('tempo_bpm', 'energy', 'brightness')}
+                for track in tracks if ratings.get(str(track.get('id', ''))) in {1, 2}]
+    if not liked:
         return None
-    return {
-        field: sum(float(track[field]) * weight for track, weight in examples) / total
-        for field in ("tempo_bpm", "energy", "brightness")
+    total = sum(weight for _, weight in liked)
+    profile: dict[str, Any] = {
+        field: sum(float(track[field]) * weight for track, weight in liked) / total
+        for field in ('tempo_bpm', 'energy', 'brightness')
     }
+    profile['disliked_profiles'] = disliked
+    return profile
 
-
-def preference_fit_score(track: dict[str, Any], profile: Mapping[str, float]) -> float:
+def preference_fit_score(track: dict[str, Any], profile: Mapping[str, Any]) -> float:
     """Compare a track with the explicit-feedback profile; returns a heuristic 0–100."""
     tempo = max(0.0, 1.0 - abs(float(track["tempo_bpm"]) - profile["tempo_bpm"]) / 80.0)
     energy = max(0.0, 1.0 - abs(float(track["energy"]) - profile["energy"]))
     brightness = max(0.0, 1.0 - abs(float(track["brightness"]) - profile["brightness"]))
-    return round(100.0 * (tempo * 0.45 + energy * 0.35 + brightness * 0.20), 1)
+    similarity = tempo * 0.45 + energy * 0.35 + brightness * 0.20
+    penalty = 0.0
+    for disliked in profile.get('disliked_profiles', []):
+        dt = max(0.0, 1.0 - abs(float(track['tempo_bpm']) - disliked['tempo_bpm']) / 80.0)
+        de = max(0.0, 1.0 - abs(float(track['energy']) - disliked['energy']))
+        db = max(0.0, 1.0 - abs(float(track['brightness']) - disliked['brightness']))
+        penalty = max(penalty, (dt * 0.45 + de * 0.35 + db * 0.20) * 0.25)
+    return round(100.0 * max(0.0, similarity - penalty), 1)
 
 
 def build_playlist(

@@ -15,6 +15,8 @@ from music_engine import (
     AudioAnalysisError,
     analyze_audio,
     build_playlist,
+    build_preference_profile,
+    preference_fit_score,
     estimate_key,
     key_compatibility,
     score_track,
@@ -166,7 +168,8 @@ def test_preference_profile_uses_explicit_likes_and_dislikes() -> None:
     profile = build_preference_profile([liked, disliked], {"liked": 5, "disliked": 1})
     assert profile is not None
     assert profile["tempo_bpm"] > 130
-    assert profile["energy"] > 0.8
+    assert profile["energy"] == pytest.approx(0.8)
+    assert len(profile["disliked_profiles"]) == 1
     assert build_preference_profile([liked], {"liked": 3}) is None
 
 
