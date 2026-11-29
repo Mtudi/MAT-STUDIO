@@ -2,6 +2,13 @@
 
 All notable changes to the MATUDI Professional Execution Standard are recorded here.
 
+## 1.2.0 — 2026-11-29
+- Added mandatory Pre-Design & Production Readiness Gate for all new websites, applications, digital products, and substantial redesigns.
+- Added a documented 14-layer readiness matrix covering identity, permissions, secrets, infrastructure, HTTPS, abuse controls, logs, monitoring, recovery, payments, email, privacy, database architecture, and UI/UX.
+- Required applicability classification (Required / Optional / Not applicable) before design, with reasons and owners.
+- Added a production-release recheck with evidence and Prototype / Beta / Production-Ready status; optional services such as payments and email are conditional, not universal blockers.
+- Updated the project starter and repository index to make the gate part of every project's default workflow.
+
 ## 1.1.0 — 2026-11-27
 - Added five-layer QA gates: systematic root-cause debugging, independent code review, risk-based security review, accessibility review, and real-browser/E2E testing.
 - Established Playwright as the preferred browser automation path when an executable runtime is available.
