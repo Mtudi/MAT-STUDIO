@@ -98,6 +98,7 @@ function activateProjectFile(name) {
 }
 function renameProjectFile(oldPath) {
   if (runInProgress) return;
+  if (oldPath === "main.py") { $("projectFileHint").textContent = "Keep main.py as the project entry point; rename other files instead."; return; }
   const next = window.prompt("New file path (use folder/name.py for folders):", oldPath);
   if (next === null) return;
   const name = next.trim();
@@ -110,6 +111,7 @@ function renameProjectFile(oldPath) {
 }
 function deleteProjectFile(path) {
   if (runInProgress) return;
+  if (path === "main.py") { $("projectFileHint").textContent = "Keep main.py as the project entry point. You can clear or replace its code."; return; }
   if (Object.keys(state.projectFiles).length <= 1) { $("projectFileHint").textContent = "A project must keep at least one Python file."; return; }
   if (!window.confirm("Delete " + path + "? This cannot be undone.")) return;
   state.projectFiles[state.activeProjectFile] = activeCode(); delete state.projectFiles[path];
