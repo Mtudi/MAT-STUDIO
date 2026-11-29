@@ -22,6 +22,7 @@ The app loads CodeMirror 6 from esm.sh and Pyodide from jsDelivr on first use. A
 - Captured stdout, stderr, final expression result, and Python tracebacks.
 - Four starter lessons with runnable code and assertion-based challenge checks, including a dedicated `input()` lesson.
 - Browser input form for straightforward scripts: direct `input()` calls are detected before execution, values are collected, then supplied through Pyodide stdin.
+- Multi-file project mode with a local file explorer, create-file flow, persistent files, and Python module imports through the Pyodide virtual filesystem.
 - Local progress and per-lesson code persistence using localStorage.
 - Isolated HTML preview through `show_html(markup)` in Python. Preview iframe has a sandbox and restrictive CSP.
 - Stop button terminates and recreates the worker if code runs too long.
@@ -55,7 +56,8 @@ Module Web Worker
 - Pyodide is not identical to a native server Python environment. Packages must have compatible WebAssembly wheels; threading, multiprocessing, sockets, and some OS integrations are limited or unavailable.
 - The Worker improves responsiveness but is **not a hardened security boundary**. Browser-executed code can still use available web APIs/network capabilities. Do not use this setup to execute hostile multi-tenant code or place secrets in the page.
 - The HTML preview is sandboxed from the parent page and has a restrictive CSP, but it is a display feature, not a substitute for a security-reviewed hosting sandbox.
-- No cloud account sync, file-system project tree, package manager UI, or backend execution is included yet.
+- Project mode currently supports up to 30 flat `.py` files (each up to 50 KB), with `main.py` as the entry point when present. It does not yet support folders, file rename/delete, package installation UI, or live input calls from imported modules.
+- Project files are stored in this browser's localStorage; there is no cloud account sync or backend execution.
 - CDN access is required for first load. This MVP has not been published publicly.
 
 ## Manual verification checklist
@@ -69,5 +71,6 @@ Module Web Worker
 7. Run code that calls `show_html('<h1>Hello preview</h1>')` and confirm the preview appears in the isolated iframe.
 8. Reload and confirm code and lesson progress are restored.
 9. Run an infinite loop, press **Stop**, and confirm the UI remains responsive and a fresh worker can run code.
+10. Switch to **Project Files**, run the starter `main.py`, create `extra.py`, import a function from it, and reload to confirm the files persist.
 
 These are manual checks to perform; do not interpret this checklist as evidence that they have already passed.
