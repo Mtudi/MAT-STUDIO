@@ -200,11 +200,8 @@ function loadProjectTemplate() {
   const key = $("projectTemplateSelect").value;
   const template = projectTemplates[key];
   if (!template) return;
-  const hasWork = Object.keys(state.projectFiles).length > 0 &&
-    (Object.keys(state.projectFiles).length !== 2 ||
-     state.projectFiles["main.py"] !== projectTemplates.calculator.files["main.py"]);
-  if (hasWork && !window.confirm("Load " + template.label + "? This replaces the current project files.")) return;
-  state.projectFiles = structuredClone(template.files);
+  if (!window.confirm("Load " + template.label + "? This replaces the current project files.")) return;
+  state.projectFiles = JSON.parse(JSON.stringify(template.files));
   state.activeProjectFile = "main.py";
   state.projectMode = true;
   editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: state.projectFiles["main.py"] } });
