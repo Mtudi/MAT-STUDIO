@@ -98,6 +98,29 @@ def test_crimson_v2_mobile_and_desktop_workflows(tmp_path):
             page.locator(".search-result[data-search-kind='note']").wait_for()
             page.locator("#closeSearch").click()
 
+            page.locator("#searchBtn").click()
+            page.locator("#globalSearch").fill("QA browser task")
+            page.locator(".search-result[data-search-kind='task']").click()
+            page.locator("#taskTitle").fill("QA browser task edited")
+            page.locator("#taskForm button[type='submit']").click()
+            page.locator("#tasksList").get_by_text("QA browser task edited").wait_for()
+
+            for view in ("tasks", "notes"):
+                page.locator(".mobile-nav [data-view='" + view + "']").click()
+                for width in (320, 360, 375, 390, 430):
+                    page.set_viewport_size({"width": width, "height": 844})
+                    _no_horizontal_overflow(page)
+            page.locator("#mobileMoreNav").click()
+            page.locator("#mobileMoreMenu [data-view='categories']").click()
+            for width in (320, 360, 375, 390, 430):
+                page.set_viewport_size({"width": width, "height": 844})
+                _no_horizontal_overflow(page)
+            page.locator("#mobileMoreNav").click()
+            page.locator("#mobileMoreMenu [data-view='reminders']").click()
+            for width in (320, 360, 375, 390, 430):
+                page.set_viewport_size({"width": width, "height": 844})
+                _no_horizontal_overflow(page)
+
             page.set_viewport_size({"width": 1440, "height": 900})
             page.reload(wait_until="domcontentloaded")
             page.wait_for_selector("#dashboardTasks")
