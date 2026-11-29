@@ -44,7 +44,7 @@ before(async () => {
   page.on("pageerror", (error) => browserDiagnostics.push("pageerror: " + error.stack));
   await page.goto(baseUrl + "/index.html");
   await page.waitForFunction(() => document.querySelector(".cm-content") && document.querySelector("#runtimeStatus")?.textContent === "Ready to run", null, { timeout: 30000 }).catch(() => {
-    throw new Error("Workshop UI or worker did not initialize. " + browserDiagnostics.join("\\n"));
+    throw new Error("Workshop UI or worker did not initialize. " + browserDiagnostics.join("\n"));
   });
 });
 
@@ -163,9 +163,9 @@ test("project folders support package imports, rename, and safe deletion", async
   await page.waitForFunction(() => document.querySelectorAll(".project-file").length >= 3);
   await page.locator("#newProjectFilename").fill("utils/helper.py");
   await page.locator("#addProjectFile").click();
-  await replaceEditor('def value():\\n    return "package import works"');
+  await replaceEditor('def value():\n    return "package import works"');
   await page.locator(".project-file").filter({ hasText: "main.py" }).click();
-  await replaceEditor("from utils.helper import value\\nprint(value())");
+  await replaceEditor("from utils.helper import value\nprint(value())");
   await page.locator("#runCode").click();
   await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("package import works"));
 
