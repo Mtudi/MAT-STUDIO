@@ -1,36 +1,151 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111114"><meta name="description" content="MATUDI Memo AI — notes, tasks and reminders">
-<title>MATUDI Memo AI</title><link rel="stylesheet" href="/static/app.css"></head>
-<body><div class="app-shell">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="#"><span class="brand-mark">M</span><span><b>MATUDI</b><small>MEMO AI</small></span></a>
-<button class="nav-item active" data-view="home"><span>⌂</span> نظرة عامة</button>
-<button class="nav-item" data-view="notes"><span>▤</span> الملاحظات</button>
-<button class="nav-item" data-view="tasks"><span>☑</span> المهام</button>
-<button class="nav-item" data-view="reminders"><span>◷</span> التذكيرات</button>
-<div class="side-spacer"></div><div class="privacy-card"><span class="privacy-dot"></span><div><b>Local-first</b><small>بياناتك محفوظة محلياً</small></div></div>
-<a class="side-link" href="/api/docs" target="_blank" rel="noreferrer">API documentation ↗</a></aside>
-<main class="main"><header class="topbar"><button class="icon-btn mobile-menu" id="menuBtn" aria-label="فتح القائمة">☰</button>
-<div><div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h1 id="pageTitle">نظرة عامة</h1></div>
-<div class="top-actions"><button class="icon-btn" id="notifyBtn" title="تفعيل إشعارات المتصفح">♧</button><button class="avatar">M</button></div></header>
-<section class="view active" id="view-home">
-<div class="welcome"><div><span class="eyebrow red">YOUR RESET SPACE</span><h2>خلّي أفكارك مرتّبة.<br><em>ووقتك إلك.</em></h2><p>ملاحظاتك، مهامك وتذكيراتك بمكان واحد.</p></div><div class="welcome-orb"><span>✳</span></div></div>
-<div class="stats-grid"><article class="stat-card"><span>الملاحظات</span><strong id="statNotes">0</strong><small>كل أفكارك بمكان واحد</small></article>
-<article class="stat-card"><span>مهام مفتوحة</span><strong id="statTasks">0</strong><small>خطواتك القادمة</small></article>
-<article class="stat-card"><span>مكتملة</span><strong id="statDone">0</strong><small>إنجازاتك</small></article>
-<article class="stat-card"><span>تذكيرات</span><strong id="statReminders">0</strong><small>تحتاج انتباهك</small></article></div>
-<div class="home-grid"><section class="panel"><div class="section-head"><div><span class="eyebrow">QUICK CAPTURE</span><h3>التقط فكرة بسرعة</h3></div><span class="spark">✳</span></div>
-<textarea id="quickText" rows="4" placeholder="اكتب أي شيء يدور ببالك... فكرة، رابط، مهمة أو ملاحظة"></textarea>
-<div class="capture-actions"><select id="quickCategory" aria-label="تصنيف الملاحظة"><option>Personal</option><option>Study</option><option>Work</option><option>Projects</option><option>Shopping</option><option>Ideas</option></select><div class="capture-buttons"><button class="ghost-btn" id="quickOrganize">رتّب النص ✳</button><button class="primary-btn" id="quickSave">حفظ الملاحظة ＋</button></div></div><div id="organizePreview" class="organize-preview" hidden></div></section>
-<section class="panel"><div class="section-head"><div><span class="eyebrow">COMING UP</span><h3>تذكيراتك القادمة</h3></div><button class="text-btn" data-go="reminders">عرض الكل</button></div><div id="upcomingList" class="upcoming-list"><div class="empty-state">أضف أول تذكير.</div></div></section></div>
-<section class="panel"><div class="section-head"><div><span class="eyebrow">RECENTLY CAPTURED</span><h3>آخر الملاحظات</h3></div><button class="text-btn" data-go="notes">كل الملاحظات</button></div><div id="recentNotes" class="note-grid"></div></section></section>
-<section class="view" id="view-notes"><div class="toolbar"><label class="searchbox"><span>⌕</span><input id="noteSearch" placeholder="ابحث في ملاحظاتك..."></label><div class="toolbar-actions"><button class="ghost-btn" id="keepImportBtn">استيراد Google Keep ↥</button><button class="primary-btn" id="newNote">＋ ملاحظة جديدة</button></div></div><input id="keepFileInput" type="file" accept=".zip,application/zip" hidden><div id="keepImportPreview" class="keep-import-preview" hidden></div><div id="notesGrid" class="note-grid"></div></section>
-<section class="view" id="view-tasks"><div class="toolbar"><div><span class="eyebrow">MAKE IT HAPPEN</span><h2>قائمة المهام</h2></div><button class="primary-btn" id="newTask">＋ إضافة مهمة</button></div>
-<div class="task-filters"><button class="filter active" data-filter="open">المفتوحة</button><button class="filter" data-filter="all">الكل</button></div><div id="tasksList" class="tasks-list"></div></section>
-<section class="view" id="view-reminders"><div class="toolbar"><div><span class="eyebrow">DON'T MISS THE MOMENT</span><h2>التذكيرات</h2></div><button class="primary-btn" id="newReminder">＋ تذكير جديد</button></div><div id="remindersList" class="reminders-list"></div>
-<p class="hint">إشعارات المتصفح تعمل عندما يكون التطبيق مفتوحاً وبعد منح الإذن. هذه النسخة لا ترسل Push notifications والهاتف مغلق.</p></section>
-<footer><span>MATUDI MEMO AI · PRIVATE BY DESIGN</span><button id="exportBtn" class="text-btn">تصدير نسخة احتياطية ↗</button></footer></main></div>
-<div class="modal-backdrop" id="modal" aria-hidden="true"><form class="modal" id="modalForm"><div class="modal-head"><div><span class="eyebrow">QUICK EDIT</span><h3 id="modalTitle">إضافة جديد</h3></div><button type="button" class="icon-btn" id="closeModal" aria-label="إغلاق">×</button></div><div id="modalFields"></div><div class="modal-actions"><button type="button" class="ghost-btn" id="cancelModal">إلغاء</button><button class="primary-btn" type="submit">حفظ</button></div></form></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div><script src="/static/app.js" defer></script></body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111214">
+  <meta name="description" content="MATUDI Memo AI — مساحة شخصية للملاحظات والمهام والتذكيرات">
+  <title>MATUDI Memo AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <aside class="sidebar" id="sidebar" aria-label="التنقل الرئيسي">
+    <a class="brand" href="#" aria-label="MATUDI Memo AI — الرئيسية">
+      <span class="brand-mark">M</span><span class="brand-copy"><b>MATUDI</b><small>MEMO AI</small></span>
+    </a>
+    <nav class="primary-nav">
+      <button class="nav-item active" data-view="home"><span class="nav-icon" aria-hidden="true">⌂</span><span>الرئيسية</span></button>
+      <button class="nav-item" data-view="notes"><span class="nav-icon" aria-hidden="true">▤</span><span>الملاحظات</span></button>
+      <button class="nav-item" data-view="tasks"><span class="nav-icon" aria-hidden="true">☑</span><span>المهام</span></button>
+      <button class="nav-item" data-view="categories"><span class="nav-icon" aria-hidden="true">▦</span><span>التصنيفات</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="nav-item more-trigger" id="moreBtn" aria-expanded="false" aria-controls="moreMenu"><span class="nav-icon" aria-hidden="true">•••</span><span>المزيد</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+      <div class="more-menu" id="moreMenu" hidden>
+        <button data-view="reminders">التذكيرات</button>
+        <button id="moreImport">استيراد Google Keep</button>
+        <button id="exportBtn">تصدير نسخة احتياطية</button>
+        <button id="logoutBtn" class="danger-action">تسجيل الخروج</button>
+      </div>
+      <div class="privacy-card"><span class="privacy-dot" aria-hidden="true"></span><div><b>مساحة خاصة</b><small>جلسة محمية · بياناتك محفوظة</small></div></div>
+      <span class="sidebar-version">MATUDI MEMO AI · CRIMSON</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="page-heading"><span class="eyebrow">YOUR PERSONAL WORKSPACE</span><h1 id="pageTitle">الرئيسية</h1></div>
+      <div class="top-actions">
+        <button class="header-action search-trigger" id="searchBtn"><span aria-hidden="true">⌕</span><span>بحث</span><kbd>/</kbd></button>
+        <button class="icon-btn mobile-more" id="mobileMoreBtn" aria-label="فتح المزيد" aria-expanded="false">•••</button>
+        <button class="primary-btn header-add" id="headerAddBtn"><span aria-hidden="true">＋</span> إضافة</button>
+      </div>
+    </header>
+
+    <section class="view active" id="view-home" aria-labelledby="pageTitle">
+      <section class="welcome">
+        <div class="welcome-copy"><span class="eyebrow accent-label">A CLEARER SPACE FOR YOUR MIND</span><h2>خلّي أفكارك<br><em>بمكانها الصحيح.</em></h2><p id="todayLabel">مساحة هادئة حتى ترتّب يومك.</p></div>
+        <div class="welcome-mark" aria-hidden="true"><span>M</span></div>
+      </section>
+
+      <section class="quick-capture panel">
+        <div class="section-heading"><div><span class="eyebrow">QUICK CAPTURE</span><h2>التقط فكرة بسرعة</h2></div><span class="section-mark" aria-hidden="true">✳</span></div>
+        <textarea id="quickText" rows="3" placeholder="اكتب أي شيء تريد الاحتفاظ به..."></textarea>
+        <div class="capture-footer">
+          <select id="quickCategory" aria-label="تصنيف الملاحظة"><option value="Personal">شخصي</option><option value="Study">دراسة</option><option value="Work">عمل</option><option value="Projects">مشاريع</option><option value="Shopping">مشتريات</option><option value="Ideas">أفكار</option></select>
+          <div class="capture-actions"><button class="secondary-btn" id="quickOrganize">ترتيب النص</button><button class="primary-btn" id="quickSave">حفظ الملاحظة</button></div>
+        </div>
+        <div class="organize-preview" id="organizePreview" hidden></div>
+      </section>
+
+      <div class="dashboard-columns">
+        <section class="content-section">
+          <div class="section-heading"><div><span class="eyebrow">NEXT ACTIONS</span><h2>مهام تحتاج انتباهك</h2></div><button class="text-btn" data-go="tasks">كل المهام ←</button></div>
+          <div id="dashboardTasks" class="compact-list"><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+        </section>
+        <section class="content-section">
+          <div class="section-heading"><div><span class="eyebrow">RECENTLY EDITED</span><h2>آخر الملاحظات</h2></div><button class="text-btn" data-go="notes">كل الملاحظات ←</button></div>
+          <div id="dashboardNotes" class="compact-list"><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-notes" aria-label="الملاحظات">
+      <div class="view-toolbar"><div><span class="eyebrow">YOUR KNOWLEDGE, ORGANIZED</span><h2>مكتبة الملاحظات</h2></div><div class="toolbar-actions"><button class="secondary-btn" id="keepImportBtn">استيراد Google Keep ↥</button><button class="primary-btn" id="newNoteBtn">＋ ملاحظة جديدة</button></div></div>
+      <input id="keepFileInput" type="file" accept=".zip,application/zip" hidden>
+      <div id="keepImportPreview" class="keep-import-preview" hidden></div>
+      <div class="notes-layout" id="notesLayout">
+        <aside class="notes-list-pane" aria-label="قائمة الملاحظات"><div class="notes-list-heading"><span id="notesCount">0 ملاحظة</span><button class="icon-btn small-icon" id="notesRefreshBtn" aria-label="تحديث الملاحظات">↻</button></div><div id="notesList" class="notes-list"><div class="empty-state">جارٍ تحميل الملاحظات…</div></div></aside>
+        <section class="note-editor-pane" id="noteEditorPane" aria-label="محرر الملاحظة">
+          <div class="editor-empty" id="editorEmpty"><span class="editor-empty-mark">✳</span><h3>اختر ملاحظة للبدء</h3><p>أو أنشئ ملاحظة جديدة وابدأ بتدوين أفكارك.</p><button class="primary-btn" id="editorCreateBtn">＋ ملاحظة جديدة</button></div>
+          <form id="noteEditorForm" hidden>
+            <div class="editor-toolbar"><button type="button" class="text-btn editor-back" id="editorBackBtn">→ رجوع للملاحظات</button><span class="save-status" id="noteSaveStatus" role="status" aria-live="polite">غير محفوظ</span><div class="editor-actions"><button type="button" class="icon-btn" id="deleteNoteBtn" aria-label="حذف الملاحظة">⌫</button><button class="primary-btn" type="submit">حفظ</button></div></div>
+            <input type="hidden" name="id" id="noteId">
+            <input class="editor-title" id="noteTitle" name="title" maxlength="180" placeholder="عنوان الملاحظة" aria-label="عنوان الملاحظة" required>
+            <textarea class="editor-body" id="noteBody" name="body" maxlength="30000" placeholder="ابدأ بكتابة ملاحظتك..." aria-label="محتوى الملاحظة"></textarea>
+            <div class="editor-meta"><label>التصنيف<select id="noteCategory" name="category"><option value="Personal">شخصي</option><option value="Study">دراسة</option><option value="Work">عمل</option><option value="Projects">مشاريع</option><option value="Shopping">مشتريات</option><option value="Ideas">أفكار</option></select></label><label class="pin-control"><input type="checkbox" id="notePinned" name="pinned"> تثبيت الملاحظة</label><span id="noteUpdatedAt"></span></div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-tasks" aria-label="المهام">
+      <div class="view-toolbar"><div><span class="eyebrow">SMALL STEPS, REAL PROGRESS</span><h2>إدارة المهام</h2></div><button class="primary-btn" id="newTaskBtn">＋ إضافة مهمة</button></div>
+      <div class="filter-tabs" role="group" aria-label="تصفية المهام"><button class="filter-tab active" data-filter="all">الكل</button><button class="filter-tab" data-filter="open">غير المكتملة</button><button class="filter-tab" data-filter="done">المكتملة</button></div>
+      <div id="tasksList" class="tasks-list"><div class="empty-state">جارٍ تحميل المهام…</div></div>
+    </section>
+
+    <section class="view" id="view-categories" aria-label="التصنيفات">
+      <div class="view-toolbar"><div><span class="eyebrow">A PLACE FOR EVERYTHING</span><h2>التصنيفات</h2><p class="view-description">مجمّعة من التصنيفات المستخدمة في ملاحظاتك ومهامك.</p></div></div>
+      <div id="categoriesList" class="categories-list"></div>
+    </section>
+
+    <section class="view" id="view-reminders" aria-label="التذكيرات">
+      <div class="view-toolbar"><div><span class="eyebrow">KEEP THE IMPORTANT THINGS CLOSE</span><h2>التذكيرات</h2></div><button class="primary-btn" id="newReminderBtn">＋ تذكير جديد</button></div>
+      <div id="remindersList" class="reminders-list"></div>
+      <p class="hint">إشعارات المتصفح تعمل عندما يكون التطبيق مفتوحاً وبعد منح الإذن. لا تمثل منبّهات نظام أندرويد أو Push notifications مضمونة.</p>
+    </section>
+
+    <footer><span>MATUDI MEMO AI · CRIMSON EDITION</span><button id="notifyBtn" class="text-btn">إعداد إشعارات المتصفح</button></footer>
+  </main>
+</div>
+
+<nav class="mobile-nav" aria-label="التنقل السفلي">
+  <button class="mobile-nav-item active" data-view="home"><span aria-hidden="true">⌂</span><small>الرئيسية</small></button>
+  <button class="mobile-nav-item" data-view="notes"><span aria-hidden="true">▤</span><small>الملاحظات</small></button>
+  <button class="mobile-nav-item" data-view="tasks"><span aria-hidden="true">☑</span><small>المهام</small></button>
+  <button class="mobile-nav-item" id="mobileMoreNav" aria-expanded="false"><span aria-hidden="true">•••</span><small>المزيد</small></button>
+</nav>
+
+<div class="mobile-more-menu" id="mobileMoreMenu" hidden>
+  <button data-view="categories">التصنيفات</button><button data-view="reminders">التذكيرات</button><button id="mobileImport">استيراد Google Keep</button><button id="mobileExport">تصدير نسخة احتياطية</button><button id="mobileLogout" class="danger-action">تسجيل الخروج</button>
+</div>
+
+<div class="modal-backdrop" id="taskModal" aria-hidden="true">
+  <form class="modal-sheet" id="taskForm" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-heading"><div><span class="eyebrow">TASK DETAILS</span><h2 id="taskModalTitle">مهمة جديدة</h2></div><button type="button" class="icon-btn" data-close-task aria-label="إغلاق">×</button></div>
+    <input type="hidden" id="taskId">
+    <label class="field-label" for="taskTitle">عنوان المهمة</label><input class="form-input" id="taskTitle" maxlength="240" required>
+    <label class="field-label" for="taskDetails">التفاصيل</label><textarea class="form-input" id="taskDetails" rows="3" maxlength="5000"></textarea>
+    <div class="form-grid"><div><label class="field-label" for="taskPriority">الأولوية</label><select class="form-input" id="taskPriority"><option value="low">منخفضة</option><option value="medium">متوسطة</option><option value="high">عالية</option></select></div><div><label class="field-label" for="taskCategory">التصنيف</label><select class="form-input" id="taskCategory"><option value="Personal">شخصي</option><option value="Study">دراسة</option><option value="Work">عمل</option><option value="Projects">مشاريع</option><option value="Shopping">مشتريات</option><option value="Ideas">أفكار</option></select></div></div>
+    <label class="field-label" for="taskDue">الموعد النهائي (اختياري)</label><input class="form-input" id="taskDue" type="datetime-local">
+    <div class="modal-actions"><button type="button" class="secondary-btn" data-close-task>إلغاء</button><button type="submit" class="primary-btn">حفظ المهمة</button></div>
+  </form>
+</div>
+
+<div class="search-backdrop" id="searchOverlay" hidden>
+  <section class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+    <div class="search-input-wrap"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="ابحث في ملاحظاتك ومهامك…" autocomplete="off"><button id="closeSearch" class="icon-btn" aria-label="إغلاق البحث">×</button></div>
+    <h2 id="searchTitle" class="sr-only">البحث</h2><div id="searchResults" class="search-results"><p class="search-hint">اكتب كلمة للبحث في الملاحظات والمهام.</p></div>
+    <div class="search-footer"><span>ESC للإغلاق</span><span>بحث محلي ضمن بياناتك المحمّلة</span></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
