@@ -21,3 +21,13 @@
 /* Project file and folder actions */
 .project-file-list{display:grid;gap:6px}.project-file-row,.project-folder-row{display:flex;align-items:center;gap:6px;min-width:0}.project-file-row .project-file{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.project-folder-row{padding:7px 9px;border:1px solid #303642;border-radius:8px;background:#171a21}.project-folder-name{flex:1;min-width:0;color:#ff9aa7;font:10px ui-monospace,monospace;overflow-wrap:anywhere}.project-mini-action{border:1px solid #343a46;border-radius:7px;background:#20242d;color:#cbd0da;padding:6px 8px;font-size:9px;cursor:pointer;flex:0 0 auto}.project-mini-action:hover{border-color:#ff6578;color:#fff}.project-mini-action.danger{color:#ff8b99}.folder-create{margin-top:7px}.project-file-create input{font-family:inherit}.project-file-create button{cursor:pointer}.project-file-create button:hover{filter:brightness(1.15)}
 @media(max-width:680px){.project-file-row,.project-folder-row{gap:4px}.project-mini-action{padding:7px 6px;font-size:8px}.project-file-row .project-file{padding:8px 7px;font-size:9px}.project-file-create{flex-wrap:wrap}.project-file-create input{flex:1 1 100%}.project-file-create button{flex:1}}
+
+/* Starter project templates */
+.project-template-row{display:grid;gap:7px;margin:12px 0 14px;padding:11px;border:1px solid rgba(255,64,87,.2);border-radius:10px;background:rgba(255,64,87,.035)}
+.project-template-row>label{font-size:8px;letter-spacing:.13em;font-weight:800;color:#ff9aa7}
+.project-template-controls{display:flex;gap:8px;min-width:0}
+.project-template-controls select{flex:1;min-width:0;border:1px solid #343a46;border-radius:8px;background:#0b0d12;color:#f5f6f8;padding:9px 10px;font:11px inherit}
+.project-template-controls button{border:1px solid rgba(255,64,87,.35);border-radius:8px;background:#29202a;color:#ff9aa7;padding:8px 11px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.project-template-controls button:hover{background:#39212a;border-color:#ff6578}
+.project-template-controls select:focus-visible,.project-template-controls button:focus-visible{outline:2px solid #ff6578;outline-offset:2px}
+@media(max-width:680px){.project-template-controls{flex-wrap:wrap}.project-template-controls select,.project-template-controls button{flex:1 1 100%;min-height:38px}}
