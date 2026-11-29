@@ -134,3 +134,23 @@ test("mobile layout stays within the viewport and key controls expose accessible
   assert.equal(await page.locator("#outputText").getAttribute("aria-live"), "polite");
   assert.equal(await page.locator("#appPreview").getAttribute("title"), "Your Python app preview");
 });
+test("multi-file project mode runs imports and persists created files", async () => {
+  await page.locator("#projectModeButton").click();
+  await page.locator("#runCode").click();
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Hello, Python Workshop!"), null, { timeout: 120000 });
+
+  await page.locator("#newProjectFilename").fill("extra.py");
+  await page.locator("#addProjectFile").click();
+  await replaceEditor('def announce():\n    print("Imported project module works")');
+  await page.locator('.project-file').filter({ hasText: "main.py" }).click();
+  await replaceEditor("from extra import announce\nannounce()");
+  await page.locator("#runCode").click();
+  await page.waitForFunction(() => document.querySelector("#outputText")?.textContent.includes("Imported project module works"));
+
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector(".cm-content") && document.querySelector("#runtimeStatus")?.textContent === "Ready to run", null, { timeout: 30000 });
+  assert.equal(await page.locator("#projectFilesPanel").isVisible(), true);
+  assert.equal(await page.locator(".project-file").filter({ hasText: "extra.py" }).count(), 1);
+  assert.ok((await page.locator(".cm-content").textContent()).includes("from extra import announce"));
+});
+
