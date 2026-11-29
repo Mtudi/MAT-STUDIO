@@ -22,14 +22,31 @@ function prepareProject(pyodide, message) {
   const files = message.projectFiles && typeof message.projectFiles === "object" ? message.projectFiles : {};
   const names = Object.keys(files);
   if (!names.length || names.length > 30) throw new Error("A project must contain between 1 and 30 Python files.");
-  const root = "/home/pyodide/workshop_project"; pyodide.FS.mkdirTree(root);
+  const root = "/home/pyodide/workshop_project";
+  pyodide.FS.mkdirTree(root);
   for (const name of names) {
-    if (!/^[A-Za-z_][A-Za-z0-9_]{0,39}\.py$/.test(name)) throw new Error("Invalid project filename: " + name);
-    const content = String(files[name] ?? ""); if (content.length > 50000) throw new Error("Each project file must be 50 KB or smaller.");
-    pyodide.FS.writeFile(root + "/" + name, content);
+    const parts = name.split("/");
+    const filename = parts.pop();
+    if (parts.length > 3 || parts.some((part) => !/^[A-Za-z_][A-Za-z0-9_-]{0,39}$/.test(part)) ||
+        !/^[A-Za-z_][A-Za-z0-9_]{0,39}\.py$/.test(filename)) {
+      throw new Error("Invalid project path: " + name);
+    }
+    const content = String(files[name] ?? "");
+    if (content.length > 50000) throw new Error("Each project file must be 50 KB or smaller.");
+    const directory = parts.length ? root + "/" + parts.join("/") : root;
+    pyodide.FS.mkdirTree(directory);
+    pyodide.FS.writeFile(directory + "/" + filename, content);
   }
   const entry = Object.hasOwn(files, "main.py") ? "main.py" : names[0];
-  pyodide.runPython(`import os, sys, importlib\n_project_root = ${JSON.stringify(root)}\nos.chdir(_project_root)\nif _project_root not in sys.path: sys.path.insert(0, _project_root)\nimportlib.invalidate_caches()\nfor _name in list(sys.modules):\n    if _name in ${JSON.stringify(names.map(n => n.slice(0,-3)))}: sys.modules.pop(_name, None)`);
+  const modules = names.map((name) => name.replace(/\.py$/, "").replaceAll("/", "."));
+  pyodide.runPython(\`import os, sys, importlib
+_project_root = \${JSON.stringify(root)}
+os.chdir(_project_root)
+if _project_root not in sys.path: sys.path.insert(0, _project_root)
+importlib.invalidate_caches()
+for _name in list(sys.modules):
+    if any(_name == _module or _name.startswith(_module + ".") for _module in \${JSON.stringify(modules)}):
+        sys.modules.pop(_name, None)\`);
   return pyodide.FS.readFile(root + "/" + entry, { encoding: "utf8" });
 }
 function buildProgram(message) {
