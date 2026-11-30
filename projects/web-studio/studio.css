@@ -156,3 +156,36 @@ html[dir=rtl] .studio-home{font-family:'IBM Plex Sans Arabic','Manrope',sans-ser
  .nor-hero-photo{object-position:center 32%}
  .photo-credit{order:4;width:100%;text-align:center;padding-top:8px}
 }
+
+/* Final approved palette alignment: VOLT / SAJ & SALT / NØR */
+.demo-volt{background:#F5F5F7;color:#1D1D1F}
+.demo-volt .demo-header{background:rgba(255,255,255,.94);border-color:#DADCE0}
+.demo-volt .demo-back{color:#68686E}
+.demo-volt .lang-toggle{color:#1D1D1F;border-color:#DADCE0}
+.demo-volt .volt-hero{background:#FFFFFF;color:#1D1D1F}
+.demo-volt .volt-nav{border-color:#DADCE0}
+.demo-volt .volt-nav>b span{color:#0071E3}
+.demo-volt .volt-nav>span,.demo-volt .volt-bottom{color:#86868B}
+.demo-volt .volt-nav>a,.demo-volt .volt-copy .eyebrow{color:#0071E3}
+.demo-volt .volt-copy h1 em{color:#0071E3}
+.demo-volt .volt-copy p{color:#68686E}
+.demo-volt .volt-cta{border-color:#0071E3;color:#0071E3}
+.demo-volt .product-card{background:#FFFFFF;border-color:#E3E4E8;box-shadow:0 8px 28px rgba(29,29,31,.045)}
+.demo-volt .product-info p{color:#68686E}
+.demo-volt .product-info>b{color:#0071E3}
+.demo-volt .product-order{border-color:#DADCE0;color:#1D1D1F}
+.demo-volt .product-order:hover{border-color:#0071E3;color:#0071E3}
+.demo-volt .demo-note{color:#68686E}
+.demo-volt .demo-footer{border-color:#DADCE0;color:#86868B}
+.demo-volt .demo-footer a{color:#1D1D1F}
+.demo-saj .saj-logo i,.demo-saj .saj-text small,.demo-saj .saj-food>span{color:#C47755}
+.demo-saj .saj-nav .saj-book,.demo-saj .saj-order{background:#C47755;color:#FFFFFF}
+.demo-saj .saj-text h1 em,.demo-saj .saj-menu .demo-section-title h2 em{color:#C47755}
+.demo-saj .saj-cta{border-color:#C47755;color:#E2B18F}
+.demo-saj .menu-list article>span,.demo-saj .menu-list article>b,.demo-saj .catalog-price{color:#C47755}
+.demo-saj .saj-story{background:#C47755;color:#241D15}
+.demo-saj .saj-cart .catalog-dialog-cta{background:#C47755;border-color:#C47755}
+.demo-nor .nor-copy h1 em,.demo-nor .nor-collection .demo-section-title h2 em,.demo-nor .nor-about h2 em{color:#D72F2F}
+.demo-nor .nor-cta{border-color:#D72F2F}
+.demo-nor .catalog-price{color:#D72F2F}
+.demo-nor .nor-nav>div a:last-child{color:#D72F2F}
