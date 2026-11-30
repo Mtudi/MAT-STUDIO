@@ -82,3 +82,16 @@ html[dir=rtl] .studio-home{font-family:'IBM Plex Sans Arabic','Manrope',sans-ser
 .demo-nor .catalog-action{border-color:#24221e55}
 .demo-nor .catalog-action:hover{background:#24221e;color:#fff}
 @media(max-width:620px){.catalog-toolbar{display:grid;grid-template-columns:1fr 1fr}.catalog-search{grid-column:1/-1;width:100%}.catalog-count{grid-column:1/-1;margin:0}.catalog-art{height:215px}.studio-home .hero h1{font-size:clamp(42px,11vw,68px)}}
+
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.demo-saj .menu-list.catalog-grid{border:0}
+.demo-saj .menu-list.catalog-grid .catalog-card{padding:0 0 16px;border-bottom:1px solid #b9a98c44;min-width:0}
+.demo-saj .menu-list.catalog-grid .catalog-meta{align-items:flex-start}
+.demo-saj .menu-list.catalog-grid .catalog-meta h3{font:20px var(--serif);margin:0 0 6px}
+.demo-saj .menu-list.catalog-grid .catalog-meta p{font-size:10px;line-height:1.8;color:#b5aa98}
+.demo-saj .menu-list.catalog-grid .catalog-price{color:#d6ae7c}
+.demo-saj .menu-list.catalog-grid .catalog-art{height:180px}
+.demo-volt .catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.demo-nor .catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:850px){.catalog-grid,.demo-volt .catalog-grid,.demo-nor .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.catalog-grid,.demo-volt .catalog-grid,.demo-nor .catalog-grid{grid-template-columns:1fr}.demo-saj .menu-list.catalog-grid .catalog-art{height:210px}}
