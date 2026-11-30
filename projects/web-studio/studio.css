@@ -191,3 +191,5 @@ html[dir=rtl] .studio-home{font-family:'IBM Plex Sans Arabic','Manrope',sans-ser
 .demo-nor .nor-nav>div a:last-child{color:#D72F2F}
 
 .demo-volt .catalog-price{color:#0071E3}.demo-saj .catalog-action{border-color:#C47755;color:#F2EBDD}.demo-saj .catalog-action:hover{background:#C47755;color:#FFFFFF}
+
+.volt-hero-photo{background:linear-gradient(145deg,#fff,#dfe6ed)}.saj-hero-photo{background:radial-gradient(circle,#d6a66f 0 28%,#f2e7d3 30% 65%,#8a6948 67%)}.nor-hero-photo{background:linear-gradient(145deg,#e8e5df,#b7b2aa)}
