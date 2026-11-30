@@ -101,6 +101,7 @@ if(!cartSection){cartSection=document.createElement('section');cartSection.class
 cartSection.replaceChildren();
 const heading=document.createElement('h2');heading.id='saj-cart-title';heading.textContent=lang==='ar'?'طلبك':'Your order';
 const list=document.createElement('div');list.className='saj-cart-list';
+if(!cart.length){const empty=document.createElement('p');empty.className='saj-cart-empty';empty.textContent=lang==='ar'?'لم تضف أي صنف بعد. اختر ما ترغب به من القائمة.':'Your order is empty. Add an item from the menu.';list.append(empty)}
 let total=0;
 cart.forEach((entry,index)=>{total+=Number(entry.item[5])*entry.qty;const row=document.createElement('div');row.className='saj-cart-row';
 const name=document.createElement('span');name.textContent=(lang==='ar'?entry.item[1]:entry.item[0])+' × '+entry.qty;
@@ -146,5 +147,5 @@ if($('.product-grid'))renderCatalog('volt',volt);
 if($('.nor-products'))renderCatalog('nor',nor);
 if($('.menu-list'))renderCatalog('saj',saj);
 $$('.wa-link').forEach(el=>{const message=el.dataset.message||'Hello, I would like to discuss a website.';el.href=wa(message);el.target='_blank';el.rel='noopener noreferrer'});
-if($('.saj-order')){$('.saj-order').textContent=lang==='ar'?'ابدأ طلباً عبر واتساب ↗':'Start an order on WhatsApp ↗';$('.saj-order').setAttribute('href',wa(lang==='ar'?'مرحباً، أود الاستفسار عن قائمة SAJ & SALT التجريبية.':'Hello, I would like to enquire about the SAJ & SALT sample menu.'))}
+if($('.saj-order')){$('.saj-order').textContent=lang==='ar'?'انتقل إلى سلة الطلب ↓':'Go to your order ↓';$('.saj-order').setAttribute('href','#saj-cart-title');}
 })();
