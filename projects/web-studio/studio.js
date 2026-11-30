@@ -125,6 +125,35 @@ if(!items.length){const empty=document.createElement('p');empty.className='catal
 items.forEach(item=>{
 const card=document.createElement('article');card.className=type==='volt'?'product-card catalog-card':'catalog-card';
 const art=document.createElement('div');art.className='catalog-art';art.dataset.kind=item[6]||'food';
+const photoSets={
+volt:{
+audio:'https://images.unsplash.com/photo-1641563786213-185d68345426?auto=format&fit=crop&w=1000&q=80',
+phone:'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1000&q=80',
+laptop:'https://images.unsplash.com/photo-1640551497504-ec05b9e50b50?auto=format&fit=crop&w=1000&q=80',
+watch:'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1000&q=80',
+speaker:'https://images.unsplash.com/photo-1641563786213-185d68345426?auto=format&fit=crop&w=1000&q=80',
+gaming:'https://images.unsplash.com/photo-1640551497504-ec05b9e50b50?auto=format&fit=crop&w=1000&q=80',
+accessory:'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1000&q=80'
+},
+saj:{
+'Saj & Wraps':'https://images.unsplash.com/photo-1763647818263-62a9256f097c?auto=format&fit=crop&w=1000&q=80',
+Burgers:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=80',
+Meals:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=80',
+Appetizers:'https://images.unsplash.com/photo-1697126248475-a537cc5cce28?auto=format&fit=crop&w=1000&q=80',
+Salads:'https://images.unsplash.com/photo-1697126248475-a537cc5cce28?auto=format&fit=crop&w=1000&q=80',
+Desserts:'https://images.unsplash.com/photo-1697126248475-a537cc5cce28?auto=format&fit=crop&w=1000&q=80',
+Drinks:'https://images.unsplash.com/photo-1697126248475-a537cc5cce28?auto=format&fit=crop&w=1000&q=80'
+},
+nor:{
+Outerwear:'https://images.unsplash.com/photo-1771072426459-1ab467cd80f0?auto=format&fit=crop&w=1000&q=80',
+'T-Shirts':'https://images.unsplash.com/photo-1771012266254-9e58941dbb45?auto=format&fit=crop&w=1000&q=80',
+Trousers:'https://images.unsplash.com/photo-1743751747067-49d618650353?auto=format&fit=crop&w=1000&q=80',
+Shirts:'https://images.unsplash.com/photo-1771012266254-9e58941dbb45?auto=format&fit=crop&w=1000&q=80',
+Knitwear:'https://images.unsplash.com/photo-1743751747067-49d618650353?auto=format&fit=crop&w=1000&q=80',
+Accessories:'https://images.unsplash.com/photo-1771072426459-1ab467cd80f0?auto=format&fit=crop&w=1000&q=80'
+}};
+const photoUrl=type==='volt'?(photoSets.volt[item[6]]||photoSets.volt.accessory):photoSets[type]?.[item[2]];
+if(photoUrl){const photo=document.createElement('img');photo.className='catalog-photo';photo.src=photoUrl;photo.alt=(lang==='ar'?'صورة توضيحية لـ ':'Illustrative photo for ')+(lang==='ar'?item[1]:item[0]);photo.loading='lazy';photo.decoding='async';photo.sizes='(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 33vw';art.classList.add('has-photo');art.append(photo);}
 const tag=document.createElement('span');tag.className='catalog-art-label';tag.textContent=(type==='volt'?'VOLT / ':type==='nor'?'NØR / ':'SAJ & SALT / ')+item[2].toUpperCase();art.append(tag);
 const meta=document.createElement('div');meta.className='catalog-meta';
 const info=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p'),price=document.createElement('b');
