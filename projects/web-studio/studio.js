@@ -107,7 +107,7 @@ cart.forEach((entry,index)=>{total+=Number(entry.item[5])*entry.qty;const row=do
 const name=document.createElement('span');name.textContent=(lang==='ar'?entry.item[1]:entry.item[0])+' × '+entry.qty;
 const subtotal=document.createElement('b');subtotal.textContent='IQD '+(Number(entry.item[5])*entry.qty).toLocaleString('en-US');
 const controls=document.createElement('div');controls.className='saj-cart-controls';
-[['−','decrease'],['+','increase'],[lang==='ar'?'حذف':'Remove','remove']].forEach(([label,action])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',action);b.addEventListener('click',()=>{if(action==='increase')entry.qty++;if(action==='decrease')entry.qty--;if(action==='remove'||entry.qty<=0)cart.splice(index,1);renderCart()});controls.append(b)});
+[['−','decrease'],['+','increase'],[lang==='ar'?'حذف':'Remove','remove']].forEach(([label,action])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',action==='increase'?(lang==='ar'?'زيادة الكمية':'Increase quantity'):action==='decrease'?(lang==='ar'?'تقليل الكمية':'Decrease quantity'):(lang==='ar'?'حذف الصنف':'Remove item'));b.addEventListener('click',()=>{if(action==='increase')entry.qty++;if(action==='decrease')entry.qty--;if(action==='remove'||entry.qty<=0)cart.splice(index,1);renderCart()});controls.append(b)});
 row.append(name,subtotal,controls);list.append(row)});
 const footer=document.createElement('div');footer.className='saj-cart-footer';
 const totalLabel=document.createElement('strong');totalLabel.textContent=(lang==='ar'?'المجموع التقديري: ':'Estimated total: ')+'IQD '+total.toLocaleString('en-US');
@@ -139,7 +139,7 @@ ui.search.addEventListener('input',draw);ui.filter.addEventListener('change',dra
 document.addEventListener('matudi:language',()=>{
 const selected=ui.filter.value;ui.filter.replaceChildren();
 [['all',lang==='ar'?'كل الفئات':'All categories'],...cats.map(c=>[c,lang==='ar'?(labels[c]||c):c])].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;ui.filter.append(o)});
-ui.filter.value=cats.includes(selected)?selected:'all';ui.search.placeholder=lang==='ar'?'ابحث في المجموعة…':'Search the collection…';draw();renderCart();
+ui.filter.value=cats.includes(selected)?selected:'all';ui.search.placeholder=lang==='ar'?'ابحث في المجموعة…':'Search the collection…';ui.search.setAttribute('aria-label',ui.search.placeholder);ui.filter.setAttribute('aria-label',lang==='ar'?'تصفية حسب الفئة':'Filter by category');draw();renderCart();
 });
 draw();if(type==='saj')renderCart();
 }
