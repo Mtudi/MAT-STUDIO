@@ -189,3 +189,5 @@ html[dir=rtl] .studio-home{font-family:'IBM Plex Sans Arabic','Manrope',sans-ser
 .demo-nor .nor-cta{border-color:#D72F2F}
 .demo-nor .catalog-price{color:#D72F2F}
 .demo-nor .nor-nav>div a:last-child{color:#D72F2F}
+
+.demo-volt .catalog-price{color:#0071E3}.demo-saj .catalog-action{border-color:#C47755;color:#F2EBDD}.demo-saj .catalog-action:hover{background:#C47755;color:#FFFFFF}
