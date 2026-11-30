@@ -148,4 +148,5 @@ if($('.nor-products'))renderCatalog('nor',nor);
 if($('.menu-list'))renderCatalog('saj',saj);
 $$('.wa-link').forEach(el=>{const message=el.dataset.message||'Hello, I would like to discuss a website.';el.href=wa(message);el.target='_blank';el.rel='noopener noreferrer'});
 if($('.saj-order')){$('.saj-order').textContent=lang==='ar'?'انتقل إلى سلة الطلب ↓':'Go to your order ↓';$('.saj-order').setAttribute('href','#saj-cart-title');}
+document.addEventListener('matudi:language',()=>{if($('.saj-order'))$('.saj-order').textContent=lang==='ar'?'انتقل إلى سلة الطلب ↓':'Go to your order ↓'});
 })();
