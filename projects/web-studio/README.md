@@ -13,7 +13,7 @@ A lightweight, bilingual (Arabic RTL / English LTR) portfolio and three business
 Open `index.html` in a browser or serve the repository root with any static HTTP server. No build step or dependencies are required.
 
 ## Before client use
-1. In `studio.js`, set `phone` to the business WhatsApp number in international digits only (country code included; no +, spaces or punctuation). Empty value uses WhatsApp's generic share/compose flow and does not target a specific business.
+1. Set the business WhatsApp number in `studio.js` and update every static `wa.me` URL in the HTML pages to the same international digits (country code included; no +, spaces or punctuation). The static URLs keep contact links working if JavaScript is unavailable.
 2. Replace concept names, fictional products, sample prices, opening hours, address, and copy with client-approved details.
 3. Replace CSS-created concept artwork with licensed client/product photography where appropriate.
 4. Add the client's real privacy/contact information and verify all links.
