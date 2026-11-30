@@ -65,11 +65,11 @@ const cats=[...new Set(data.map(x=>x[2]))],ui=toolbar(grid,cats,lang==='ar'?'ا�
 const labels={'Saj & Wraps':'صاج وراب','Burgers':'برغر','Meals':'وجبات','Appetizers':'مقبلات','Salads':'سلطات','Desserts':'حلويات','Drinks':'مشروبات','Phones':'هواتف','Audio':'صوتيات','Wearables':'أجهزة قابلة للارتداء','Computers':'حواسيب','Gaming':'ألعاب','Accessories':'إكسسوارات','Smart Home':'منزل ذكي','Outerwear':'ملابس خارجية','T-Shirts':'تيشيرتات','Trousers':'بناطيل','Shirts':'قمصان','Knitwear':'ملابس محبوكة'};
 const dialog=document.createElement('dialog');dialog.className='catalog-dialog';const dialogBody=document.createElement('div');dialogBody.className='catalog-dialog-body';dialog.append(dialogBody);document.body.append(dialog);
 let cart=[];
-function closeDialog(){if(dialog.open)dialog.close();else dialog.removeAttribute('open')}
+function closeDialog(){if(dialog.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')}else dialog.removeAttribute('open')}
 function showDialog(item){
 dialogBody.replaceChildren();
 const head=document.createElement('div');head.className='catalog-dialog-head';
-const title=document.createElement('h2');title.textContent=lang==='ar'?item[1]:item[0];
+const title=document.createElement('h2');title.id='catalog-dialog-title';title.textContent=lang==='ar'?item[1]:item[0];dialog.setAttribute('aria-labelledby',title.id);
 const close=document.createElement('button');close.type='button';close.className='catalog-dialog-close';close.textContent='×';close.setAttribute('aria-label',lang==='ar'?'إغلاق':'Close');close.addEventListener('click',closeDialog);head.append(title,close);
 const desc=document.createElement('p');desc.className='catalog-dialog-description';desc.textContent=lang==='ar'?item[3]:item[4];
 const price=document.createElement('strong');price.className='catalog-dialog-price';price.textContent='IQD '+Number(item[5]).toLocaleString('en-US');
