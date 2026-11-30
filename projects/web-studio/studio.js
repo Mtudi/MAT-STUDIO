@@ -153,7 +153,7 @@ Knitwear:'https://images.unsplash.com/photo-1743751747067-49d618650353?auto=form
 Accessories:'https://images.unsplash.com/photo-1771072426459-1ab467cd80f0?auto=format&fit=crop&w=1000&q=80'
 }};
 const photoUrl=type==='volt'?(photoSets.volt[item[6]]||photoSets.volt.accessory):photoSets[type]?.[item[2]];
-if(photoUrl){const photo=document.createElement('img');photo.className='catalog-photo';photo.src=photoUrl;photo.alt=(lang==='ar'?'صورة توضيحية لـ ':'Illustrative photo for ')+(lang==='ar'?item[1]:item[0]);photo.loading='lazy';photo.decoding='async';photo.sizes='(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 33vw';art.classList.add('has-photo');art.append(photo);}
+if(photoUrl){const photo=document.createElement('img');photo.className='catalog-photo';photo.src=photoUrl;photo.alt=(lang==='ar'?'صورة توضيحية لفئة ':'Illustrative category photography: ')+(lang==='ar'?item[2]:item[2]);photo.loading='lazy';photo.decoding='async';photo.sizes='(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 33vw';art.classList.add('has-photo');art.append(photo);}
 const tag=document.createElement('span');tag.className='catalog-art-label';tag.textContent=(type==='volt'?'VOLT / ':type==='nor'?'NØR / ':'SAJ & SALT / ')+item[2].toUpperCase();art.append(tag);
 const meta=document.createElement('div');meta.className='catalog-meta';
 const info=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p'),price=document.createElement('b');
