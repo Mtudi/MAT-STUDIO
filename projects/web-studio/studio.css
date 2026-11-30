@@ -95,3 +95,32 @@ html[dir=rtl] .studio-home{font-family:'IBM Plex Sans Arabic','Manrope',sans-ser
 .demo-nor .catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:850px){.catalog-grid,.demo-volt .catalog-grid,.demo-nor .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.catalog-grid,.demo-volt .catalog-grid,.demo-nor .catalog-grid{grid-template-columns:1fr}.demo-saj .menu-list.catalog-grid .catalog-art{height:210px}}
+
+
+/* MATUDI PES — catalog interaction layer */
+.catalog-dialog{width:min(520px,calc(100% - 28px));max-height:min(86vh,760px);padding:0;border:1px solid #8885;border-radius:8px;background:#fff;color:#171717;box-shadow:0 24px 90px #0004}
+.catalog-dialog::backdrop{background:#101116a8;backdrop-filter:blur(5px)}
+.catalog-dialog-body{padding:26px;display:grid;gap:16px}
+.catalog-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.catalog-dialog-head h2{font-size:clamp(22px,4vw,30px);line-height:1.2;margin:0}
+.catalog-dialog-close{width:38px;height:38px;flex:0 0 38px;border:1px solid #17171730;background:transparent;color:inherit;font-size:24px}
+.catalog-dialog-description{margin:0;color:#686868;line-height:1.8;font-size:14px}
+.catalog-dialog-price{font-size:15px}
+.catalog-option{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid #17171730;background:#fff;color:#171717;font:inherit}
+.catalog-dialog-body label{font-size:12px;font-weight:700}
+.catalog-demo-note{margin:0;color:#777;font-size:11px;line-height:1.7}
+.catalog-dialog-cta{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;background:#171717;color:#fff;border:1px solid #171717;text-align:center;font:inherit;font-size:12px;cursor:pointer}
+.catalog-dialog-cta:hover{opacity:.86}
+.catalog-secondary{width:100%;margin-top:8px;padding:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:10px}
+.saj-cart{margin:44px 0 12px;padding:24px;border:1px solid #c8b99e55;background:#2a3022;color:#f2ebdd}
+.saj-cart h2{margin:0 0 18px;font:26px var(--serif)}
+.saj-cart-list{display:grid;gap:0}
+.saj-cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid #f2ebdd25;font-size:12px}
+.saj-cart-row>b{color:#d6ae7c;white-space:nowrap}
+.saj-cart-controls{display:flex;gap:6px}
+.saj-cart-controls button{min-width:30px;min-height:30px;padding:4px 8px;border:1px solid #f2ebdd55;background:transparent;color:inherit;font:inherit;font-size:11px}
+.saj-cart-footer{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding-top:20px}
+.saj-cart-footer>strong{font-size:14px}
+.saj-cart .catalog-dialog-cta{background:#c47755;border-color:#c47755;color:#fff}
+.saj-cart .catalog-dialog-cta.is-disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+@media(max-width:620px){.catalog-dialog-body{padding:20px}.saj-cart{padding:18px;margin-top:30px}.saj-cart-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.saj-cart-controls{grid-column:1/-1}.saj-cart-footer{align-items:stretch}.saj-cart-footer .catalog-dialog-cta{width:100%}}
