@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATUDI — Medical Device Engineering Student & Front-End Developer</title>
+<meta name="description" content="Portfolio of Matudi, a Medical Device Engineering student from Iraq building dark, minimal, high-craft web interfaces.">
+<meta name="theme-color" content="#07080c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Outfit:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" id="top">
+  <a class="logo" href="#top" aria-label="MATUDI, back to top">MATUDI</a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="nav"><span class="sr">Menu</span><i aria-hidden="true"></i></button>
+  <nav id="nav" aria-label="Primary">
+    <a href="#about">About</a><a href="#work">Work</a><a href="#interests">Interests</a><a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero-text">
+      <p class="eyebrow">Medical Device Engineering · Front-End Development</p>
+      <h1 id="h1">MATUDI</h1>
+      <p class="lead">I’m an engineering student from Iraq who builds dark, minimal, cinematic web interfaces — and wants to be equally strong in engineering and software.</p>
+      <blockquote>“I’m not a genius, I just see what everyone else chooses to overlook.”</blockquote>
+      <div class="actions"><a class="btn" href="#work">View work</a><a class="btn ghost" href="#contact">Get in touch</a></div>
+    </div>
+    <figure class="portrait" data-initials="M">
+      <img src="https://i.ibb.co/Vpc0hsSm/IMG20260626020447.jpg" alt="Portrait of Matudi" width="340" height="480" loading="eager" decoding="async">
+    </figure>
+  </section>
+
+  <section id="about" class="block reveal" aria-labelledby="about-h">
+    <p class="eyebrow">About</p>
+    <h2 id="about-h">Engineer by training, builder by habit</h2>
+    <div class="cols">
+      <p>I study Medical Device Engineering, where precision and reliability matter. I bring the same standard to the web: semantic markup, clean CSS, restrained motion and interfaces that stay fast on any device.</p>
+      <p>Most of my experience is front-end — landing pages, portfolios, product pages, dashboards and animated, responsive interfaces. Outside code I play chess, write historical content about World War II on Instagram, and collect books.</p>
+    </div>
+  </section>
+
+  <section id="work" class="block reveal" aria-labelledby="work-h">
+    <p class="eyebrow">Selected work</p>
+    <h2 id="work-h">Projects</h2>
+    <div class="grid">
+      <article class="card"><h3>Matudi Chess Arena</h3><p>A chess platform with engine analysis and a phased, spec-driven build.</p><p class="tags">React · TypeScript · Vite · Stockfish · Supabase</p></article>
+      <article class="card"><h3>Procedural Tarantula</h3><p>A Three.js creature simulation: inverse kinematics for eight legs, a behaviour state machine and pointer interaction.</p><p class="tags">Three.js · IK · Animation</p></article>
+      <article class="card"><h3>Chess Psychology: The Will to Win</h3><p>An interactive learning site that teaches a chess-psychology book chapter by chapter, with an AI tutor in English and Iraqi Arabic.</p><p class="tags">Web app · AI tutor · Bilingual</p></article>
+      <article class="card"><h3>MATUVO</h3><p>Brand identity and marketing website for a premium private messaging platform.</p><p class="tags">Branding · Landing page</p></article>
+      <article class="card"><h3>Matudi Deutsch</h3><p>An Arabic-language German lessons app with browser text-to-speech.</p><p class="tags">HTML · CSS · JavaScript</p></article>
+    </div>
+  </section>
+
+  <section id="interests" class="block reveal" aria-labelledby="int-h">
+    <p class="eyebrow">Beyond the screen</p>
+    <h2 id="int-h">What sharpens my thinking</h2>
+    <ul class="grid pills">
+      <li><strong>Chess</strong><span>Rapid player working toward 1800+; interested in the psychology of competing.</span></li>
+      <li><strong>Observation</strong><span>Drawn to careful, analytical thinking in the spirit of <em>The Mentalist</em>.</span></li>
+      <li><strong>History</strong><span>Documentary-style World War II content on Instagram.</span></li>
+      <li><strong>Books</strong><span>An ongoing collection and a habit of continuous learning.</span></li>
+    </ul>
+  </section>
+
+  <section id="contact" class="block contact reveal" aria-labelledby="c-h">
+    <p class="eyebrow">Contact</p>
+    <h2 id="c-h">Let’s work together</h2>
+    <p>Open to collaborations, front-end projects and design work. The quickest way to reach me is Instagram.</p>
+    <a class="btn" href="https://instagram.com/xmatdui" target="_blank" rel="noopener noreferrer">Message on Instagram<span class="sr"> (opens in a new tab)</span></a>
+  </section>
+</main>
+<footer><p>&copy; <span id="year">2026</span> MATUDI</p></footer>
+<script src="script.js" defer></script>
+</body>
+</html>
