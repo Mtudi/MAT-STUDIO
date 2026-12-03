@@ -1,7 +1,25 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
 const menu=$('.menu-btn'),nav=$('#nav');
-if(menu&&nav){menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)});nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}})}
+if(menu&&nav){
+ const closeMenu=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')};
+ menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)});
+ nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}});
+ const links=[...nav.querySelectorAll('a[href^="#"]')];
+ const sections=links.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
+ if('IntersectionObserver' in window&&sections.length){
+  const observer=new IntersectionObserver(entries=>{
+   const current=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+   if(!current)return;
+   links.forEach(link=>{
+    if(link.getAttribute('href')==='#'+current.target.id)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+   });
+  },{rootMargin:'-18% 0px -58% 0px',threshold:[0,.15,.35,.6]});
+  sections.forEach(section=>observer.observe(section));
+ }
+}
 const year=$('#year');if(year)year.textContent=new Date().getFullYear();
 const toggle=$('#music-toggle'),player=$('#music-player'),audio=$('#audio'),play=$('#play'),progress=$('#progress'),lyrics=$('#lyrics');
 const fmt=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
