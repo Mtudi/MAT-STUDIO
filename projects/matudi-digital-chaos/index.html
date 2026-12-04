@@ -19,12 +19,45 @@
 .playground{background:var(--ink);color:var(--paper);padding:100px 0}.playground .section-title{color:var(--paper)}.playground .index{color:var(--yellow)}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:60px}.tile{min-height:250px;border:1px solid #ffffff35;padding:25px;display:flex;flex-direction:column;justify-content:space-between;transition:.3s}.tile:hover{background:var(--yellow);color:var(--ink);transform:translateY(-7px)}.tile .n{font:11px var(--mono);opacity:.65}.tile strong{font-size:clamp(25px,3vw,42px);letter-spacing:-.07em;line-height:.95}.tile small{font:10px var(--mono);text-transform:uppercase}
 .contact{padding:130px 0 55px}.contact-title{font-size:clamp(72px,15vw,205px);line-height:.78;letter-spacing:-.105em;margin:55px 0}.contact-title span{color:var(--blue)}.contact-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:24px 0;font:11px var(--mono);text-transform:uppercase}.contact-btn{background:var(--yellow);border:1px solid var(--ink);padding:17px 23px;border-radius:100px;font:11px var(--mono);text-transform:uppercase;transition:.25s}.contact-btn:hover{background:var(--blue);color:white;transform:rotate(-3deg)}.socials{display:flex;gap:20px}.footer{display:flex;justify-content:space-between;padding:35px 0 20px;font:10px var(--mono);text-transform:uppercase;color:#65635e}
 .reveal{opacity:0;transform:translateY(35px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}.reveal.visible{opacity:1;transform:none}.cursor{position:fixed;left:0;top:0;width:14px;height:14px;background:var(--yellow);border:1px solid var(--ink);border-radius:50%;pointer-events:none;z-index:30;transform:translate(-50%,-50%);mix-blend-mode:difference}
-@media(max-width:760px){.wrap{width:calc(100% - 36px)}.topbar{height:64px}.nav{gap:14px}.nav a:nth-child(2){display:none}.availability{font-size:9px}.hero{min-height:680px;padding:55px 0 35px}.hero h1{font-size:clamp(78px,20vw,150px);margin:95px 0}.hero h1 .second{padding-left:6vw}.sticker{width:92px;height:92px;right:5%;top:16%;font-size:9px}.hero-foot{grid-template-columns:1fr auto}.scroll-cue{display:none}.hero-note{font-size:14px}.section{padding:85px 0}.section-head{margin-bottom:45px}.work-grid{gap:35px 12px}.project:nth-child(2){margin-top:60px}.project-art{aspect-ratio:.9}.project-name{font-size:18px}.project-meta{font-size:9px}.about-grid{grid-template-columns:1fr;gap:35px}.about-copy{font-size:32px}.tiles{grid-template-columns:1fr}.tile{min-height:180px}.playground{padding:80px 0}.contact{padding:85px 0 35px}.contact-title{font-size:clamp(68px,18vw,130px)}.contact-row{align-items:flex-start;gap:18px;flex-direction:column}.footer{gap:15px;flex-wrap:wrap}.cursor{display:none}}
+
+/* Career roadmap — Design 01 adaptation */
+.career-intro{display:grid;grid-template-columns:1.1fr .9fr;gap:8vw;align-items:end;margin:-12px 0 55px}
+.career-lead{font-size:clamp(23px,3vw,38px);line-height:1.12;letter-spacing:-.055em;max-width:690px}
+.career-lead mark{background:var(--yellow);color:var(--ink);padding:0 4px}
+.career-context{font-size:14px;line-height:1.65;max-width:390px}
+.career-context p{margin:0 0 14px}
+.career-progress{background:var(--ink);color:var(--paper);padding:24px 27px;margin:0 0 55px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.career-progress strong{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.career-progress output{font:11px var(--mono);color:var(--yellow)}
+.career-track{height:7px;background:#ffffff30;grid-column:1/-1;overflow:hidden}
+.career-track span{display:block;height:100%;width:0;background:var(--yellow);transition:width .3s ease}
+.career-columns{display:grid;grid-template-columns:1fr 1fr;gap:55px 7vw}
+.career-block{min-width:0}
+.career-block-head{display:flex;justify-content:space-between;gap:15px;align-items:baseline;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+.career-block-head strong{font-size:clamp(22px,3vw,34px);letter-spacing:-.06em}
+.career-block-head span{font:10px var(--mono);color:var(--blue);text-align:right}
+.career-item{display:grid;grid-template-columns:22px 1fr;gap:13px;align-items:start;padding:17px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.career-item input{appearance:none;width:19px;height:19px;border:1px solid var(--ink);margin:2px 0 0;display:grid;place-items:center;cursor:pointer;background:transparent}
+.career-item input:checked{background:var(--blue);border-color:var(--blue)}
+.career-item input:checked:after{content:"✓";color:white;font:13px var(--mono)}
+.career-item input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.career-item-copy{display:grid;gap:5px}
+.career-item-copy strong{font-size:16px;line-height:1.25;font-weight:600}
+.career-item-copy small{font-size:13px;line-height:1.55;color:#55534e}
+.career-item:has(input:checked) .career-item-copy strong{text-decoration:line-through;text-decoration-thickness:1px;opacity:.62}
+.career-note{margin-top:55px;padding:23px 26px;background:var(--yellow);border:1px solid var(--ink);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.career-note b{font:11px var(--mono)}
+.career-note p{margin:0;font-size:14px;line-height:1.6}
+.career-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px;font:10px var(--mono);text-transform:uppercase}
+.career-links a{border-bottom:1px solid currentColor;padding-bottom:4px}
+.career-links a:hover{color:var(--blue)}
+
+@media(max-width:760px){.wrap{width:calc(100% - 36px)}.topbar{height:64px}.nav{gap:14px}.nav a:nth-child(2){display:none}.availability{font-size:9px}.hero{min-height:680px;padding:55px 0 35px}.hero h1{font-size:clamp(78px,20vw,150px);margin:95px 0}.hero h1 .second{padding-left:6vw}.sticker{width:92px;height:92px;right:5%;top:16%;font-size:9px}.hero-foot{grid-template-columns:1fr auto}.scroll-cue{display:none}.hero-note{font-size:14px}.section{padding:85px 0}.section-head{margin-bottom:45px}.work-grid{gap:35px 12px}.project:nth-child(2){margin-top:60px}.project-art{aspect-ratio:.9}.project-name{font-size:18px}.project-meta{font-size:9px}.about-grid{grid-template-columns:1fr;gap:35px}.about-copy{font-size:32px}.career-intro{grid-template-columns:1fr;gap:20px}.career-columns{grid-template-columns:1fr;gap:42px}.career-progress{padding:20px}.career-note{grid-template-columns:1fr;gap:8px}.tiles{grid-template-columns:1fr}.tile{min-height:180px}.playground{padding:80px 0}.contact{padding:85px 0 35px}.contact-title{font-size:clamp(68px,18vw,130px)}.contact-row{align-items:flex-start;gap:18px;flex-direction:column}.footer{gap:15px;flex-wrap:wrap}.cursor{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body><div class="noise"></div><div class="cursor" id="cursor"></div>
-<header class="wrap topbar"><a class="brand" href="#">MATUDI<sup>®</sup></a><nav class="nav"><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#lab">LAB</a><a href="#contact">CONTACT</a></nav><div class="availability"><i class="dot"></i> OPEN TO WHAT'S NEXT</div></header>
+<header class="wrap topbar"><a class="brand" href="#">MATUDI<sup>®</sup></a><nav class="nav"><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#career">CAREER</a><a href="#lab">LAB</a><a href="#contact">CONTACT</a></nav><div class="availability"><i class="dot"></i> OPEN TO WHAT'S NEXT</div></header>
 <main>
 <section class="wrap hero"><div class="eyebrow">Independent mind · Digital playground</div><div><div class="sticker">NOT HERE<br>TO FIT IN<br>✳ 2026</div><h1><span>THINK</span><span class="second outline">LOUD.</span><span>MAKE</span><span class="second">NOISE<span style="color:var(--blue)">.</span></span></h1></div><div class="hero-foot"><p class="hero-note">A curious mind building at the intersection of <strong>technology</strong>, design and ideas.</p><div class="scroll-cue">SCROLL TO EXPLORE<i></i></div><div class="small-label" style="justify-self:end;text-align:right">WASIT, IRAQ<br>AVAILABLE WORLDWIDE ↗</div></div></section>
 <div class="marquee"><div class="marquee-track"><span>MAKE IT MATTER <b>✳</b> BREAK THE PATTERN <b>✳</b> STAY CURIOUS <b>✳</b> MAKE IT MATTER <b>✳</b> BREAK THE PATTERN <b>✳</b> STAY CURIOUS <b>✳</b></span><span>MAKE IT MATTER <b>✳</b> BREAK THE PATTERN <b>✳</b> STAY CURIOUS <b>✳</b> MAKE IT MATTER <b>✳</b> BREAK THE PATTERN <b>✳</b> STAY CURIOUS <b>✳</b></span></div></div>
@@ -35,10 +68,100 @@
 <a class="project reveal" href="#contact"><div class="project-art"><div class="art-type">XI<br>AI.</div></div><div class="project-meta"><span class="project-name">XI ASSISTANT</span><span>EXPERIMENT / 04 ↗</span></div></a>
 </div><p class="small-label" style="margin-top:28px">SELECTED CONCEPTS · SOME PROJECTS ARE IN DEVELOPMENT</p></section>
 <section class="wrap section" id="about"><div class="section-head reveal"><div class="index">02 / THE HUMAN</div><h2 class="section-title">A LITTLE<br><em>ABOUT ME.</em></h2></div><div class="about-grid"><div class="about-copy reveal">I’m a technology enthusiast and biomedical equipment engineering student. I like understanding how things work — then imagining <mark>how they could work better.</mark></div><div class="about-side reveal"><p>Part engineering mindset, part creative curiosity. I move between software, digital products, visual experiments and the details that make an experience feel right.</p><p>This is a living archive of things I build, explore and learn along the way.</p><div class="capabilities"><span>Engineering</span><span>Digital Products</span><span>Creative Tech</span><span>Chess</span><span>Learning</span></div></div></div></section>
-<section class="playground" id="lab"><div class="wrap"><div class="section-head reveal"><div class="index">03 / CURRENT FREQUENCIES</div><h2 class="section-title">ALWAYS<br><span style="color:var(--yellow)">IN MOTION.</span></h2></div><div class="tiles"><div class="tile reveal"><span class="n">01 — BUILD</span><strong>Turning ideas<br>into interfaces.</strong><small>Digital craft ↗</small></div><div class="tile reveal"><span class="n">02 — LEARN</span><strong>Curiosity is<br>the engine.</strong><small>Engineering mindset ↗</small></div><div class="tile reveal"><span class="n">03 — EXPLORE</span><strong>Finding the<br>unexpected.</strong><small>Experiments ↗</small></div></div></div></section>
-<section class="wrap contact" id="contact"><div class="eyebrow reveal">04 / START A CONVERSATION</div><h2 class="contact-title reveal">HAVE A<br><span>GOOD</span><br>IDEA?</h2><div class="contact-row"><span>THE INTERNET IS A SMALL PLACE.</span><a class="contact-btn" href="https://t.me/Mk1da" target="_blank" rel="noopener">LET'S TALK ↗</a></div><div class="contact-row"><span>FIND ME ELSEWHERE</span><div class="socials"><a href="https://instagram.com/mk7da" target="_blank" rel="noopener">INSTAGRAM ↗</a><a href="https://t.me/Mk1da" target="_blank" rel="noopener">TELEGRAM ↗</a><a href="https://github.com/Mtudi" target="_blank" rel="noopener">GITHUB ↗</a></div></div><footer class="footer"><span>© 2026 MATUDI®</span><span>MADE WITH CURIOSITY.</span><a href="#">BACK TO TOP ↑</a></footer></section>
+
+<section class="wrap section" id="career">
+  <div class="section-head reveal">
+    <div class="index">03 / UAE CAREER ROADMAP</div>
+    <h2 class="section-title">FROM CAMPUS<br>TO <em>CAREER.</em></h2>
+  </div>
+  <div class="career-intro reveal">
+    <div class="career-lead">Build the skills before the certificate. Build the evidence before the interview. <mark>Make the next move count.</mark></div>
+    <div class="career-context">
+      <p><strong>Biomedical Equipment Engineering Technologies</strong> · Stage 4 · Al-Kut University College</p>
+      <p>خارطة عملية من المرحلة الرابعة إلى أول وظيفة في الإمارات. علّم كل مهمة بعد إنجازها؛ تقدمك يُحفظ على هذا الجهاز والمتصفح فقط.</p>
+      <p><strong>Graduation date:</strong> To be confirmed / يحدد لاحقاً</p>
+    </div>
+  </div>
+  <div class="career-progress reveal" aria-live="polite">
+    <strong>YOUR FIELD PROGRESS / تقدمك</strong>
+    <output id="career-count">0 / 18 COMPLETE</output>
+    <div class="career-track" role="progressbar" aria-label="Career roadmap completion" aria-valuemin="0" aria-valuemax="18" aria-valuenow="0" id="career-bar"><span id="career-fill"></span></div>
+  </div>
+  <div class="career-columns">
+    <div class="career-block reveal">
+      <div class="career-block-head"><strong>01 — LEARN NOW</strong><span>BEFORE GRADUATION</span></div>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Medical equipment fundamentals</strong><small lang="ar" dir="rtl">افهم مبادئ عمل الأجهزة، المكوّنات، الحساسات، مصادر الطاقة ومسارات الإشارة.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Core device families</strong><small lang="ar" dir="rtl">ادرس ECG، Patient Monitors، Defibrillators، Infusion/Syringe Pumps، Ventilators وأجهزة المختبر والتصوير.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Electrical and patient safety</strong><small lang="ar" dir="rtl">تعلّم مخاطر الصدمة الكهربائية، التأريض، تيار التسرب، العزل وإجراءات السلامة قبل الفحص.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Maintenance methodology</strong><small lang="ar" dir="rtl">ميّز بين Preventive Maintenance وCorrective Maintenance وInspection وPerformance Verification.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Calibration vs. verification</strong><small lang="ar" dir="rtl">افهم الفرق، حدود القياس، التتبّع والمعايير؛ لا تصف الفحص بأنه معايرة إن لم يكن كذلك.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Standards awareness</strong><small lang="ar" dir="rtl">ابدأ بفهم IEC 60601 وIEC 62353 ومتى تُستخدم؛ المعرفة بهما لا تعني امتلاك شهادة اعتماد.</small></span></label>
+    </div>
+    <div class="career-block reveal">
+      <div class="career-block-head"><strong>02 — BUILD EVIDENCE</strong><span>SUPERVISED PRACTICE</span></div>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Hospital / workshop training</strong><small lang="ar" dir="rtl">احصل على تدريب ميداني موثّق في مستشفى أو ورشة أجهزة طبية تحت إشراف مختص.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Service manuals and fault diagnosis</strong><small lang="ar" dir="rtl">تدرّب على قراءة Service Manuals، رموز الأعطال، مخططات الأجهزة وخطوات التشخيص.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Maintenance logbook</strong><small lang="ar" dir="rtl">سجّل نوع الجهاز، الموديل، المشكلة، خطوات الفحص، النتيجة، واسم المشرف مع احترام خصوصية المرضى.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Technical English</strong><small lang="ar" dir="rtl">اكتب تقارير صيانة وإيميلات فنية، واشرح العطل والإجراء والنتيجة باللغة الإنجليزية.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Portfolio case studies</strong><small lang="ar" dir="rtl">أنشئ 3–5 دراسات حالة تعليمية موثّقة، من دون بيانات مرضى أو ادعاء تنفيذ عمل لم تنفذه.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>CV and interview preparation</strong><small lang="ar" dir="rtl">جهّز CV إنجليزي واضحاً، LinkedIn احترافياً، وأمثلة عملية لأسئلة المقابلات الفنية.</small></span></label>
+    </div>
+    <div class="career-block reveal">
+      <div class="career-block-head"><strong>03 — GRADUATION FILE</strong><span>DOCUMENTS & RECOGNITION</span></div>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Degree and academic records</strong><small lang="ar" dir="rtl">استلم وثيقة التخرج وكشف الدرجات وأوصاف المواد وأي وثائق تطلبها جهة التوظيف.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Verify institution and qualification status</strong><small lang="ar" dir="rtl">تحقق من اعتماد المؤسسة والبرنامج في العراق وقت منح الشهادة؛ لا تفترض الاعتراف التلقائي في الإمارات.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>UAE qualification recognition</strong><small lang="ar" dir="rtl">راجع خدمة الاعتراف بالمؤهلات لدى وزارة التعليم العالي والبحث العلمي الإماراتية، وحدّث المتطلبات وقت التقديم.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Attestation and translations</strong><small lang="ar" dir="rtl">تحقق من متطلبات التصديق والترجمة الرسمية لكل وثيقة قبل دفع أي رسوم.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Role-specific licensing check</strong><small lang="ar" dir="rtl">تحقق من الجهة المنظمة ومتطلبات الترخيص حسب المسمى الوظيفي والإمارة؛ ليست كل وظائف صيانة الأجهزة مسار ترخيص سريري واحداً.</small></span></label>
+    </div>
+    <div class="career-block reveal">
+      <div class="career-block-head"><strong>04 — UAE JOB SEARCH</strong><span>AFTER GRADUATION</span></div>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Target the right job titles</strong><small lang="ar" dir="rtl">ابحث عن Biomedical Equipment Technician، Junior Biomedical Engineer، Medical Equipment Service Engineer وField Service Trainee.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Apply to hospitals and service companies</strong><small lang="ar" dir="rtl">تابع المستشفيات، موردي الأجهزة، شركات الصيانة وموزعي الشركات المصنّعة؛ خصّص CV لكل إعلان.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Verify the offer and work authorization</strong><small lang="ar" dir="rtl">تحقق من عرض العمل وصاحب العمل وإجراءات تصريح العمل عبر القنوات الرسمية؛ تأشيرة الزيارة أو السياحة لا تسمح بالعمل.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Review contract and relocation costs</strong><small lang="ar" dir="rtl">راجع الراتب والمزايا والسكن والتأمين وتكاليف الانتقال، ولا تدفع رسوم توظيف غير قانونية.</small></span></label>
+    </div>
+  </div>
+  <div class="career-note reveal">
+    <b>SAFETY / تنبيه</b>
+    <p>كل أعمال الصيانة والاختبارات الكهربائية والمعايرة على أجهزة طبية حقيقية يجب أن تكون ضمن تدريب وإشراف وصلاحيات مناسبة. لا تنفّذها منفرداً ولا تستخدم أجهزة المرضى للتجربة. هذه الخارطة للتوجيه المهني وليست تأكيداً للاعتراف بالشهادة أو الترخيص أو الأهلية لوظيفة محددة.</p>
+  </div>
+  <div class="career-links reveal">
+    <a href="https://www.mohesr.gov.ae/" target="_blank" rel="noopener">UAE MOHESR ↗</a>
+    <a href="https://www.mohre.gov.ae/" target="_blank" rel="noopener">UAE MOHRE ↗</a>
+    <a href="https://u.ae/en/information-and-services/jobs" target="_blank" rel="noopener">UAE GOVERNMENT — JOBS ↗</a>
+  </div>
+</section>
+
+<section class="playground" id="lab"><div class="wrap"><div class="section-head reveal"><div class="index">04 / CURRENT FREQUENCIES</div><h2 class="section-title">ALWAYS<br><span style="color:var(--yellow)">IN MOTION.</span></h2></div><div class="tiles"><div class="tile reveal"><span class="n">01 — BUILD</span><strong>Turning ideas<br>into interfaces.</strong><small>Digital craft ↗</small></div><div class="tile reveal"><span class="n">02 — LEARN</span><strong>Curiosity is<br>the engine.</strong><small>Engineering mindset ↗</small></div><div class="tile reveal"><span class="n">03 — EXPLORE</span><strong>Finding the<br>unexpected.</strong><small>Experiments ↗</small></div></div></div></section>
+<section class="wrap contact" id="contact"><div class="eyebrow reveal">05 / START A CONVERSATION</div><h2 class="contact-title reveal">HAVE A<br><span>GOOD</span><br>IDEA?</h2><div class="contact-row"><span>THE INTERNET IS A SMALL PLACE.</span><a class="contact-btn" href="https://t.me/Mk1da" target="_blank" rel="noopener">LET'S TALK ↗</a></div><div class="contact-row"><span>FIND ME ELSEWHERE</span><div class="socials"><a href="https://instagram.com/mk7da" target="_blank" rel="noopener">INSTAGRAM ↗</a><a href="https://t.me/Mk1da" target="_blank" rel="noopener">TELEGRAM ↗</a><a href="https://github.com/Mtudi" target="_blank" rel="noopener">GITHUB ↗</a></div></div><footer class="footer"><span>© 2026 MATUDI®</span><span>MADE WITH CURIOSITY.</span><a href="#">BACK TO TOP ↑</a></footer></section>
 </main>
 <script>
 const cursor=document.getElementById('cursor');if(matchMedia('(pointer:fine)').matches){let x=0,y=0,tx=0,ty=0;addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});function move(){x+=(tx-x)*.22;y+=(ty-y)*.22;cursor.style.left=x+'px';cursor.style.top=y+'px';requestAnimationFrame(move)}move();document.querySelectorAll('a').forEach(a=>a.addEventListener('mouseenter',()=>cursor.style.transform='translate(-50%,-50%) scale(2.6)'));document.querySelectorAll('a').forEach(a=>a.addEventListener('mouseleave',()=>cursor.style.transform='translate(-50%,-50%) scale(1)'))}else cursor.remove();
+
+const careerChecks=[...document.querySelectorAll('[data-career]')];
+const careerKey='matudi-digital-chaos-career-v1';
+const careerCount=document.getElementById('career-count');
+const careerFill=document.getElementById('career-fill');
+const careerBar=document.getElementById('career-bar');
+function updateCareerProgress(){
+  const done=careerChecks.filter(input=>input.checked).length;
+  const total=careerChecks.length;
+  const percent=total?Math.round(done/total*100):0;
+  careerCount.textContent=done+' / '+total+' COMPLETE';
+  careerFill.style.width=percent+'%';
+  careerBar.setAttribute('aria-valuemax',String(total));
+  careerBar.setAttribute('aria-valuenow',String(done));
+}
+try{
+  const saved=JSON.parse(localStorage.getItem(careerKey)||'[]');
+  careerChecks.forEach((input,index)=>input.checked=saved.includes(index));
+}catch(error){}
+careerChecks.forEach(input=>input.addEventListener('change',()=>{
+  try{localStorage.setItem(careerKey,JSON.stringify(careerChecks.map((item,index)=>item.checked?index:null).filter(index=>index!==null)))}catch(error){}
+  updateCareerProgress();
+}));
+updateCareerProgress();
+
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script></body></html>
