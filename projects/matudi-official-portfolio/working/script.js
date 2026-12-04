@@ -37,7 +37,6 @@ if(toggle&&player&&audio&&play&&progress&&lyrics){
  const toggleFullscreen=()=>fullscreenActive?leaveFullscreen():enterFullscreen();
  if(visualizer){
   visualizer.addEventListener('pointerup',event=>{const now=Date.now();if(now-lastWaveTap<360){event.preventDefault();toggleFullscreen();lastWaveTap=0}else lastWaveTap=now;});
-  visualizer.addEventListener('dblclick',event=>{event.preventDefault();toggleFullscreen();});
  }
  if(exitFullscreen)exitFullscreen.addEventListener('click',leaveFullscreen);
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fullscreenActive)setFullscreenClass(false);});
