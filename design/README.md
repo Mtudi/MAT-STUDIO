@@ -1,6 +1,6 @@
 # MAT-STUDIO Design Registry
 
-**Purpose:** The canonical index of visual design systems used across MAT-STUDIO projects.
+**Purpose:** The canonical index of visual design systems and portfolio references used across MAT-STUDIO projects.
 
 ## Official design systems
 
@@ -8,16 +8,22 @@
 |---|---|---|---|
 | 01 | [Digital Chaos](./01-digital-chaos/README.md) | **Official / Active** | Default MATUDI visual identity and first design reference |
 
+## Developer portfolio references
+
+| ID | Name | Status | Role |
+|---|---|---|---|
+| 02 | [Anthony Fu — Open-Source Engineer Portfolio](./02-anthony-fu-developer-reference/README.md) | **Saved reference / Inspiration** | Developer identity, open-source credibility, project presentation, and information architecture |
+
 ## Governance
 
-1. Design systems are numbered and kept independent. Never overwrite one design with another.
-2. New visual directions receive the next available number (02, 03, ...), with their own folder and specification.
+1. Design systems and references are numbered and kept independent. Never overwrite one with another.
+2. A reference is not automatically an approved design system or implementation direction.
 3. A new design is not promoted to the default merely because it exists; promotion requires an explicit decision.
-4. Digital Chaos is the default starting point for new MATUDI projects. Adapt its components and visual language to each product's domain, usability, accessibility, and performance requirements; do not force unsuitable colors or effects onto a product.
-5. Existing projects are not automatically restyled. Apply this system when a project is new or when a redesign is explicitly in scope.
-6. Benchmark each product against leading products in its own category. The design system is a foundation, not a substitute for product-specific UX research.
-7. Keep implementation tokens and this written specification aligned. Record meaningful changes here and in the relevant project.
+4. Digital Chaos remains the official default visual direction for MATUDI Portfolio.
+5. Existing projects are not automatically restyled. Apply a reference only when a redesign is explicitly in scope.
+6. Benchmark each product against leading products in its own category. References are research inputs, not instructions to copy.
+7. Keep claims factual: publish only projects, roles, contributions, and metrics that can be verified.
 
-## Adding another design
+## Adding another design or reference
 
-Create a new numbered folder, for example `02-cinematic-universe/`, with its own `README.md`, examples, and implementation references. Then add it to this registry without deleting or merging Design 01.
+Create a new numbered folder with its own README, examples, and implementation notes. Add it here without deleting, merging, or silently promoting existing entries.
