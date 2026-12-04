@@ -29,4 +29,4 @@ The `fix/profile-music-fullscreen` branch contains an isolated implementation fo
 - Provides an explicit EXIT FULLSCREEN control and Escape handling.
 - Shows a one-time visitor hint and respects reduced-motion preferences.
 
-This is a saved implementation candidate, **not yet deployed** to the live Vercel profile. The live Vercel project has no confirmed Git repository link, so a push to this repository must not be assumed to deploy it.
+The exact live HTML snapshot plus the fullscreen patch is preserved at [live/index.html](./live/index.html). The live Vercel project has no confirmed Git repository link, so a push to this repository must not be assumed to deploy it. A direct production deployment was attempted, but Vercel rejected it with its free-team daily deployment quota (HTTP 402); the live website therefore remains unchanged until deployment quota is available.
