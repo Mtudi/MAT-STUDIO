@@ -64,7 +64,7 @@ Carbon graphite, warm technical neutrals and a restrained signal-lime accent. La
 
 ## Known limitations / not tested
 
-- CI production build passed for the text-only source revision at commit `89a3e9d` (run `47783037092`). Browser, mobile, accessibility, security and performance tests remain pending.
+- CI production build passed for the isolated text-only branch at commit `eddd946` (run `47783826943`), including dependency installation, Vite build and artifact upload. Browser, mobile, accessibility, security and performance tests remain pending.
 - The 3D object remains a geometric study, not a detailed helmet model.
 - Font loading currently uses Google Fonts; a self-hosted/open-license fallback should be evaluated before production.
 - No Rive integration is included; it remains optional pending a concrete need and current shipping/license review.
