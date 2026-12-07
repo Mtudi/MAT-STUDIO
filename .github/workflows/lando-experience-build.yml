@@ -1,0 +1,43 @@
+name: APEX Motorsport — Build Verification
+
+on:
+  push:
+    branches:
+      - feat/lando-norris-experience
+    paths:
+      - "projects/lando-norris-experience/**"
+      - ".github/workflows/lando-experience-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lando-experience-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Install dependencies and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/lando-norris-experience
+    steps:
+      - name: Checkout isolated project branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build production bundle
+        run: npm run build
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-motorsport-dist
+          path: projects/lando-norris-experience/dist/
+          if-no-files-found: error
+          retention-days: 7
