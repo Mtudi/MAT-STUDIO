@@ -7,13 +7,15 @@ const hero = document.querySelector(".hero");
 const heroCopy = document.querySelector(".hero-copy");
 const visual = document.querySelector(".hero-visual");
 
+let introTimeline;
+
 function initEntrance() {
   if (reduceMotion.matches) {
     hero.classList.add("is-ready");
     return;
   }
 
-  gsap.timeline({ defaults: { ease: "power3.out" } })
+  introTimeline = gsap.timeline({ defaults: { ease: "power3.out" } })
     .set([heroCopy, visual], { autoAlpha: 1 })
     .from(".eyebrow", { y: 12, autoAlpha: 0, duration: 0.55 })
     .from(".hero h1", { yPercent: 18, autoAlpha: 0, duration: 0.9 }, "-=0.25")
@@ -33,24 +35,37 @@ if (!scene) {
   visual.classList.add("has-fallback");
 }
 
-reduceMotion.addEventListener("change", (event) => {
-  scene?.setReducedMotion(event.matches);
-  if (event.matches) {
-    gsap.globalTimeline.timeScale(1);
-  }
-});
+let isInView = true;
+let isDocumentVisible = document.visibilityState === "visible";
+
+function syncSceneVisibility() {
+  scene?.setVisible(isInView && isDocumentVisible);
+}
 
 const visibilityObserver = new IntersectionObserver(([entry]) => {
-  scene?.setVisible(entry.isIntersecting && document.visibilityState === "visible");
+  isInView = entry.isIntersecting;
+  syncSceneVisibility();
 }, { threshold: 0.05 });
 
 visibilityObserver.observe(visual);
 
 document.addEventListener("visibilitychange", () => {
-  scene?.setVisible(document.visibilityState === "visible");
+  isDocumentVisible = document.visibilityState === "visible";
+  syncSceneVisibility();
 });
+
+const onMotionPreferenceChange = (event) => {
+  scene?.setReducedMotion(event.matches);
+  if (event.matches) {
+    introTimeline?.progress(1).pause();
+    hero.classList.add("is-ready");
+  }
+};
+
+reduceMotion.addEventListener("change", onMotionPreferenceChange);
 
 window.addEventListener("pagehide", () => {
   visibilityObserver.disconnect();
+  reduceMotion.removeEventListener("change", onMotionPreferenceChange);
   scene?.dispose();
 }, { once: true });
