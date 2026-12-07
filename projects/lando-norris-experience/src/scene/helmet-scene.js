@@ -166,6 +166,7 @@ export function createHelmetScene(canvas, { reducedMotion = false, onAnchor } = 
   };
 
   const onPointerLeave = () => {
+    if (state.reducedMotion || !state.visible) return;
     gsap.killTweensOf(character.rotation);
     pointerTween = gsap.to(character.rotation, {
       x: 0,
