@@ -248,3 +248,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 560px) {
   .guide-sound { right: 14px; bottom: 48px; width: 36px; height: 36px; }
 }
+
+
+/* The wrapper follows the projected 3D anchor; the orb animates independently. */
+#guide-anchor.guide-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+  will-change: transform;
+}
+#guide-anchor #guide-bubble.guide-orb {
+  top: 0;
+  left: 0;
+  transform: translate(-50%, calc(-100% - 14px));
+  pointer-events: auto;
+}
