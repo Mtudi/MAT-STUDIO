@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="A no-build GitHub REST API learning lab. Explore a public profile and repositories with vanilla JavaScript.">
+  <title>GitHub API Explorer — MATUDI Lab 01</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0d12;--panel:#121620;--panel-2:#171d29;--line:#273142;--text:#edf2f8;--muted:#9aa8ba;--blue:#55a6ff;--red:#ff5364;--green:#5bd6a2;--amber:#f4c46a;--radius:18px}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 15% -10%,#172943 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    a{color:inherit}
+    button,input,select{font:inherit}
+    button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+    .shell{width:min(1120px,calc(100% - 32px));margin:auto;padding:36px 0 64px}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:38px;color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+    .brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:750;letter-spacing:.08em}
+    .mark{width:10px;height:10px;border-radius:3px;background:var(--red);box-shadow:0 0 18px #ff536477}
+    .eyebrow{color:var(--blue);font-size:12px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+    h1{font-size:clamp(34px,7vw,64px);line-height:1.02;letter-spacing:-.055em;margin:12px 0 14px;max-width:780px}
+    .intro{max-width:650px;color:var(--muted);font-size:16px;margin:0 0 28px}
+    .search-panel{background:linear-gradient(145deg,#171e2a,#111620);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 20px 70px #0005}
+    .search-row{display:flex;gap:10px}
+    .search-row input{min-width:0;flex:1;background:#0b1018;border:1px solid #344155;border-radius:12px;color:var(--text);padding:14px 15px}
+    .search-row input::placeholder{color:#738196}
+    .primary{border:0;border-radius:12px;background:var(--blue);color:#07111e;font-weight:800;padding:0 20px;cursor:pointer;transition:transform .18s,filter .18s}
+    .primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+    .primary:disabled{opacity:.55;cursor:wait;transform:none}
+    .hint{color:var(--muted);font-size:12px;margin:10px 2px 0}
+    .status{margin:18px 0;min-height:28px;color:var(--muted)}
+    .status[data-kind="error"]{color:#ff8792}.status[data-kind="success"]{color:var(--green)}
+    .profile{display:none;align-items:center;gap:18px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:18px 0}
+    .profile.visible{display:flex}
+    .avatar{width:76px;height:76px;border-radius:50%;border:2px solid #3b4b63;object-fit:cover;background:#202a39}
+    .profile h2{margin:0;font-size:22px;line-height:1.2}
+    .profile .login{color:var(--blue);text-decoration:none}
+    .profile p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .stat{background:#202a39;border:1px solid #2e3a4c;border-radius:99px;padding:4px 10px;font-size:12px;color:#d5deea}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:30px 0 14px}
+    .section-head h2{font-size:21px;margin:0}
+    .section-head p{color:var(--muted);font-size:12px;margin:3px 0 0}
+    .filters{display:flex;align-items:center;gap:8px}
+    .filters label{color:var(--muted);font-size:12px}
+    .filters select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px}
+    .repo-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 0;color:var(--muted);font-size:13px}
+    .page-btn{background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer}
+    .page-btn:disabled{opacity:.4;cursor:not-allowed}
+    .cache-note{color:var(--muted);font-size:11px}
+    .fullscreen-btn{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;letter-spacing:0;text-transform:none;font-size:12px}
+    .fullscreen-btn:hover{border-color:var(--blue);color:var(--blue)}
+    :fullscreen{background:var(--bg);overflow:auto}
+    :fullscreen .shell{min-height:100vh}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .repo{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0;transition:border-color .2s,transform .2s}
+    .repo:hover{border-color:#49688f;transform:translateY(-2px)}
+    .repo-title{display:flex;align-items:start;justify-content:space-between;gap:10px}
+    .repo h3{font-size:16px;margin:0;overflow-wrap:anywhere}
+    .repo h3 a{text-decoration:none}.repo h3 a:hover{color:var(--blue)}
+    .visibility{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 7px;white-space:nowrap}
+    .repo p{color:var(--muted);font-size:13px;min-height:40px;margin:10px 0 14px;overflow-wrap:anywhere}
+    .repo-meta{display:flex;gap:14px;flex-wrap:wrap;color:#bac6d5;font-size:12px}
+    .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:6px}
+    .empty{grid-column:1/-1;border:1px dashed #3b485c;border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+    .footer{border-top:1px solid var(--line);margin-top:42px;padding-top:18px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .footer a{color:#c7d8ed}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:680px){.shell{width:min(100% - 22px,600px);padding-top:22px}.topline{margin-bottom:30px}.search-row{flex-direction:column}.primary{min-height:46px}.grid{grid-template-columns:1fr}.profile{align-items:flex-start}.avatar{width:60px;height:60px}.section-head{align-items:flex-start;flex-direction:column}.filters{width:100%;justify-content:space-between}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline"><div class="brand"><span class="mark" aria-hidden="true"></span> MATUDI / ENGINEERING LAB</div><div style="display:flex;align-items:center;gap:12px"><span>WEB · 001</span><button class="fullscreen-btn" id="fullscreen-toggle" type="button" aria-label="Enter fullscreen">⛶ Full screen</button></div></div>
+    <header>
+      <div class="eyebrow">Public API · Vanilla JavaScript</div>
+      <h1>Explore the open-source footprint.</h1>
+      <p class="intro">Look up a public GitHub account and inspect its repositories. No framework, no API key, no build step — just HTTP, JSON and browser JavaScript.</p>
+    </header>
+
+    <section class="search-panel" aria-labelledby="search-title">
+      <h2 id="search-title" class="sr-only">Search GitHub user</h2>
+      <form id="search-form" class="search-row">
+        <label class="sr-only" for="username">GitHub username</label>
+        <input id="username" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="39" placeholder="Enter a GitHub username — e.g. torvalds" required>
+        <button class="primary" id="search-button" type="submit">Explore account <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="hint">Public data only. Requests go directly from your browser to api.github.com.</p>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">Ready. Enter a username to begin.</p>
+
+    <section id="profile" class="profile" aria-label="GitHub profile summary">
+      <img id="avatar" class="avatar" alt="" width="76" height="76">
+      <div>
+        <h2 id="display-name"></h2>
+        <a id="profile-link" class="login" target="_blank" rel="noopener noreferrer"></a>
+        <p id="bio"></p>
+        <div id="stats" class="stats"></div>
+      </div>
+    </section>
+
+    <section id="repositories" aria-labelledby="repos-heading" hidden>
+      <div class="section-head">
+        <div><h2 id="repos-heading">Repositories</h2><p id="repo-count"></p></div>
+        <div class="repo-tools">
+          <div class="filters">
+            <label for="language-filter">Language</label>
+            <select id="language-filter"><option value="all">All languages</option></select>
+            <label for="sort">Sort by</label>
+            <select id="sort">
+              <option value="stars">Most stars</option>
+              <option value="updated">Recently updated</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </div>
+          <span id="cache-note" class="cache-note"></span>
+        </div>
+      </div>
+      <div id="repo-grid" class="grid"></div>
+      <nav class="pagination" aria-label="Repository pages">
+        <button class="page-btn" id="prev-page" type="button">Previous</button>
+        <span id="page-info" aria-live="polite"></span>
+        <button class="page-btn" id="next-page" type="button">Next</button>
+      </nav>
+    </section>
+
+    <footer class="footer">
+      <span>MAT-CORE · Public API Learning Lab 01</span>
+      <span>Data source: <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener noreferrer">GitHub REST API</a></span>
+    </footer>
+  </main>
+
+  <script>
+"use strict";
+const form=document.querySelector("#search-form"),input=document.querySelector("#username"),button=document.querySelector("#search-button");
+const statusNode=document.querySelector("#status"),profileNode=document.querySelector("#profile"),reposNode=document.querySelector("#repositories");
+const grid=document.querySelector("#repo-grid"),sortSelect=document.querySelector("#sort"),languageSelect=document.querySelector("#language-filter");
+const CACHE_TTL=300000,PAGE_SIZE=12;
+let currentRepos=[],currentPage=1;
+function setStatus(message,kind="info"){statusNode.textContent=message;statusNode.dataset.kind=kind;}
+function formatNumber(value){return new Intl.NumberFormat().format(value||0);}
+function element(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
+function cacheKey(username){return "matudi-gh-explorer:v1:"+username.toLowerCase();}
+function readCache(username){try{const key=cacheKey(username),raw=localStorage.getItem(key);if(!raw)return null;const value=JSON.parse(raw);if(!value.savedAt||Date.now()-value.savedAt>CACHE_TTL){localStorage.removeItem(key);return null;}return value;}catch(_){return null;}}
+function writeCache(username,data){try{localStorage.setItem(cacheKey(username),JSON.stringify({...data,savedAt:Date.now()}));}catch(_){/* Storage is optional. */}}
+async function requestJSON(url,signal){const response=await fetch(url,{headers:{Accept:"application/vnd.github+json"},signal});if(!response.ok){const error=new Error("GitHub API returned "+response.status);error.status=response.status;error.remaining=response.headers.get("x-ratelimit-remaining");throw error;}return{data:await response.json(),remaining:response.headers.get("x-ratelimit-remaining")};}
+function renderProfile(user){const avatar=document.querySelector("#avatar");avatar.src=user.avatar_url;avatar.alt=user.login+" avatar";document.querySelector("#display-name").textContent=user.name||user.login;const link=document.querySelector("#profile-link");link.href=user.html_url;link.textContent="@"+user.login;document.querySelector("#bio").textContent=user.bio||"No public bio provided.";const stats=document.querySelector("#stats");stats.replaceChildren();[["Followers",user.followers],["Following",user.following],["Public repos",user.public_repos]].forEach(([label,value])=>stats.append(element("span","stat",label+": "+formatNumber(value))));profileNode.classList.add("visible");}
+function updateLanguageOptions(){const selected=languageSelect.value,languages=[...new Set(currentRepos.map(repo=>repo.language).filter(Boolean))].sort((a,b)=>a.localeCompare(b));languageSelect.replaceChildren(new Option("All languages","all"));languages.forEach(language=>languageSelect.add(new Option(language,language)));languageSelect.value=languages.includes(selected)?selected:"all";}
+function getFilteredRepos(){const language=languageSelect.value,filtered=currentRepos.filter(repo=>language==="all"||repo.language===language),sort=sortSelect.value;return filtered.sort((a,b)=>sort==="updated"?new Date(b.updated_at)-new Date(a.updated_at):sort==="name"?a.name.localeCompare(b.name):b.stargazers_count-a.stargazers_count);}
+function renderRepos(){const repos=getFilteredRepos(),pages=Math.max(1,Math.ceil(repos.length/PAGE_SIZE));currentPage=Math.min(currentPage,pages);const visible=repos.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);grid.replaceChildren();document.querySelector("#repo-count").textContent=repos.length+" matching · "+currentRepos.length+" loaded (up to 100).";if(!visible.length)grid.append(element("div","empty","No repositories match this language filter."));visible.forEach(repo=>{const card=element("article","repo"),row=element("div","repo-title"),heading=element("h3"),anchor=element("a","",repo.name);anchor.href=repo.html_url;anchor.target="_blank";anchor.rel="noopener noreferrer";heading.append(anchor);row.append(heading,element("span","visibility",repo.fork?"Fork":"Public"));const desc=element("p","",repo.description||"No description provided."),meta=element("div","repo-meta");meta.append(element("span","","★ "+formatNumber(repo.stargazers_count)),element("span","","⑂ "+formatNumber(repo.forks_count)));if(repo.language){const lang=element("span"),dot=element("i","dot");lang.append(dot,document.createTextNode(repo.language));meta.append(lang);}card.append(row,desc,meta);grid.append(card);});document.querySelector("#page-info").textContent="Page "+currentPage+" of "+pages;document.querySelector("#prev-page").disabled=currentPage<=1;document.querySelector("#next-page").disabled=currentPage>=pages;}
+function explainError(error){if(error.name==="AbortError")return"The request timed out. Check your connection and try again.";if(error.status===404)return"User not found. Check the spelling and try again.";if(error.status===403||error.status===429)return error.remaining==="0"?"GitHub API rate limit reached. Wait before trying again.":"GitHub temporarily refused this request. Wait a little before retrying.";if(error instanceof TypeError)return"Network request failed. Check your internet connection.";return"Something went wrong while reading GitHub data.";}
+form.addEventListener("submit",async event=>{event.preventDefault();const username=input.value.trim();if(!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(username)){setStatus("Enter a valid GitHub username (letters, numbers and hyphens).","error");input.focus();return;}const cached=readCache(username);button.disabled=true;button.textContent="Loading…";profileNode.classList.remove("visible");reposNode.hidden=true;setStatus(cached?"Loading cached data…":"Requesting public GitHub data…");const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),12000);try{let user,repos,remaining=null;if(cached){user=cached.user;repos=cached.repos;}else{const base="https://api.github.com/users/"+encodeURIComponent(username),[profileResult,reposResult]=await Promise.allSettled([requestJSON(base,controller.signal),requestJSON(base+"/repos?type=owner&sort=updated&per_page=100",controller.signal)]);if(profileResult.status==="rejected")throw profileResult.reason;user=profileResult.value.data;remaining=profileResult.value.remaining;if(reposResult.status==="fulfilled"){repos=Array.isArray(reposResult.value.data)?reposResult.value.data:[];remaining=reposResult.value.remaining??remaining;writeCache(username,{user,repos});}else{repos=[];setStatus("Profile loaded, but repositories failed: "+explainError(reposResult.reason),"error");}}renderProfile(user);currentRepos=Array.isArray(repos)?repos:[];currentPage=1;updateLanguageOptions();reposNode.hidden=false;renderRepos();document.querySelector("#cache-note").textContent=cached?"Cached · 5 min":"Fresh API data";if(cached)setStatus("Loaded from local cache. Entries expire after 5 minutes.","success");else if(statusNode.dataset.kind!=="error")setStatus("Loaded successfully."+(remaining!==null?" API requests remaining: "+remaining+".":""),"success");}catch(error){setStatus(explainError(error),"error");}finally{window.clearTimeout(timeout);button.disabled=false;button.textContent="Explore account ↗";}});
+const fullscreenButton=document.querySelector("#fullscreen-toggle");
+fullscreenButton.addEventListener("click",async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}else{await document.exitFullscreen();}}catch(_){setStatus("Fullscreen is not supported by this browser. Use the browser menu to enter fullscreen.","error");}});
+document.addEventListener("fullscreenchange",()=>{const active=Boolean(document.fullscreenElement);fullscreenButton.textContent=active?"⛶ Exit full screen":"⛶ Full screen";fullscreenButton.setAttribute("aria-label",active?"Exit fullscreen":"Enter fullscreen");});
+sortSelect.addEventListener("change",()=>{currentPage=1;renderRepos();});
+languageSelect.addEventListener("change",()=>{currentPage=1;renderRepos();});
+document.querySelector("#prev-page").addEventListener("click",()=>{if(currentPage>1){currentPage--;renderRepos();}});
+document.querySelector("#next-page").addEventListener("click",()=>{const pages=Math.max(1,Math.ceil(getFilteredRepos().length/PAGE_SIZE));if(currentPage<pages){currentPage++;renderRepos();}});
+</script>
+</body>
+</html>
