@@ -108,7 +108,9 @@ export function createGuideDialogue({ bubble, text }) {
     else startCycle();
   };
   const onMotionChange = (event) => {
-    if (event.matches) gsap.killTweensOf(bubble);
+    if (!event.matches) return;
+    gsap.killTweensOf(bubble);
+    gsap.set(bubble, { autoAlpha: 1, scale: 1 });
   };
 
   bubble.addEventListener("click", onClick);
