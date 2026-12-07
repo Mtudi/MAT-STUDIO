@@ -104,8 +104,13 @@ export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
     render();
   };
 
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(canvas);
+  let resizeObserver;
+  if ("ResizeObserver" in window) {
+    resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+  } else {
+    window.addEventListener("resize", resize);
+  }
   resize();
 
   let rotationTween;
@@ -162,7 +167,8 @@ export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
       if (state.disposed) return;
       state.disposed = true;
       rotationTween?.kill();
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", resize);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       scene.traverse((object) => {
