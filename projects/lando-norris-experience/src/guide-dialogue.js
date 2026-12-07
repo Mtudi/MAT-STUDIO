@@ -2,35 +2,56 @@ import { gsap } from "gsap";
 
 const scripts = {
   hero: [
-    "Welcome to APEX / 04. This is an independent motorsport design study.",
-    "Take a moment. The details are where the engineering story begins.",
-    "This helmet form is built procedurally for this experience.",
-    "Precision is not decoration. Every detail has a reason."
+    "Welcome to APEX / 04. A study of precision, speed and intent.",
+    "Take a moment. The details are where this experience begins.",
+    "This is an independent motorsport design and engineering study.",
+    "The helmet is a procedural 3D study, created for this experience."
   ],
   project: [
     "Speed is engineered. Explore the thinking behind this concept.",
-    "This project studies focus, control and commitment through design.",
-    "The motion here is deliberately restrained. Nothing moves without purpose."
+    "Procedural 3D and considered motion shape this visual study.",
+    "Every detail has a purpose. Focus, control, commitment."
   ],
   manifesto: [
-    "Less noise. More intent. That's the principle behind APEX / 04.",
-    "Precision is not a style. It is a decision."
+    "Less noise. More intent. That is the principle behind APEX.",
+    "Precision is not decoration. It is a decision."
   ],
   footer: [
     "Thanks for exploring APEX / 04. Keep looking closer."
   ]
 };
 
-export function createGuideDialogue({ bubble, text }) {
+export function createGuideDialogue({ bubble, text, soundButton }) {
   if (!bubble || !text) return { dispose() {} };
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
   const state = {
     section: "hero",
     index: 0,
     disposed: false,
     timer: undefined,
-    paused: false
+    paused: false,
+    soundEnabled: false
+  };
+
+  if (soundButton && !synth) {
+    soundButton.disabled = true;
+    soundButton.setAttribute("aria-label", "Voice unavailable in this browser");
+    soundButton.title = "Voice unavailable in this browser";
+  }
+
+  const stopSpeech = () => synth?.cancel();
+
+  const speak = ({ force = false } = {}) => {
+    if (!synth || !state.soundEnabled || state.disposed || state.paused && !force || document.visibilityState !== "visible") return;
+    stopSpeech();
+    const utterance = new SpeechSynthesisUtterance(text.textContent);
+    utterance.lang = "en-US";
+    utterance.rate = 0.94;
+    utterance.pitch = 0.96;
+    utterance.volume = 0.82;
+    synth.speak(utterance);
   };
 
   const stopCycle = () => {
@@ -41,10 +62,10 @@ export function createGuideDialogue({ bubble, text }) {
   const startCycle = () => {
     stopCycle();
     if (state.disposed || state.paused || document.visibilityState !== "visible") return;
-    state.timer = window.setInterval(() => render(), 10500);
+    state.timer = window.setInterval(() => render(), 11500);
   };
 
-  const render = ({ animate = true } = {}) => {
+  const render = ({ animate = true, forceSpeak = false } = {}) => {
     const lines = scripts[state.section] || scripts.hero;
     const nextText = lines[state.index % lines.length];
     state.index += 1;
@@ -53,6 +74,7 @@ export function createGuideDialogue({ bubble, text }) {
       if (state.disposed) return;
       text.textContent = nextText;
       bubble.setAttribute("aria-label", `APEX guide: ${nextText} Press to show the next message.`);
+      speak({ force: forceSpeak });
     };
 
     if (!animate || reduceMotion.matches) {
@@ -95,14 +117,28 @@ export function createGuideDialogue({ bubble, text }) {
   }, { rootMargin: "-36% 0px -36% 0px", threshold: [0, 0.2, 0.5, 0.75] });
   sections.forEach((section) => observer.observe(section));
 
-  const onClick = () => render();
-  const onPointerEnter = () => { state.paused = true; stopCycle(); };
+  const onClick = () => render({ forceSpeak: true });
+  const onPointerEnter = () => { state.paused = true; stopCycle(); stopSpeech(); };
   const onPointerLeave = () => { state.paused = false; startCycle(); };
   const onFocus = () => { state.paused = true; stopCycle(); };
   const onBlur = () => { state.paused = false; startCycle(); };
+  const onSound = () => {
+    state.soundEnabled = !state.soundEnabled && Boolean(synth);
+    soundButton.setAttribute("aria-pressed", String(state.soundEnabled));
+    soundButton.dataset.enabled = String(state.soundEnabled);
+    soundButton.innerHTML = state.soundEnabled
+      ? '<span aria-hidden="true">♫</span><span class="sr-only">Mute guide voice</span>'
+      : '<span aria-hidden="true">♪</span><span class="sr-only">Enable guide voice</span>';
+    if (state.soundEnabled) speak({ force: true });
+    else stopSpeech();
+  };
   const onVisibility = () => {
-    if (document.visibilityState === "hidden") stopCycle();
-    else startCycle();
+    if (document.visibilityState === "hidden") {
+      stopCycle();
+      stopSpeech();
+    } else {
+      startCycle();
+    }
   };
   const onMotionChange = (event) => {
     if (event.matches) gsap.killTweensOf(bubble);
@@ -113,6 +149,7 @@ export function createGuideDialogue({ bubble, text }) {
   bubble.addEventListener("pointerleave", onPointerLeave);
   bubble.addEventListener("focus", onFocus);
   bubble.addEventListener("blur", onBlur);
+  soundButton?.addEventListener("click", onSound);
   document.addEventListener("visibilitychange", onVisibility);
   reduceMotion.addEventListener("change", onMotionChange);
 
@@ -124,12 +161,14 @@ export function createGuideDialogue({ bubble, text }) {
       if (state.disposed) return;
       state.disposed = true;
       stopCycle();
+      stopSpeech();
       observer.disconnect();
       bubble.removeEventListener("click", onClick);
       bubble.removeEventListener("pointerenter", onPointerEnter);
       bubble.removeEventListener("pointerleave", onPointerLeave);
       bubble.removeEventListener("focus", onFocus);
       bubble.removeEventListener("blur", onBlur);
+      soundButton?.removeEventListener("click", onSound);
       document.removeEventListener("visibilitychange", onVisibility);
       reduceMotion.removeEventListener("change", onMotionChange);
       gsap.killTweensOf(bubble);
