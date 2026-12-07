@@ -31,11 +31,13 @@
             <div class="visual-grid" aria-hidden="true"></div>
             <div class="visual-index" aria-hidden="true"><span>3D OBJECT / 001</span><span>ROTATE / AUTO</span></div>
             <canvas id="hero-canvas" aria-hidden="true"></canvas>
-            <button class="guide-orb" id="guide-bubble" type="button" aria-label="Show the next APEX guide message" aria-controls="guide-message">
-              <span class="guide-orb-label">APEX<br />GUIDE</span>
-              <span class="guide-message" id="guide-message" aria-live="polite" aria-atomic="true">Welcome to APEX / 04.</span>
-              <span class="guide-orb-hint">TAP TO EXPLORE</span>
-            </button>
+            <div class="guide-anchor" id="guide-anchor">
+              <button class="guide-orb" id="guide-bubble" type="button" aria-label="Show the next APEX guide message" aria-controls="guide-message">
+                <span class="guide-orb-label">APEX<br />GUIDE</span>
+                <span class="guide-message" id="guide-message" aria-live="polite" aria-atomic="true">Welcome to APEX / 04.</span>
+                <span class="guide-orb-hint">TAP TO EXPLORE</span>
+              </button>
+            </div>
             <button class="guide-sound" id="guide-sound" type="button" aria-label="Enable guide voice" aria-pressed="false" title="Enable guide voice">
               <span aria-hidden="true">♪</span>
               <span class="sr-only">Enable guide voice</span>
