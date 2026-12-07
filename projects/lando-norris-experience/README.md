@@ -4,7 +4,7 @@ An independent motorsport storytelling and creative-engineering study inspired b
 
 ## Current phase
 
-**Interactive prototype — text-only guide integrated; latest production build verification pending.**
+**Interactive prototype — optional voice integrated; latest production build verification pending.**
 
 The current branch contains:
 - Vite project shell isolated from the repository root.
