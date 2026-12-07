@@ -206,3 +206,62 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .guide-bubble { animation: none; }
 }
+
+
+/* APEX / 04 — contextual character guide */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.guide-character {
+  position: absolute; z-index: 5; top: clamp(62px, 10%, 92px); left: 50%;
+  width: clamp(142px, 18vw, 190px); aspect-ratio: 1;
+  transform: translateX(-50%); pointer-events: none;
+}
+.guide-orb {
+  position: relative; width: 100%; height: 100%; padding: 20px 15px 17px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; border: 1px solid rgba(199,243,107,.68); border-radius: 50%;
+  color: var(--ink); background: radial-gradient(circle at 35% 25%, rgba(54,66,43,.96), rgba(17,19,16,.94) 72%);
+  box-shadow: 0 0 0 7px rgba(199,243,107,.045), 0 12px 44px rgba(0,0,0,.32), inset 0 0 28px rgba(199,243,107,.08);
+  text-align: center; cursor: pointer; pointer-events: auto;
+  animation: guide-float 6s ease-in-out infinite;
+  transition: border-color .35s ease, box-shadow .35s ease, transform .35s ease;
+}
+.guide-orb::before {
+  content: ""; position: absolute; inset: 7px; border: 1px solid rgba(238,240,232,.12);
+  border-radius: inherit; pointer-events: none;
+}
+.guide-orb:hover { border-color: var(--accent); box-shadow: 0 0 0 9px rgba(199,243,107,.07), 0 14px 50px rgba(0,0,0,.4); }
+.guide-orb:active { transform: scale(.97); }
+.guide-orb-label, .guide-orb-hint {
+  font-size: 7px; font-weight: 700; letter-spacing: .18em; color: var(--accent);
+}
+.guide-message {
+  max-width: 145px; font-size: clamp(9px, 1vw, 11px); line-height: 1.45;
+  font-weight: 600; text-wrap: balance;
+}
+.guide-orb-hint { color: var(--muted); font-size: 6px; }
+.guide-sound {
+  position: absolute; right: -7px; bottom: 9px; z-index: 2; pointer-events: auto;
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border: 1px solid rgba(199,243,107,.55); border-radius: 50%;
+  color: var(--bg); background: var(--accent); cursor: pointer;
+  font-size: 17px; box-shadow: 0 5px 20px rgba(0,0,0,.3);
+  transition: transform .25s ease, background .25s ease;
+}
+.guide-sound:hover { transform: scale(1.08); }
+.guide-sound[data-enabled="true"] { color: var(--accent); background: #20271b; }
+@keyframes guide-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@media (max-width: 560px) {
+  .guide-character { top: 58px; width: 132px; }
+  .guide-orb { padding: 15px 12px; gap: 6px; }
+  .guide-message { font-size: 9px; max-width: 105px; }
+  .guide-sound { width: 34px; height: 34px; right: -5px; bottom: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-orb { animation: none; }
+}
