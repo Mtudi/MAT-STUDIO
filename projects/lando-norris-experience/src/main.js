@@ -7,6 +7,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const hero = document.querySelector(".hero");
 const heroCopy = document.querySelector(".hero-copy");
 const visual = document.querySelector(".hero-visual");
+const guideBubble = document.querySelector("#guide-bubble");
 
 let introTimeline;
 
@@ -29,7 +30,14 @@ initEntrance();
 
 const canvas = document.querySelector("#hero-canvas");
 const fallback = document.querySelector("#canvas-fallback");
-const scene = createHelmetScene(canvas, { reducedMotion: reduceMotion.matches });
+const scene = createHelmetScene(canvas, {
+  reducedMotion: reduceMotion.matches,
+  onAnchor: ({ x, y }) => {
+    if (!guideBubble) return;
+    guideBubble.style.left = `${x}px`;
+    guideBubble.style.top = `${Math.max(12, y - guideBubble.offsetHeight - 14)}px`;
+  }
+});
 
 if (!scene) {
   fallback.hidden = false;
@@ -37,10 +45,8 @@ if (!scene) {
 }
 
 const guide = createGuideDialogue({
-  bubble: document.querySelector("#guide-next"),
-  text: document.querySelector("#guide-message"),
-  soundButton: document.querySelector("#guide-sound"),
-  nextButton: document.querySelector("#guide-next")
+  bubble: guideBubble,
+  text: document.querySelector("#guide-message")
 });
 
 let isInView = true;
