@@ -37,7 +37,7 @@ if (!scene) {
 }
 
 const guide = createGuideDialogue({
-  bubble: document.querySelector("#guide-bubble"),
+  bubble: document.querySelector("#guide-next"),
   text: document.querySelector("#guide-message"),
   soundButton: document.querySelector("#guide-sound"),
   nextButton: document.querySelector("#guide-next")
