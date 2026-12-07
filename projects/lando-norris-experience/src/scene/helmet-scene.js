@@ -106,7 +106,8 @@ export function createHelmetScene(canvas, { reducedMotion = false, onAnchor } = 
       projected.project(camera);
       const bounds = canvas.getBoundingClientRect();
       const x = clamp((projected.x * 0.5 + 0.5) * bounds.width, 96, bounds.width - 96);
-      const y = clamp((-projected.y * 0.5 + 0.5) * bounds.height, 172, bounds.height - 18);
+      const minAnchorY = window.matchMedia("(max-width: 560px)").matches ? 150 : 205;
+      const y = clamp((-projected.y * 0.5 + 0.5) * bounds.height, minAnchorY, bounds.height - 18);
       onAnchor({ x, y });
     }
 
