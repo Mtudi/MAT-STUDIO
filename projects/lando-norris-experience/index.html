@@ -31,11 +31,17 @@
             <div class="visual-grid" aria-hidden="true"></div>
             <div class="visual-index" aria-hidden="true"><span>3D OBJECT / 001</span><span>ROTATE / AUTO</span></div>
             <canvas id="hero-canvas" aria-hidden="true"></canvas>
-            <button class="guide-bubble" id="guide-bubble" type="button" aria-label="Show the next APEX guide message" aria-controls="guide-message">
-              <span class="guide-bubble__top"><span class="guide-live-dot"></span> APEX GUIDE</span>
-              <span class="guide-bubble__message" id="guide-message" aria-live="polite">Welcome to APEX / 04.</span>
-              <span class="guide-bubble__hint">TAP TO DISCOVER <span aria-hidden="true">↗</span></span>
-            </button>
+            <div class="guide-character" aria-label="APEX interactive guide">
+              <button class="guide-orb" id="guide-next" type="button" aria-label="Show next APEX guide message">
+                <span class="guide-orb-label">APEX<br />GUIDE</span>
+                <span class="guide-message" id="guide-message" aria-live="polite">Welcome to APEX / 04.</span>
+                <span class="guide-orb-hint" aria-hidden="true">TAP TO EXPLORE</span>
+              </button>
+              <button class="guide-sound" id="guide-sound" type="button" aria-label="Enable guide voice" aria-pressed="false">
+                <span aria-hidden="true">♪</span>
+                <span class="sr-only">Enable guide voice</span>
+              </button>
+            </div>
             <div class="visual-caption"><span>FORM STUDY</span><span>CARBON / CERAMIC / AIR</span></div>
             <div class="visual-number" aria-hidden="true">04</div>
             <p class="canvas-fallback" id="canvas-fallback">3D preview unavailable — the project remains fully readable without WebGL.</p>
@@ -54,13 +60,13 @@
           </div>
         </section>
 
-        <section class="manifesto" id="manifesto" aria-label="Project principle">
+        <section class="manifesto" aria-label="Project principle">
           <p>LESS NOISE.<br /><span>MORE INTENT.</span></p>
           <span class="manifesto-index">APEX / ENGINEERING NOTE 001</span>
         </section>
       </main>
 
-      <footer class="footer" id="site-footer">
+      <footer class="footer">
         <a class="wordmark" href="#top">APEX<span>/04</span></a>
         <p>INDEPENDENT CREATIVE ENGINEERING STUDY</p>
         <a href="#top">BACK TO TOP ↑</a>
