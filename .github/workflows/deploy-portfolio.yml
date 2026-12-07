@@ -1,4 +1,4 @@
-name: Deploy MATUDI Official Portfolio
+name: Deploy MATUDI sites to GitHub Pages
 
 on:
   push:
@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "matudi-portfolio-pages"
+  group: matudi-combined-pages
   cancel-in-progress: true
 
 jobs:
@@ -28,10 +28,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload portfolio site
-        uses: actions/upload-pages-artifact@v3
+      - name: Prepare combined site
+        run: |
+          mkdir -p site/portfolio site/noir-preview
+          cp -R projects/matudi-official-portfolio/working/. site/portfolio/
+          cp -R projects/noir-preview/. site/noir-preview/
+          touch site/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          path: projects/matudi-official-portfolio/working
+          path: site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
