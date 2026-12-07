@@ -11,7 +11,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: noir-pages
+  group: matudi-combined-pages
   cancel-in-progress: true
 jobs:
   deploy:
@@ -26,9 +26,10 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Prepare isolated site artifact
+      - name: Prepare combined site
         run: |
-          mkdir -p site/noir-preview
+          mkdir -p site/portfolio site/noir-preview
+          cp -R projects/matudi-official-portfolio/working/. site/portfolio/
           cp -R projects/noir-preview/. site/noir-preview/
           touch site/.nojekyll
       - name: Upload Pages artifact
