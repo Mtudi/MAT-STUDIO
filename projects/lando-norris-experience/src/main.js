@@ -47,7 +47,8 @@ if (!scene) {
 
 const guide = createGuideDialogue({
   bubble: guideBubble,
-  text: document.querySelector("#guide-message")
+  text: document.querySelector("#guide-message"),
+  soundButton: document.querySelector("#guide-sound")
 });
 
 let isInView = true;
