@@ -250,7 +250,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-size: 17px; box-shadow: 0 5px 20px rgba(0,0,0,.3);
   transition: transform .25s ease, background .25s ease;
 }
-.guide-sound:hover { transform: scale(1.08); }
+.guide-sound:hover:not(:disabled) { transform: scale(1.08); }
+.guide-sound:disabled { opacity: .42; cursor: not-allowed; }
 .guide-sound[data-enabled="true"] { color: var(--accent); background: #20271b; }
 @keyframes guide-float {
   0%, 100% { translate: 0 0; }
