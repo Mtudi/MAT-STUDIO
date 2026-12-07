@@ -48,7 +48,7 @@ export function createGuideDialogue({ bubble, text, soundButton, nextButton }) {
   const stopSpeech = () => synth?.cancel();
 
   const speak = () => {
-    if (!synth || !state.soundEnabled || !state.active || state.paused || state.disposed) return;
+    if (!synth || !state.soundEnabled || !state.active || state.disposed) return;
     stopSpeech();
     const utterance = new SpeechSynthesisUtterance(text.textContent);
     utterance.lang = "en-US";
