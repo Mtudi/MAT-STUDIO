@@ -137,3 +137,72 @@ button, a { -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* APEX Living Guide — contextual, user-triggered editorial dialogue */
+.guide-bubble {
+  position: absolute;
+  z-index: 4;
+  top: clamp(72px, 12%, 112px);
+  left: 50%;
+  width: clamp(142px, 15vw, 184px);
+  aspect-ratio: 1;
+  padding: 17px 15px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(199,243,107,.72);
+  border-radius: 50%;
+  color: var(--ink);
+  background: radial-gradient(circle at 50% 28%, rgba(54,65,44,.96), rgba(17,19,16,.96) 72%);
+  box-shadow: 0 12px 46px rgba(0,0,0,.3), inset 0 0 26px rgba(199,243,107,.055), 0 0 22px rgba(199,243,107,.08);
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  animation: guide-float 5.8s ease-in-out infinite;
+  transition: border-color .35s ease, box-shadow .35s ease, background .35s ease;
+}
+.hero.is-ready .guide-bubble { opacity: 1; visibility: visible; }
+.guide-bubble:hover, .guide-bubble:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 14px 54px rgba(0,0,0,.38), 0 0 30px rgba(199,243,107,.18);
+}
+.guide-bubble__top, .guide-bubble__hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.guide-live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 9px rgba(199,243,107,.7); }
+.guide-bubble__message {
+  max-width: 132px;
+  color: var(--ink);
+  font-size: clamp(10px, .9vw, 12px);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.guide-bubble__hint { font-size: 6px; color: var(--accent); }
+@keyframes guide-float {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -7px; }
+}
+@media (max-width: 900px) {
+  .guide-bubble { top: 72px; width: 154px; }
+}
+@media (max-width: 560px) {
+  .guide-bubble { top: 62px; width: 132px; padding: 12px 11px; gap: 7px; }
+  .guide-bubble__message { max-width: 105px; font-size: 9px; }
+  .guide-bubble__top { font-size: 6px; }
+  .guide-bubble__hint { font-size: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-bubble { animation: none; }
+}
