@@ -20,6 +20,7 @@ MAT-STUDIO is the public source hub for Matudi's independent digital products an
 
 ## Experiments and local tools
 
+- [APEX / 04 — Independent Motorsport Experience](projects/lando-norris-experience/) — early Vite + Three.js + GSAP learning prototype; not deployed.
 - experiments/xi-chatgpt-edition/ — archived multi-provider Xi and OpenAI/ChatGPT editions; they require the viewer's own provider key where applicable.
 - projects/matsong-next/ — separate development branch experiment for music discovery and Spotify Web Playback.
 - bridge/ — local MCP server for the Motion Atelier editor; runs on the user's computer and requires explicit pairing approval.
