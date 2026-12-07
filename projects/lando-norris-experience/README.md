@@ -11,10 +11,11 @@ The current branch contains:
 - Semantic HTML structure and responsive editorial styling.
 - GSAP entrance choreography.
 - A procedural Three.js helmet-inspired form study (not a real driver's helmet design).
-- An interactive circular APEX guide above the 3D object.
-- Context-aware English dialogue that changes with the visible page section.
-- Optional browser text-to-speech, enabled only after the visitor presses the voice control.
-- Reduced-motion handling, visibility pausing, resize handling, WebGL fallback, and explicit GPU resource disposal.
+- A circular APEX guide dynamically anchored above the 3D object.
+- Text-only English dialogue about APEX / 04, with messages selected by the visible page section.
+- A message advances automatically every 10.5 seconds; clicking the circle advances it immediately.
+- Automatic rotation pauses while the visitor hovers or focuses the guide, and while the document is hidden.
+- Subtle pointer-responsive 3D motion, reduced-motion support, visibility pausing, resize handling, WebGL fallback and explicit GPU resource disposal.
 
 ## Local development
 
@@ -34,21 +35,19 @@ npm run preview
 
 ## Architecture
 
-- `src/main.js` — page orchestration, entrance motion and lifecycle.
-- `src/scene/helmet-scene.js` — isolated Three.js scene and resource lifecycle.
-- `src/guide-dialogue.js` — contextual dialogue, timed message rotation and optional speech synthesis.
-- `src/styles.css` — Precision Motorsport Editorial design system and guide UI.
-- `index.html` — semantic document, guide controls and content.
+- `src/main.js` — page orchestration, guide anchoring, entrance motion and lifecycle.
+- `src/scene/helmet-scene.js` — isolated Three.js scene, pointer response and resource lifecycle.
+- `src/guide-dialogue.js` — section-aware text dialogue, timed rotation and interaction lifecycle.
+- `src/styles.css` — Precision Motorsport Editorial design system and circular guide UI.
+- `index.html` — semantic document, guide control and page content.
 
 ## Guide behavior
 
-- The circular guide displays short messages about APEX / 04 only.
-- Dialogue context follows the hero, project and manifesto sections.
-- Messages rotate every 11.5 seconds while the page is visible.
-- Selecting the voice control enables browser-native speech synthesis; it is off by default because browsers require a user gesture.
-- Selecting the dialogue orb advances the message and speaks it when voice is enabled.
-- Speech is cancelled when muted or when the document becomes hidden.
-- Voice availability and voice quality depend on the visitor's browser and installed system voices. No external voice service or API key is used.
+- The circular guide is positioned above the helmet using the 3D object's projected anchor, so it follows subtle character movement.
+- Dialogue is limited to the project: hero, project explanation, manifesto and closing message.
+- Messages rotate every 10.5 seconds while the page is visible.
+- Clicking the circle advances the message; hovering or keyboard focus pauses automatic rotation.
+- No audio, speech synthesis, chatbot, external API or off-topic conversation is included.
 
 ## Art direction
 
@@ -65,17 +64,16 @@ Carbon graphite, warm technical neutrals and a restrained signal-lime accent. La
 
 ## Known limitations / not tested
 
-- CI production build for this revision is pending; browser, mobile, accessibility, security, speech compatibility and performance tests are still pending.
-- Speech synthesis voices vary by browser, OS and installed language packs; the guide currently speaks English (US).
+- CI production build for this revision is pending; browser, mobile, accessibility, security and performance tests are still pending.
+- The 3D object remains a geometric study, not a detailed helmet model.
 - Font loading currently uses Google Fonts; a self-hosted/open-license fallback should be evaluated before production.
-- The first scene is a geometric study, not a detailed helmet model.
 - No Rive integration is included; it remains optional pending a concrete need and current shipping/license review.
 - No merge to main or permanent deployment has been made.
 
 ## Next engineering steps
 
 1. Run browser smoke tests on desktop and mobile.
-2. Inspect dialogue behavior, keyboard controls, voice availability and interruption cases.
-3. Inspect reduced-motion, contrast and WebGL fallback behavior.
+2. Inspect guide placement and dialogue behavior at different viewport sizes.
+3. Inspect reduced-motion, keyboard, contrast and WebGL fallback behavior.
 4. Measure scene frame time, GPU load and asset/bundle sizes on a real mobile device.
 5. Refine the 3D form only after the initial baseline is measured.
