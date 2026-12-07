@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="NOIR — Digital experiences shaped with precision, motion and intent.">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>NOIR — Digital Experiences</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--paper:#f1eee9;--muted:#92908d;--red:#f04435;--line:rgba(255,255,255,.13);--ease:cubic-bezier(.2,.75,.2,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}body{margin:0;background:var(--bg);color:var(--paper);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden}body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.shell{width:min(1320px,calc(100% - 64px));margin:auto}.topbar{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}.brand{font-size:19px;font-weight:800;letter-spacing:.28em}.brand span{color:var(--red)}.nav{display:flex;gap:34px;color:#aaa;font-size:11px;letter-spacing:.16em;text-transform:uppercase}.nav a{transition:color .25s}.nav a:hover{color:white}.actions{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);border-radius:100px;background:transparent;padding:11px 16px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .25s,border-color .25s}.pill:hover{background:#fff;color:#090909;border-color:#fff}.pill.primary{background:var(--red);border-color:var(--red);color:#fff}.pill.primary:hover{background:#ff594b}.hero{min-height:calc(100svh - 89px);display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:30px;padding:70px 0 85px;position:relative}.eyebrow{display:flex;align-items:center;gap:12px;color:#aaa;font-size:10px;letter-spacing:.2em;text-transform:uppercase}.eyebrow:before{content:"";width:26px;height:1px;background:var(--red)}h1{font-size:clamp(64px,9.5vw,142px);line-height:.82;letter-spacing:-.09em;margin:30px 0 28px;font-weight:750}h1 span{display:block;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.65)}.intro{max-width:440px;color:#aaa;font-size:15px;line-height:1.8}.hero-cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}.micro{margin-top:62px;color:#666;font-size:9px;letter-spacing:.17em;text-transform:uppercase}.visual{height:min(650px,70vw);min-height:390px;position:relative;display:grid;place-items:center;perspective:900px}.orbit{position:absolute;width:82%;aspect-ratio:1;border:1px solid rgba(255,255,255,.12);border-radius:50%;transform:rotate(-23deg) scaleY(.42)}.orbit.two{width:100%;transform:rotate(55deg) scaleY(.43);border-color:rgba(240,68,53,.3)}.orbit:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--red);top:15%;left:17%;box-shadow:0 0 20px 5px rgba(240,68,53,.5)}.core-wrap{width:min(330px,62%);aspect-ratio:1;position:relative;display:grid;place-items:center;transform-style:preserve-3d;animation:float 7s ease-in-out infinite}.core{width:72%;height:82%;position:relative;clip-path:polygon(50% 0,95% 24%,84% 79%,50% 100%,16% 79%,5% 24%);background:linear-gradient(140deg,#ff7164 0%,#c82720 30%,#50110e 60%,#130b0b 100%);filter:drop-shadow(0 0 55px rgba(240,68,53,.2));transform:rotate(18deg);animation:turn 24s linear infinite}.core:before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 34%,rgba(255,255,255,.7) 35%,transparent 36%),linear-gradient(35deg,transparent 48%,rgba(255,255,255,.24) 49%,transparent 50%),linear-gradient(90deg,transparent 49%,rgba(0,0,0,.55) 50%);clip-path:polygon(50% 0,95% 24%,84% 79%,50% 100%,16% 79%,5% 24%)}.core:after{content:"";position:absolute;inset:12%;border:1px solid rgba(255,255,255,.24);clip-path:polygon(50% 0,95% 24%,84% 79%,50% 100%,16% 79%,5% 24%)}.glow{position:absolute;width:60%;height:20%;bottom:8%;background:rgba(240,68,53,.22);filter:blur(48px);border-radius:50%}.visual-label{position:absolute;bottom:9%;right:1%;font-size:9px;color:#777;letter-spacing:.18em;text-transform:uppercase}.side-note{position:absolute;top:12%;right:0;color:#686868;font-size:9px;writing-mode:vertical-rl;letter-spacing:.2em;text-transform:uppercase}.section{padding:105px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:.7fr 1.3fr;gap:50px}.section-kicker{font-size:10px;letter-spacing:.2em;color:var(--red);text-transform:uppercase}.section h2{font-size:clamp(34px,5vw,66px);line-height:1;letter-spacing:-.06em;margin:0;max-width:760px}.section p{color:#999;line-height:1.85;max-width:560px}.services{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:38px}.service{background:#0d0d0d;padding:28px;min-height:160px}.service b{font-size:12px;letter-spacing:.08em}.service p{font-size:12px;margin-bottom:0}.footer{padding:28px 0 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#666;font-size:9px;letter-spacing:.16em;text-transform:uppercase}.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.reveal.visible{opacity:1;transform:none}@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-18px) rotate(3deg)}}@keyframes turn{to{transform:rotate(378deg)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}@media(max-width:760px){.shell{width:calc(100% - 36px)}.topbar{height:70px}.nav{display:none}.brand{font-size:16px}.pill{padding:10px 12px;font-size:9px}.hero{grid-template-columns:1fr;padding:70px 0 35px;gap:5px;min-height:auto}.hero-copy{position:relative;z-index:2}h1{font-size:clamp(68px,19vw,112px);margin:26px 0 20px}.intro{font-size:13px;max-width:360px}.micro{margin-top:34px}.visual{height:380px;min-height:0;margin-top:-10px}.core-wrap{width:60%}.side-note{top:10%;right:2%}.section{grid-template-columns:1fr;gap:22px;padding:70px 0}.services{grid-template-columns:1fr}.service{min-height:0}.footer{gap:20px;flex-wrap:wrap;font-size:8px}}@media(max-width:390px){.shell{width:calc(100% - 28px)}.actions{gap:6px}.pill{padding:9px 10px}.visual{height:330px}}
+</style>
+</head>
+<body>
+<header class="shell topbar">
+<a class="brand" href="#home" aria-label="NOIR home">N<span>O</span>IR.</a>
+<nav class="nav" aria-label="Main navigation"><a href="#approach">Approach</a><a href="#services">Capabilities</a><a href="#contact">Contact</a></nav>
+<div class="actions"><button class="pill" id="installBtn" hidden>Install</button><button class="pill" id="fullBtn" aria-label="Enter full screen">Full screen ↗</button></div>
+</header>
+<main id="home">
+<section class="shell hero">
+<div class="hero-copy">
+<div class="eyebrow">Independent digital studio · 001</div>
+<h1>MAKE<br><span>IT</span><br>MATTER.</h1>
+<p class="intro">We shape digital experiences with a clear point of view — where design, technology and motion meet with intent.</p>
+<div class="hero-cta"><a class="pill primary" href="#contact">Start a project ↗</a><a class="pill" href="#approach">Explore the studio ↓</a></div>
+<div class="micro">Clarity over noise. Craft over shortcuts.</div>
+</div>
+<div class="visual" aria-label="Animated red geometric core">
+<div class="orbit"></div><div class="orbit two"></div><div class="core-wrap"><div class="glow"></div><div class="core"></div></div>
+<div class="side-note">Form follows feeling / Digital craft</div><div class="visual-label">NOIR / Motion study 01</div>
+</div>
+</section>
+<section class="shell section reveal" id="approach">
+<div class="section-kicker">01 / The approach</div>
+<div><h2>Less noise.<br>More signal.</h2><p>Every interaction has a reason. Every detail earns its place. We build digital work that feels considered, responsive and unmistakably human.</p></div>
+</section>
+<section class="shell section reveal" id="services">
+<div class="section-kicker">02 / Capabilities</div>
+<div><h2>Built to move.<br>Made to last.</h2><div class="services">
+<article class="service"><b>01 — Digital direction</b><p>Clear concepts, visual systems and purposeful experiences.</p></article>
+<article class="service"><b>02 — Web experiences</b><p>Responsive interfaces with careful interaction design.</p></article>
+<article class="service"><b>03 — Motion & detail</b><p>Subtle movement that adds meaning, not distraction.</p></article>
+</div></div>
+</section>
+<section class="shell section reveal" id="contact">
+<div class="section-kicker">03 / Next move</div>
+<div><h2>Have a good<br>problem?</h2><p>Let's turn the right idea into something real.</p><a class="pill primary" href="mailto:hello@example.com">hello@example.com ↗</a></div>
+</section>
+</main>
+<footer class="shell footer"><span>© 2026 NOIR — Digital Experiences</span><span>Independent by design</span><a href="#home">Back to top ↑</a></footer>
+<script>
+(() => {
+  const fullBtn = document.getElementById('fullBtn');
+  const installBtn = document.getElementById('installBtn');
+  let installPrompt = null;
+  const isFullscreen = () => !!document.fullscreenElement;
+  fullBtn.addEventListener('click', async () => {
+    try {
+      if (isFullscreen()) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({navigationUI:'hide'});
+      else throw new Error('Fullscreen API unavailable');
+    } catch (error) {
+      fullBtn.textContent = 'Use browser menu ↗';
+      fullBtn.setAttribute('aria-label','Use browser menu to enter fullscreen');
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullBtn.textContent = isFullscreen() ? 'Exit full screen ×' : 'Full screen ↗';
+    fullBtn.setAttribute('aria-label', isFullscreen() ? 'Exit full screen' : 'Enter full screen');
+  });
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault(); installPrompt = event; installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null; installBtn.hidden = true;
+  });
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+    });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(node => observer.observe(node));
+})();
+</script>
+</body>
+</html>
