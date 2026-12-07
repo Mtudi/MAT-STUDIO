@@ -59,7 +59,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.shell{wi
   const installBtn = document.getElementById('installBtn');
   let installPrompt = null;
   const isFullscreen = () => !!document.fullscreenElement;
-  fullBtn.addEventListener('click', async () => {
+  const toggleFullscreen = async () => {
     try {
       if (isFullscreen()) await document.exitFullscreen();
       else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({navigationUI:'hide'});
@@ -67,6 +67,26 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.shell{wi
     } catch (error) {
       fullBtn.textContent = 'Use browser menu ↗';
       fullBtn.setAttribute('aria-label','Use browser menu to enter fullscreen');
+    }
+  };
+  fullBtn.addEventListener('click', toggleFullscreen);
+
+  // Double-tap an open area of the page to enter/exit fullscreen.
+  let lastTapAt = 0;
+  let lastTapX = 0;
+  let lastTapY = 0;
+  document.addEventListener('pointerup', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.target.closest('a,button,input,textarea,select,[contenteditable="true"]')) return;
+    const now = performance.now();
+    const closeInTime = now - lastTapAt < 360;
+    const closeInSpace = Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < 48;
+    lastTapAt = now;
+    lastTapX = event.clientX;
+    lastTapY = event.clientY;
+    if (closeInTime && closeInSpace) {
+      lastTapAt = 0;
+      toggleFullscreen();
     }
   });
   document.addEventListener('fullscreenchange', () => {
