@@ -294,7 +294,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   outline: 2px solid var(--accent);
   outline-offset: 7px;
 }
-.guide-sound { display: none !important; }
+/* Keep the voice control visible and usable. */
 @media (max-width: 560px) {
   #guide-bubble.guide-orb {
     width: 132px;
