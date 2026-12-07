@@ -13,6 +13,7 @@ The current branch contains:
 - A procedural Three.js helmet-inspired form study (not a real driver's helmet design).
 - A circular APEX guide dynamically anchored above the 3D object.
 - Context-aware English dialogue about APEX / 04, selected by the visible page section.
+- Optional browser-native speech synthesis, enabled only after the visitor activates the voice control.
 - Messages rotate automatically every 10.5 seconds; clicking the circle advances the message immediately.
 - Automatic rotation pauses while the visitor hovers or focuses the guide, and while the document is hidden.
 - Subtle pointer-responsive 3D motion, reduced-motion support, visibility pausing, resize handling, WebGL fallback and explicit GPU resource disposal.
@@ -37,7 +38,7 @@ npm run preview
 
 - `src/main.js` — page orchestration, guide anchoring, entrance motion and lifecycle.
 - `src/scene/helmet-scene.js` — isolated Three.js scene, pointer response and resource lifecycle.
-- `src/guide-dialogue.js` — section-aware text dialogue, timed rotation and interaction lifecycle.
+- `src/guide-dialogue.js` — section-aware dialogue, timed rotation, optional speech synthesis and interaction lifecycle.
 - `src/styles.css` — Precision Motorsport Editorial design system and circular guide UI.
 - `index.html` — semantic document, guide control and page content.
 
@@ -47,7 +48,8 @@ npm run preview
 - Dialogue is limited to APEX / 04 and changes across the hero, project, manifesto and closing sections.
 - Messages rotate every 10.5 seconds while the page is visible.
 - Clicking the circle advances the message; hover and keyboard focus pause automatic rotation.
-- No audio, speech synthesis, chatbot, external API or off-topic conversation is included.
+- Voice is optional and uses the browser's built-in SpeechSynthesis API; no external voice service or API key is used.
+- Speech stops when muted or when the document is hidden. The guide speaks only about APEX / 04; available voices depend on the browser and installed system voices.
 
 ## Art direction
 
@@ -64,7 +66,7 @@ Carbon graphite, warm technical neutrals and a restrained signal-lime accent. La
 
 ## Known limitations / not tested
 
-- A previous CI build passed, but the final text-only cleanup requires a fresh build. Browser, mobile, accessibility, security and performance tests remain pending.
+- A previous CI build passed, but the voice-enabled revision requires a fresh build. Browser, mobile, accessibility, security and performance tests remain pending.
 - The 3D object remains a geometric study, not a detailed helmet model.
 - Font loading currently uses Google Fonts; a self-hosted/open-license fallback should be evaluated before production.
 - No Rive integration is included; it remains optional pending a concrete need and current shipping/license review.
