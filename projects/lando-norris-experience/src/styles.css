@@ -266,3 +266,27 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .guide-orb { animation: none; }
 }
+
+
+/* The guide orb is anchored to the projected top of the 3D object. */
+#guide-bubble.guide-orb {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 50%;
+  width: clamp(142px, 17vw, 180px);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+#guide-bubble.guide-orb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 7px;
+}
+@media (max-width: 560px) {
+  #guide-bubble.guide-orb {
+    width: 132px;
+    padding: 14px 11px;
+    gap: 6px;
+  }
+}
