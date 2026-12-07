@@ -8,6 +8,7 @@ const hero = document.querySelector(".hero");
 const heroCopy = document.querySelector(".hero-copy");
 const visual = document.querySelector(".hero-visual");
 const guideBubble = document.querySelector("#guide-bubble");
+const guideAnchor = document.querySelector("#guide-anchor");
 
 let introTimeline;
 
@@ -33,9 +34,8 @@ const fallback = document.querySelector("#canvas-fallback");
 const scene = createHelmetScene(canvas, {
   reducedMotion: reduceMotion.matches,
   onAnchor: ({ x, y }) => {
-    if (!guideBubble) return;
-    guideBubble.style.left = `${x}px`;
-    guideBubble.style.top = `${Math.max(12, y - guideBubble.offsetHeight - 14)}px`;
+    if (!guideAnchor) return;
+    guideAnchor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   }
 });
 
