@@ -19,7 +19,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.shell{wi
 <header class="shell topbar">
 <a class="brand" href="#home" aria-label="NOIR home">N<span>O</span>IR.</a>
 <nav class="nav" aria-label="Main navigation"><a href="#approach">Approach</a><a href="#services">Capabilities</a><a href="#contact">Contact</a></nav>
-<div class="actions"><button class="pill" id="installBtn" hidden>Install</button><button class="pill" id="fullBtn" aria-label="Enter full screen">Full screen ↗</button></div>
+<div class="actions"><button class="pill" id="installBtn" hidden>Install</button></div>
 </header>
 <main id="home">
 <section class="shell hero">
@@ -55,44 +55,44 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.shell{wi
 <footer class="shell footer"><span>© 2026 NOIR — Digital Experiences</span><span>Independent by design</span><a href="#home">Back to top ↑</a></footer>
 <script>
 (() => {
-  const fullBtn = document.getElementById('fullBtn');
   const installBtn = document.getElementById('installBtn');
   let installPrompt = null;
-  const isFullscreen = () => !!document.fullscreenElement;
-  const toggleFullscreen = async () => {
-    try {
-      if (isFullscreen()) await document.exitFullscreen();
-      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({navigationUI:'hide'});
-      else throw new Error('Fullscreen API unavailable');
-    } catch (error) {
-      fullBtn.textContent = 'Use browser menu ↗';
-      fullBtn.setAttribute('aria-label','Use browser menu to enter fullscreen');
-    }
-  };
-  fullBtn.addEventListener('click', toggleFullscreen);
 
-  // Double-tap an open area of the page to enter/exit fullscreen.
-  let lastTapAt = 0;
-  let lastTapX = 0;
-  let lastTapY = 0;
-  document.addEventListener('pointerup', event => {
+  // Hold on a clear area to toggle fullscreen. Call from pointerup to preserve user activation.
+  let press = null;
+  const holdDuration = 650;
+  const movementTolerance = 14;
+  const isInteractive = target => !!target.closest('a,button,input,textarea,select,[contenteditable="true"]');
+
+  document.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (event.target.closest('a,button,input,textarea,select,[contenteditable="true"]')) return;
-    const now = performance.now();
-    const closeInTime = now - lastTapAt < 360;
-    const closeInSpace = Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < 48;
-    lastTapAt = now;
-    lastTapX = event.clientX;
-    lastTapY = event.clientY;
-    if (closeInTime && closeInSpace) {
-      lastTapAt = 0;
-      toggleFullscreen();
+    if (isInteractive(event.target)) return;
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: performance.now() };
+  }, { passive: true });
+
+  document.addEventListener('pointermove', event => {
+    if (!press || event.pointerId !== press.id) return;
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > movementTolerance) press = null;
+  }, { passive: true });
+
+  document.addEventListener('pointerup', async event => {
+    if (!press || event.pointerId !== press.id) return;
+    const held = performance.now() - press.at >= holdDuration;
+    press = null;
+    if (!held) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    } catch (error) {
+      // Fullscreen API is unavailable or blocked in this browser.
     }
   });
-  document.addEventListener('fullscreenchange', () => {
-    fullBtn.textContent = isFullscreen() ? 'Exit full screen ×' : 'Full screen ↗';
-    fullBtn.setAttribute('aria-label', isFullscreen() ? 'Exit full screen' : 'Enter full screen');
+
+  document.addEventListener('pointercancel', () => { press = null; }, { passive: true });
+  document.addEventListener('contextmenu', event => {
+    if (press) event.preventDefault();
   });
+
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault(); installPrompt = event; installBtn.hidden = false;
   });
