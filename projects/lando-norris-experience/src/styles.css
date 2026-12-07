@@ -267,3 +267,38 @@ button, a { -webkit-tap-highlight-color: transparent; }
   transform: translate(-50%, calc(-100% - 14px));
   pointer-events: auto;
 }
+
+
+/* The guide anchor tracks the 3D helmet; the orb remains a DOM control. */
+.guide-anchor {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+#guide-bubble.guide-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(142px, 17vw, 180px);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -112%);
+  pointer-events: auto;
+}
+#guide-bubble.guide-orb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 7px;
+}
+.guide-sound { display: none !important; }
+@media (max-width: 560px) {
+  #guide-bubble.guide-orb {
+    width: 132px;
+    padding: 14px 11px;
+    gap: 6px;
+  }
+}
