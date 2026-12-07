@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f0e9"><meta name="description" content="MATUDI — Biomedical Engineering student learning, experimenting, and building personal technology projects.">
+<title>MATUDI® — Digital Chaos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f2f0e9;--ink:#111113;--blue:#254bff;--yellow:#eaff00;--coral:#ff654f;--line:rgba(17,17,19,.2);--mono:'DM Mono',monospace;--sans:'Space Grotesk',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);overflow-x:hidden}a{color:inherit;text-decoration:none}button{font:inherit}.noise{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.skip-link{position:fixed;left:16px;top:12px;z-index:100;padding:12px 16px;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);transform:translateY(-160%);transition:transform .2s ease;font:11px var(--mono);text-transform:uppercase}.skip-link:focus{transform:translateY(0)}
+.wrap{width:min(1440px,calc(100% - 64px));margin:auto}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font:11px var(--mono);letter-spacing:.04em}.brand{font:700 19px var(--sans);letter-spacing:-.08em}.brand sup{font:10px var(--mono);letter-spacing:0}.nav{display:flex;gap:30px}.nav a{position:relative}.nav a:after{content:"";position:absolute;left:0;bottom:-7px;width:0;height:1px;background:var(--ink);transition:.25s}.nav a:hover:after{width:100%}.availability{display:flex;align-items:center;gap:9px}.dot{width:7px;height:7px;border-radius:50%;background:#2d9d5b;box-shadow:0 0 0 4px #2d9d5b20}
+.hero{min-height:760px;padding:70px 0 55px;position:relative;display:flex;flex-direction:column;justify-content:space-between}.eyebrow{font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;display:flex;gap:14px;align-items:center}.eyebrow:before{content:"";width:28px;height:1px;background:currentColor}.hero h1{font-size:clamp(92px,17.5vw,248px);line-height:.76;letter-spacing:-.105em;margin:80px 0 45px;font-weight:700;position:relative;z-index:2}.hero h1 span{display:block}.hero h1 .second{padding-left:15.5vw}.hero h1 .outline{color:transparent;-webkit-text-stroke:2px var(--ink)}.hero-foot{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:20px}.hero-note{font-size:16px;line-height:1.35;max-width:270px}.hero-note strong{background:var(--yellow);padding:0 4px}.scroll-cue{justify-self:center;font:10px var(--mono);text-transform:uppercase;display:flex;align-items:center;gap:12px}.scroll-cue i{display:block;width:1px;height:44px;background:var(--ink);animation:scroll 1.6s ease-in-out infinite}@keyframes scroll{50%{transform:scaleY(.45);transform-origin:top}}
+.sticker{position:absolute;right:11%;top:21%;width:132px;height:132px;background:var(--coral);border-radius:50%;display:grid;place-items:center;transform:rotate(12deg);font:11px var(--mono);text-align:center;line-height:1.3;z-index:3;box-shadow:7px 8px 0 var(--ink);animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-13px) rotate(4deg)}}
+.marquee{background:var(--blue);color:white;overflow:hidden;white-space:nowrap;padding:17px 0;font-size:20px;font-weight:700;letter-spacing:-.04em}.marquee-track{display:inline-flex;gap:28px;animation:marquee 24s linear infinite}.marquee b{color:var(--yellow)}@keyframes marquee{to{transform:translateX(-50%)}}
+.section{padding:130px 0;border-bottom:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:start;margin-bottom:70px}.index{font:11px var(--mono);color:var(--blue)}.section-title{font-size:clamp(48px,8vw,112px);line-height:.88;letter-spacing:-.085em;margin:0;max-width:850px}.section-title em{font-style:normal;color:var(--blue)}.small-label{font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.work-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.project{position:relative;display:block}.project:nth-child(2){margin-top:120px}.project-art{aspect-ratio:1.23;background:var(--blue);position:relative;overflow:hidden;display:grid;place-items:center}.project:nth-child(2) .project-art{background:var(--yellow)}.project:nth-child(3) .project-art{background:var(--coral)}.project:nth-child(4) .project-art{background:#d8d2c7}.art-type{font-size:clamp(40px,8vw,110px);font-weight:700;letter-spacing:-.1em;line-height:.8;text-align:center;transform:rotate(-7deg);color:var(--yellow)}.project:nth-child(2) .art-type{color:var(--ink);transform:rotate(5deg)}.project:nth-child(3) .art-type{color:var(--ink);font-size:clamp(40px,7vw,88px)}.project:nth-child(4) .art-type{color:var(--blue);transform:rotate(-3deg)}.art-shape{position:absolute;border:2px solid currentColor;width:42%;aspect-ratio:1;border-radius:50%;right:8%;top:12%;color:var(--yellow)}.project-meta{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line);font:11px var(--mono);text-transform:uppercase}
+.project-description{margin:12px 0 0;max-width:460px;font-size:15px;line-height:1.45;color:#55534e}.hero h1.hero-statement{font-size:clamp(52px,10.4vw,148px);line-height:.88;letter-spacing:-.095em}.hero h1.hero-statement span{white-space:nowrap}.hero h1.hero-statement .second{padding-left:6vw}.project-name{font-size:24px;font-weight:600;letter-spacing:-.05em}.project-arrow{font-size:25px;transition:transform .25s}.project:hover .project-arrow{transform:translate(5px,-5px)}
+/* Interactive project cards */
+.project{z-index:0;border-radius:3px;transition:transform .38s cubic-bezier(.2,.8,.2,1),filter .38s ease;transform-origin:center;will-change:transform}
+.project:hover,.project:focus-visible,.project:focus-within{z-index:4;transform:translateY(-10px) scale(1.045);filter:drop-shadow(0 15px 22px rgba(17,17,19,.16))}
+.project:focus-visible{outline:2px solid var(--blue);outline-offset:7px}
+.project-art{transition:box-shadow .35s ease}
+.project:hover .project-art,.project:focus-visible .project-art,.project:focus-within .project-art{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 1px var(--blue)}
+.project-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 42%,rgba(17,17,19,.08));opacity:0;transition:opacity .35s ease}
+.project:hover .project-art:after,.project:focus-within .project-art:after{opacity:1}
+.project .art-type{position:relative;z-index:1;transition:filter .35s ease}
+.project:hover .art-type,.project:focus-within .art-type{animation:project-bob .85s ease-in-out infinite alternate;filter:drop-shadow(5px 7px 0 rgba(17,17,19,.16))}
+.project .art-shape{transition:transform .65s cubic-bezier(.2,.8,.2,1),border-width .3s ease}
+.project:hover .art-shape,.project:focus-within .art-shape{transform:rotate(32deg) scale(1.18);border-width:4px}
+.project-meta,.project-description{transition:color .3s ease}
+.project:hover .project-name,.project:focus-within .project-name{color:var(--blue)}
+.project:hover .project-description,.project:focus-within .project-description{color:var(--ink)}
+@keyframes project-bob{from{transform:translateY(5px) scale(1.02) rotate(-2deg)}to{transform:translateY(-7px) scale(1.1) rotate(2deg)}}
+.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:9vw;align-items:center}.about-copy{font-size:clamp(24px,3.2vw,42px);line-height:1.13;letter-spacing:-.055em}.about-copy mark{background:var(--yellow);color:var(--ink)}.about-side{font-size:15px;line-height:1.6;max-width:390px}.about-side p{margin:0 0 25px}.capabilities{display:flex;flex-wrap:wrap;gap:9px;margin-top:32px}.capabilities span{border:1px solid var(--ink);border-radius:100px;padding:10px 15px;font:10px var(--mono);text-transform:uppercase}
+.playground{background:var(--ink);color:var(--paper);padding:100px 0}.playground .section-title{color:var(--paper)}.playground .index{color:var(--yellow)}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:60px}.tile{min-height:250px;border:1px solid #ffffff35;padding:25px;display:flex;flex-direction:column;justify-content:space-between;transition:.3s}.tile:hover{background:var(--yellow);color:var(--ink);transform:translateY(-7px)}.tile .n{font:11px var(--mono);opacity:.65}.tile strong{font-size:clamp(25px,3vw,42px);letter-spacing:-.07em;line-height:.95}.tile small{font:10px var(--mono);text-transform:uppercase}
+.contact{padding:130px 0 55px}.contact-title{font-size:clamp(72px,15vw,205px);line-height:.78;letter-spacing:-.105em;margin:55px 0}.contact-title span{color:var(--blue)}.contact-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:24px 0;font:11px var(--mono);text-transform:uppercase}.contact-btn{background:var(--yellow);border:1px solid var(--ink);padding:17px 23px;border-radius:100px;font:11px var(--mono);text-transform:uppercase;transition:.25s}.contact-btn:hover{background:var(--blue);color:white;transform:rotate(-3deg)}.socials{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.social-link{--social:#f2f0e9;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:11px;min-height:52px;padding:0 17px;border:1px solid rgba(17,17,19,.28);border-radius:4px;background:transparent;color:var(--ink);font:10px var(--mono);letter-spacing:.07em;text-transform:uppercase;overflow:hidden;transition:color .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+.social-link:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--social);opacity:0;transition:opacity .25s ease}
+.social-link svg{width:18px;height:18px;flex:none;fill:currentColor;transition:transform .25s ease,filter .25s ease}
+.social-link:hover,.social-link:focus-visible{color:#fff;border-color:var(--social);transform:translateY(-4px);box-shadow:0 0 0 1px var(--social),0 0 18px color-mix(in srgb,var(--social) 55%,transparent),0 0 38px color-mix(in srgb,var(--social) 25%,transparent);outline:none}
+.social-link:hover:before,.social-link:focus-visible:before{opacity:1}
+.social-link:hover svg,.social-link:focus-visible svg{transform:scale(1.14) rotate(-5deg);filter:drop-shadow(0 0 5px #fff8)}
+.social-instagram{--social:#d62976}.social-telegram{--social:#229ed9}.social-channel{--social:#6c7cff}.social-whatsapp{--social:#25D366}.social-github{--social:#24292f}.social-discord{--social:#5865F2}
+.social-link:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+@media(max-width:760px){.contact-row{align-items:flex-start;gap:20px;flex-direction:column}.socials{justify-content:flex-start}.social-link{min-height:48px;padding:0 13px;font-size:9px}}
+.footer{display:flex;justify-content:space-between;padding:35px 0 20px;font:10px var(--mono);text-transform:uppercase;color:#65635e}
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}.reveal.visible{opacity:1;transform:none}.cursor{position:fixed;left:0;top:0;width:14px;height:14px;background:var(--yellow);border:1px solid var(--ink);border-radius:50%;pointer-events:none;z-index:30;transform:translate(-50%,-50%);mix-blend-mode:difference}
+
+/* Career roadmap — Design 01 adaptation */
+.career-intro{display:grid;grid-template-columns:1.1fr .9fr;gap:8vw;align-items:end;margin:-12px 0 55px}
+.career-lead{font-size:clamp(23px,3vw,38px);line-height:1.12;letter-spacing:-.055em;max-width:690px}
+.career-lead mark{background:var(--yellow);color:var(--ink);padding:0 4px}
+.career-context{font-size:14px;line-height:1.65;max-width:390px}
+.career-context p{margin:0 0 14px}
+.career-progress{background:var(--ink);color:var(--paper);padding:24px 27px;margin:0 0 55px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.career-progress strong{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.career-progress output{font:11px var(--mono);color:var(--yellow)}
+.career-track{height:7px;background:#ffffff30;grid-column:1/-1;overflow:hidden}
+.career-track span{display:block;height:100%;width:0;background:var(--yellow);transition:width .3s ease}
+.career-columns{display:grid;grid-template-columns:1fr 1fr;gap:55px 7vw}
+.career-block{min-width:0}
+.career-block-head{display:flex;justify-content:space-between;gap:15px;align-items:baseline;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+.career-block-head strong{font-size:clamp(22px,3vw,34px);letter-spacing:-.06em}
+.career-block-head span{font:10px var(--mono);color:var(--blue);text-align:right}
+.career-item{position:relative;display:grid;grid-template-columns:25px 1fr;gap:15px;align-items:start;padding:21px 16px;margin:3px -16px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:10px;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s ease,border-color .3s ease,box-shadow .3s ease;transform-origin:center left}
+.career-item:hover,.career-item:focus-within{z-index:3;transform:translateY(-6px) scale(1.045);background:#fff;border-color:rgba(37,75,255,.42);box-shadow:0 13px 30px rgba(17,17,19,.12),0 0 0 2px rgba(37,75,255,.08),0 0 24px rgba(37,75,255,.12)}
+.career-item:active{transform:translateY(-2px) scale(1.015)}
+.career-item-copy strong{font-size:18px;line-height:1.35;font-weight:700;transition:color .25s ease}
+.career-item-copy small{font-size:15.5px;line-height:1.75;color:#45433f;transition:color .25s ease}
+.career-item:hover .career-item-copy strong,.career-item:focus-within .career-item-copy strong{color:var(--blue)}
+.career-item:hover .career-item-copy small,.career-item:focus-within .career-item-copy small{color:var(--ink)}
+.career-item input{width:21px;height:21px;transition:transform .25s ease,box-shadow .25s ease}
+.career-item:hover input,.career-item:focus-within input{transform:scale(1.12);box-shadow:0 0 0 4px rgba(37,75,255,.1)}
+.career-item input{appearance:none;width:19px;height:19px;border:1px solid var(--ink);margin:2px 0 0;display:grid;place-items:center;cursor:pointer;background:transparent}
+.career-item input:checked{background:var(--blue);border-color:var(--blue)}
+.career-item input:checked:after{content:"✓";color:white;font:13px var(--mono)}
+.career-item input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.career-item-copy{display:grid;gap:5px}
+.career-item-copy strong{font-size:16px;line-height:1.25;font-weight:600}
+.career-item-copy small{font-size:13px;line-height:1.55;color:#55534e}
+.career-item:has(input:checked) .career-item-copy strong{text-decoration:line-through;text-decoration-thickness:1px;opacity:.62}
+.career-note{margin-top:55px;padding:23px 26px;background:var(--yellow);border:1px solid var(--ink);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.career-note b{font:11px var(--mono)}
+.career-note p{margin:0;font-size:14px;line-height:1.6}
+.career-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px;font:10px var(--mono);text-transform:uppercase}
+.career-links a{border-bottom:1px solid currentColor;padding-bottom:4px}
+.career-links a:hover{color:var(--blue)}
+
+@media(max-width:760px){.wrap{width:calc(100% - 36px)}.topbar{height:64px}.nav{gap:14px}.nav a:nth-child(2){display:none}.availability{font-size:9px}.hero{min-height:680px;padding:55px 0 35px}.hero h1{font-size:clamp(78px,20vw,150px);margin:95px 0}.hero h1.hero-statement{font-size:clamp(30px,8.2vw,62px);line-height:.98;letter-spacing:-.085em;margin:85px 0}.hero h1.hero-statement span{white-space:normal}.hero h1 .second{padding-left:6vw}.sticker{width:92px;height:92px;right:5%;top:16%;font-size:9px}.hero-foot{grid-template-columns:1fr auto}.scroll-cue{display:none}.hero-note{font-size:14px}.section{padding:85px 0}.section-head{margin-bottom:45px}.work-grid{gap:35px 12px}.project:nth-child(2){margin-top:60px}.project-art{aspect-ratio:.9}.project-name{font-size:18px}.project-meta{font-size:9px}.about-grid{grid-template-columns:1fr;gap:35px}.about-copy{font-size:32px}.career-intro{grid-template-columns:1fr;gap:20px}.career-columns{grid-template-columns:1fr;gap:42px}.career-item:hover,.career-item:focus-within{transform:translateY(-3px) scale(1.015);box-shadow:0 8px 20px rgba(17,17,19,.1)}.career-item{padding:19px 13px;margin-inline:-13px}.career-item-copy strong{font-size:17px}.career-item-copy small{font-size:15px;line-height:1.7}.project:hover,.project:focus-visible,.project:focus-within{transform:translateY(-5px) scale(1.018)}.career-progress{padding:20px}.career-note{grid-template-columns:1fr;gap:8px}.tiles{grid-template-columns:1fr}.tile{min-height:180px}.playground{padding:80px 0}.contact{padding:85px 0 35px}.contact-title{font-size:clamp(68px,18vw,130px)}.contact-row{align-items:flex-start;gap:18px;flex-direction:column}.footer{gap:15px;flex-wrap:wrap}.cursor{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body><a class="skip-link" href="#main-content">Skip to content</a><div class="noise" aria-hidden="true"></div><div class="cursor" id="cursor" aria-hidden="true"></div>
+<header class="wrap topbar"><a class="brand" href="#">MATUDI<sup>®</sup></a><nav class="nav" aria-label="Primary navigation"><a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#career">CAREER</a><a href="#lab">LAB</a><a href="#contact">CONTACT</a></nav><div class="availability"><i class="dot"></i> OPEN TO WHAT'S NEXT</div></header>
+<main id="main-content">
+<section class="wrap hero"><div class="eyebrow">Biomedical Engineering Student · Technology Explorer · Independent Builder</div><div><div class="sticker">LEARN<br>BUILD<br>REPEAT<br>✳ 2026</div><h1 class="hero-statement"><span>THINK BEYOND.</span><span class="second outline">LEARN WITHOUT LIMITS.</span><span>BUILD WITH PURPOSE<span style="color:var(--blue)">.</span></span></h1></div><div class="hero-foot"><p class="hero-note">A personal space to <strong>learn, experiment,</strong> build ideas, and explore the possibilities of technology.</p><div class="scroll-cue">SCROLL TO EXPLORE<i></i></div><div class="small-label" style="justify-self:end;text-align:right">WASIT, IRAQ<br>AVAILABLE WORLDWIDE ↗</div></div></section>
+<div class="marquee"><div class="marquee-track"><span>MAKE IT MATTER <b>✳</b> BREAK THE PATTERN <b>✳</b> STAY CURIOUS <b>✳</b> MAKE IT MATTER <b>✳</b> BREAK THE PATTERN <b>✳</b> STAY CURIOUS <b>✳</b></span><span>MAKE IT MATTER <b>✳</b> BREAK THE PATTERN <b>✳</b> STAY CURIOUS <b>✳</b> MAKE IT MATTER <b>✳</b> BREAK THE PATTERN <b>✳</b> STAY CURIOUS <b>✳</b></span></div></div>
+<section class="wrap section" id="work"><div class="section-head reveal"><div class="index">01 / SELECTED WORK</div><h2 class="section-title">IDEAS INTO<br><em>REAL THINGS.</em></h2></div><div class="work-grid">
+<a class="project reveal" href="#contact"><div class="project-art"><div class="art-shape"></div><div class="art-type">MAT<br>STUDIO®</div></div><div class="project-meta"><span class="project-name">MAT-STUDIO</span><span>PERSONAL HUB / 01 ↗</span></div><p class="project-description">A unified space for personal tools, ideas, and digital experiences.</p></a>
+<a class="project reveal" href="#contact"><div class="project-art"><div class="art-type">MAT<br>SONG.</div></div><div class="project-meta"><span class="project-name">MATSONG</span><span>MUSIC EXPERIENCE / 02 ↗</span></div><p class="project-description">Exploring the design and development of a personal music experience.</p></a>
+<a class="project reveal" href="#contact"><div class="project-art"><div class="art-type">IM<br>MAT ♞</div></div><div class="project-meta"><span class="project-name">IM MAT</span><span>CHESS PROJECT / 03 ↗</span></div><p class="project-description">Building a chess experience focused on playing, analysis, and improvement.</p></a>
+<a class="project reveal" href="#contact"><div class="project-art"><div class="art-type">XI<br>AI.</div></div><div class="project-meta"><span class="project-name">XI ASSISTANT</span><span>AI EXPERIMENT / 04 ↗</span></div><p class="project-description">Exploring the possibilities of a personal AI assistant.</p></a>
+</div><p class="projects-intro small-label" style="margin-top:28px">EVERY PROJECT STARTS WITH AN IDEA. BUILD · TEST · LEARN · IMPROVE. SOME PROJECTS ARE STILL IN DEVELOPMENT.</p></section>
+<section class="wrap section" id="about"><div class="section-head reveal"><div class="index">02 / THE HUMAN</div><h2 class="section-title">A LITTLE<br><em>ABOUT ME.</em></h2></div><div class="about-grid"><div class="about-copy reveal">I’m a <mark>Biomedical Equipment Engineering student</mark> with a growing interest in technology, software, and digital innovation.</div><div class="about-side reveal"><p>I enjoy learning how things work, exploring new ideas, and turning what I learn into personal projects.</p><p>This portfolio is more than a profile. It’s my space to document my journey, experiment with ideas, and improve one project at a time.</p><p><strong>My engineering journey</strong><br>My academic path focuses on understanding the technology behind modern medical equipment and the engineering principles that make it work. I’m developing my knowledge through academic learning, technical exploration, and continuous practice.</p><div class="capabilities"><span>Medical Instrumentation</span><span>Medical Electronics</span><span>Equipment Maintenance</span><span>Biomedical Sensors</span><span>Electrical Safety</span><span>Medical Technology</span></div></div></div></section>
+
+<section class="wrap section" id="career">
+  <div class="section-head reveal">
+    <div class="index">03 / UAE CAREER ROADMAP</div>
+    <h2 class="section-title">FROM CAMPUS<br>TO <em>CAREER.</em></h2>
+  </div>
+  <div class="career-intro reveal">
+    <div class="career-lead">Build the skills before the certificate. Build the evidence before the interview. <mark>Make the next move count.</mark></div>
+    <div class="career-context">
+      <p><strong>Biomedical Equipment Engineering Technologies</strong> · Stage 4 · Al-Kut University College</p>
+      <p>خارطة عملية من المرحلة الرابعة إلى أول وظيفة في الإمارات. علّم كل مهمة بعد إنجازها؛ تقدمك يُحفظ على هذا الجهاز والمتصفح فقط.</p>
+      <p><strong>Graduation date:</strong> To be confirmed / يحدد لاحقاً</p>
+    </div>
+  </div>
+  <div class="career-progress reveal" aria-live="polite">
+    <strong>YOUR FIELD PROGRESS / تقدمك</strong>
+    <output id="career-count">0 / 21 COMPLETE</output>
+    <div class="career-track" role="progressbar" aria-label="Career roadmap completion" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0" id="career-bar"><span id="career-fill"></span></div>
+  </div>
+  <div class="career-columns">
+    <div class="career-block reveal">
+      <div class="career-block-head"><strong>01 — LEARN NOW</strong><span>BEFORE GRADUATION</span></div>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Medical equipment fundamentals</strong><small lang="ar" dir="rtl">افهم كيف يعمل الجهاز الطبي: المكوّنات الرئيسية، الحساسات، مصادر الطاقة، ومسار الإشارة من القياس إلى العرض.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Core device families</strong><small lang="ar" dir="rtl">تعرّف على مجموعات الأجهزة الأساسية: ECG، Patient Monitors، Defibrillators، Infusion/Syringe Pumps، Ventilators، وأجهزة المختبر والتصوير الطبي.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Electrical and patient safety</strong><small lang="ar" dir="rtl">افهم مخاطر الصدمة الكهربائية ومبادئ التأريض والعزل وLeakage Current، وتعلّم إجراءات السلامة المطلوبة قبل أي فحص.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Maintenance methodology</strong><small lang="ar" dir="rtl">فرّق بين Preventive Maintenance وCorrective Maintenance وInspection وPerformance Verification، واعرف هدف كل إجراء ومتى يُستخدم.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Calibration vs. verification</strong><small lang="ar" dir="rtl">افهم الفرق بين Calibration وVerification، وحدود القياس وMeasurement Traceability؛ لا تسمِّ اختبار الأداء معايرةً ما لم يكن كذلك فعلاً.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Standards awareness</strong><small lang="ar" dir="rtl">تعرّف على نطاق IEC 60601 لسلامة الأجهزة الطبية الكهربائية وIEC 62353 للاختبارات المتكررة وبعد الإصلاح؛ دراستهما لا تعني الحصول على اعتماد.</small></span></label>
+    </div>
+    <div class="career-block reveal">
+      <div class="career-block-head"><strong>02 — BUILD EVIDENCE</strong><span>SUPERVISED PRACTICE</span></div>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Hospital / workshop training</strong><small lang="ar" dir="rtl">ابحث عن تدريب عملي موثّق داخل مستشفى أو ورشة أجهزة طبية، ونفّذ المهام المسموح بها فقط تحت إشراف مهندس أو فني مختص.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Service manuals and fault diagnosis</strong><small lang="ar" dir="rtl">تدرّب على قراءة Service Manuals وفهم Error Codes وWiring Diagrams، واتّبع خطوات تشخيص منظّمة بدلاً من التخمين.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Maintenance logbook</strong><small lang="ar" dir="rtl">وثّق نوع الجهاز وموديله ووصف العطل وخطوات الفحص والنتيجة واسم المشرف؛ لا تُدرج أي بيانات تكشف هوية المرضى.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Technical English</strong><small lang="ar" dir="rtl">اكتب تقارير صيانة وإيميلات فنية، واشرح العطل والإجراء والنتيجة باللغة الإنجليزية.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Portfolio case studies</strong><small lang="ar" dir="rtl">أنشئ 3–5 دراسات حالة تعليمية موثّقة، من دون بيانات مرضى أو ادعاء تنفيذ عمل لم تنفذه.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>CV and interview preparation</strong><small lang="ar" dir="rtl">جهّز CV إنجليزي واضحاً، LinkedIn احترافياً، وأمثلة عملية لأسئلة المقابلات الفنية.</small></span></label>
+    </div>
+    <div class="career-block reveal">
+      <div class="career-block-head"><strong>03 — GRADUATION FILE</strong><span>DOCUMENTS & RECOGNITION</span></div>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Degree and academic records</strong><small lang="ar" dir="rtl">استلم وثيقة التخرج وكشف الدرجات وأوصاف المواد وأي وثائق تطلبها جهة التوظيف.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Verify institution and qualification status</strong><small lang="ar" dir="rtl">تحقق من اعتماد المؤسسة والبرنامج في العراق وقت منح الشهادة؛ لا تفترض الاعتراف التلقائي في الإمارات.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>UAE qualification recognition</strong><small lang="ar" dir="rtl">راجع خدمة الاعتراف بالمؤهلات لدى وزارة التعليم العالي والبحث العلمي الإماراتية، وحدّث المتطلبات وقت التقديم.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Attestation and translations</strong><small lang="ar" dir="rtl">تحقق من متطلبات التصديق والترجمة الرسمية لكل وثيقة قبل دفع أي رسوم.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Role-specific licensing check</strong><small lang="ar" dir="rtl">تحقق من الجهة المنظمة ومتطلبات الترخيص حسب المسمى الوظيفي والإمارة؛ ليست كل وظائف صيانة الأجهزة مسار ترخيص سريري واحداً.</small></span></label>
+    </div>
+    <div class="career-block reveal">
+      <div class="career-block-head"><strong>04 — UAE JOB SEARCH</strong><span>AFTER GRADUATION</span></div>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Target the right job titles</strong><small lang="ar" dir="rtl">ابحث عن Biomedical Equipment Technician، Junior Biomedical Engineer، Medical Equipment Service Engineer وField Service Trainee.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Apply to hospitals and service companies</strong><small lang="ar" dir="rtl">تابع المستشفيات، موردي الأجهزة، شركات الصيانة وموزعي الشركات المصنّعة؛ خصّص CV لكل إعلان.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Verify the offer and work authorization</strong><small lang="ar" dir="rtl">تحقق من عرض العمل وصاحب العمل وإجراءات تصريح العمل عبر القنوات الرسمية؛ تأشيرة الزيارة أو السياحة لا تسمح بالعمل.</small></span></label>
+      <label class="career-item"><input type="checkbox" data-career><span class="career-item-copy"><strong>Review contract and relocation costs</strong><small lang="ar" dir="rtl">راجع الراتب والمزايا والسكن والتأمين وتكاليف الانتقال، ولا تدفع رسوم توظيف غير قانونية.</small></span></label>
+    </div>
+  </div>
+  <div class="career-note reveal">
+    <b>SAFETY / تنبيه</b>
+    <p>كل أعمال الصيانة والاختبارات الكهربائية والمعايرة على أجهزة طبية حقيقية يجب أن تكون ضمن تدريب وإشراف وصلاحيات مناسبة. لا تنفّذها منفرداً ولا تستخدم أجهزة المرضى للتجربة. هذه الخارطة للتوجيه المهني وليست تأكيداً للاعتراف بالشهادة أو الترخيص أو الأهلية لوظيفة محددة.</p>
+  </div>
+  <div class="career-links reveal">
+    <a href="https://www.mohesr.gov.ae/" target="_blank" rel="noopener">UAE MOHESR ↗</a>
+    <a href="https://www.mohre.gov.ae/" target="_blank" rel="noopener">UAE MOHRE ↗</a>
+    <a href="https://u.ae/en/information-and-services/jobs" target="_blank" rel="noopener">UAE GOVERNMENT — JOBS ↗</a>
+  </div>
+</section>
+
+<section class="playground" id="lab"><div class="wrap"><div class="section-head reveal"><div class="index">04 / CURRENT FREQUENCIES</div><h2 class="section-title">ALWAYS<br><span style="color:var(--yellow)">IN MOTION.</span></h2></div><div class="tiles"><div class="tile reveal"><span class="n">01 — LEARN</span><strong>Every concept<br>goes deeper.</strong><small>Understand ↗</small></div><div class="tile reveal"><span class="n">02 — EXPERIMENT</span><strong>Explore ideas.<br>Build them.</strong><small>Practice ↗</small></div><div class="tile reveal"><span class="n">03 — IMPROVE</span><strong>One project.<br>One step better.</strong><small>Progress over perfection ↗</small></div></div></div></section>
+<section class="wrap contact" id="contact"><div class="eyebrow reveal">05 / START A CONVERSATION</div><h2 class="contact-title reveal">HAVE A<br><span>GOOD</span><br>IDEA?</h2><div class="contact-row"><span>THE INTERNET IS A SMALL PLACE.</span><a class="contact-btn" href="https://t.me/Mk1da" target="_blank" rel="noopener">LET'S TALK ↗</a></div><div class="contact-row"><span>FIND ME ELSEWHERE / CONNECT</span><div class="socials">
+<a class="social-link social-instagram" href="https://instagram.com/mk7da" target="_blank" rel="noopener noreferrer" aria-label="Instagram — @mk7da"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2.2A2.8 2.8 0 0 0 4.2 7v10A2.8 2.8 0 0 0 7 19.8h10a2.8 2.8 0 0 0 2.8-2.8V7A2.8 2.8 0 0 0 17 4.2H7Zm5 2.3a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm0 2.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Zm5.7-3.1a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6Z"/></svg><span>INSTAGRAM</span><span aria-hidden="true">↗</span></a>
+<a class="social-link social-telegram" href="https://t.me/Mk1da" target="_blank" rel="noopener noreferrer" aria-label="Telegram personal — @Mk1da"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 3.3 18.5 20c-.2 1.2-.9 1.5-1.9.9l-5.2-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.3 9.7-8.8c.4-.4-.1-.6-.6-.2L5.4 13.2.3 11.6c-1.1-.3-1.1-1.1.2-1.6L20.4 2.4c.9-.3 1.7.2 1.3.9Z"/></svg><span>TELEGRAM</span><span aria-hidden="true">↗</span></a>
+<a class="social-link social-channel" href="https://t.me/Esh_prm" target="_blank" rel="noopener noreferrer" aria-label="English learning Telegram channel — Esh_prm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 3.3 18.5 20c-.2 1.2-.9 1.5-1.9.9l-5.2-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.3 9.7-8.8c.4-.4-.1-.6-.6-.2L5.4 13.2.3 11.6c-1.1-.3-1.1-1.1.2-1.6L20.4 2.4c.9-.3 1.7.2 1.3.9Z"/></svg><span>ENGLISH CHANNEL</span><span aria-hidden="true">↗</span></a>
+<a class="social-link social-whatsapp" href="https://wa.me/9647810260313" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp — +964 781 026 0313"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.8 9.8 0 0 0-8.4 14.85L2.3 22l5.3-1.39A9.9 9.9 0 1 0 12.04 2Zm0 17.98a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.15.83.84-3.07-.2-.32A8.15 8.15 0 1 1 12.04 20Zm4.47-6.1c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.95-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.52.1.46-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/></svg><span>WHATSAPP</span><span aria-hidden="true">↗</span></a>
+<a class="social-link social-github" href="https://github.com/Mtudi" target="_blank" rel="noopener noreferrer" aria-label="GitHub — Mtudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.14.68-3.8-1.33-3.8-1.33-.5-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.9 2.3 3.33 1.64.1-.72.4-1.2.7-1.48-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.28-5.14 5.55.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GITHUB</span><span aria-hidden="true">↗</span></a>
+<button class="social-link social-discord" type="button" data-copy-username="mk7da" aria-label="Copy Discord username mk7da"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.3A18.4 18.4 0 0 0 15.2 4l-.6 1.2a16.8 16.8 0 0 0-5.2 0L8.8 4a18.4 18.4 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.6a18.5 18.5 0 0 0 5.5 2.8l1.2-1.9-1.9-.9.5-.4c3.7 1.7 7.7 1.7 11.3 0l.5.4-1.9.9 1.2 1.9a18.5 18.5 0 0 0 5.5-2.8c.5-4.7-.8-8.8-3.3-12.3ZM8.8 14.9c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.4 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/></svg><span>DISCORD</span><span aria-hidden="true">COPY</span></button>
+</div></div><footer class="footer"><span>© 2026 MATUDI®</span><span>NOT FINISHED. JUST GETTING STARTED.</span><a href="#">BACK TO TOP ↑</a></footer></section>
+</main>
+<script>
+const cursor=document.getElementById('cursor');
+const finePointer=matchMedia('(pointer:fine)').matches;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(finePointer&&!reduceMotion&&cursor){
+  let x=0,y=0,tx=0,ty=0,raf=0;
+  const render=()=>{
+    x+=(tx-x)*.24;y+=(ty-y)*.24;
+    cursor.style.left=tx+(x-tx)+'px';cursor.style.top=ty+(y-ty)+'px';
+    if(Math.abs(tx-x)>.15||Math.abs(ty-y)>.15) raf=requestAnimationFrame(render);
+    else raf=0;
+  };
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;if(!raf)raf=requestAnimationFrame(render)},{passive:true});
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('pointerenter',()=>cursor.style.transform='translate(-50%,-50%) scale(2.2)');
+    el.addEventListener('pointerleave',()=>cursor.style.transform='translate(-50%,-50%) scale(1)');
+  });
+}else if(cursor){cursor.remove();}
+
+const careerChecks=[...document.querySelectorAll('[data-career]')];
+const careerKey='matudi-digital-chaos-career-v1';
+const careerCount=document.getElementById('career-count');
+const careerFill=document.getElementById('career-fill');
+const careerBar=document.getElementById('career-bar');
+function updateCareerProgress(){
+  const done=careerChecks.filter(input=>input.checked).length;
+  const total=careerChecks.length;
+  const percent=total?Math.round(done/total*100):0;
+  careerCount.textContent=done+' / '+total+' COMPLETE';
+  careerFill.style.width=percent+'%';
+  careerBar.setAttribute('aria-valuemax',String(total));
+  careerBar.setAttribute('aria-valuenow',String(done));
+}
+try{
+  const saved=JSON.parse(localStorage.getItem(careerKey)||'[]');
+  careerChecks.forEach((input,index)=>input.checked=saved.includes(index));
+}catch(error){}
+careerChecks.forEach(input=>input.addEventListener('change',()=>{
+  try{localStorage.setItem(careerKey,JSON.stringify(careerChecks.map((item,index)=>item.checked?index:null).filter(index=>index!==null)))}catch(error){}
+  updateCareerProgress();
+}));
+updateCareerProgress();
+
+document.querySelectorAll('[data-copy-username]').forEach(button=>button.addEventListener('click',async()=>{
+  const username=button.dataset.copyUsername;
+  const label=button.querySelector('span:last-child');
+  const original=label.textContent;
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(username)}
+    else{
+      const field=document.createElement('textarea');field.value=username;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Copy unavailable');
+    }
+    label.textContent='COPIED';button.setAttribute('aria-label','Discord username copied: '+username);
+    setTimeout(()=>{label.textContent=original;button.setAttribute('aria-label','Copy Discord username '+username)},1600);
+  }catch(error){label.textContent='MK7DA';button.setAttribute('aria-label','Discord username: '+username+' — select to copy manually')}
+}));
+
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}
+  }),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+}else{
+  document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));
+}
+</script></body></html>
