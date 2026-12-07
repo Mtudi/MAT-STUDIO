@@ -13,9 +13,8 @@ The current branch contains:
 - A procedural Three.js helmet-inspired form study (not a real driver's helmet design).
 - A circular APEX guide dynamically anchored above the 3D object.
 - Context-aware English dialogue about APEX / 04, selected by the visible page section.
-- Optional browser-native speech synthesis, enabled only after the visitor activates the voice control.
-- A message advances automatically every 11.5 seconds; clicking the circle advances it and speaks it when voice is enabled.
-- Automatic rotation pauses while the visitor hovers or focuses the guide, and while the document is hidden; speech is cancelled when muted or the page is hidden.
+- Messages rotate automatically every 10.5 seconds; clicking the circle advances the message immediately.
+- Automatic rotation pauses while the visitor hovers or focuses the guide, and while the document is hidden.
 - Subtle pointer-responsive 3D motion, reduced-motion support, visibility pausing, resize handling, WebGL fallback and explicit GPU resource disposal.
 
 ## Local development
@@ -38,7 +37,7 @@ npm run preview
 
 - `src/main.js` — page orchestration, guide anchoring, entrance motion and lifecycle.
 - `src/scene/helmet-scene.js` — isolated Three.js scene, pointer response and resource lifecycle.
-- `src/guide-dialogue.js` — section-aware dialogue, timed rotation, optional speech synthesis and interaction lifecycle.
+- `src/guide-dialogue.js` — section-aware text dialogue, timed rotation and interaction lifecycle.
 - `src/styles.css` — Precision Motorsport Editorial design system and circular guide UI.
 - `index.html` — semantic document, guide control and page content.
 
@@ -48,8 +47,7 @@ npm run preview
 - Dialogue is limited to APEX / 04 and changes across the hero, project, manifesto and closing sections.
 - Messages rotate every 10.5 seconds while the page is visible.
 - Clicking the circle advances the message; hover and keyboard focus pause automatic rotation.
-- Voice is optional and uses the browser's built-in SpeechSynthesis API; no external voice service or API key is used.
-- The guide only speaks about APEX / 04. Voice quality and available voices depend on the browser, operating system and installed English voices.
+- No audio, speech synthesis, chatbot, external API or off-topic conversation is included.
 
 ## Art direction
 
@@ -66,7 +64,7 @@ Carbon graphite, warm technical neutrals and a restrained signal-lime accent. La
 
 ## Known limitations / not tested
 
-- CI production build for the voice-enabled revision is pending; browser, mobile, accessibility, security, speech-compatibility and performance tests are still pending.
+- A previous CI build passed, but the final text-only cleanup requires a fresh build. Browser, mobile, accessibility, security and performance tests remain pending.
 - The 3D object remains a geometric study, not a detailed helmet model.
 - Font loading currently uses Google Fonts; a self-hosted/open-license fallback should be evaluated before production.
 - No Rive integration is included; it remains optional pending a concrete need and current shipping/license review.
