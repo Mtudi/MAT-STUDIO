@@ -1,5 +1,6 @@
 import { gsap } from "gsap";
 import { createHelmetScene } from "./scene/helmet-scene.js";
+import { createGuideDialogue } from "./guide-dialogue.js";
 import "./styles.css";
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,6 +36,13 @@ if (!scene) {
   visual.classList.add("has-fallback");
 }
 
+const guide = createGuideDialogue({
+  bubble: document.querySelector("#guide-bubble"),
+  text: document.querySelector("#guide-message"),
+  soundButton: document.querySelector("#guide-sound"),
+  nextButton: document.querySelector("#guide-next")
+});
+
 let isInView = true;
 let isDocumentVisible = document.visibilityState === "visible";
 
@@ -67,5 +75,6 @@ reduceMotion.addEventListener("change", onMotionPreferenceChange);
 window.addEventListener("pagehide", () => {
   visibilityObserver.disconnect();
   reduceMotion.removeEventListener("change", onMotionPreferenceChange);
+  guide.dispose();
   scene?.dispose();
 }, { once: true });
