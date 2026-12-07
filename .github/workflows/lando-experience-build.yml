@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/lando-norris-experience
+      - feat/apex-text-only-guide
     paths:
       - "projects/lando-norris-experience/**"
       - ".github/workflows/lando-experience-build.yml"
