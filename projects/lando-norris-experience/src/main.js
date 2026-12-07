@@ -42,12 +42,12 @@ const scene = createHelmetScene(canvas, {
 if (!scene) {
   fallback.hidden = false;
   visual.classList.add("has-fallback");
+  guideAnchor.hidden = true;
 }
 
 const guide = createGuideDialogue({
   bubble: guideBubble,
-  text: document.querySelector("#guide-message"),
-  soundButton: document.querySelector("#guide-sound")
+  text: document.querySelector("#guide-message")
 });
 
 let isInView = true;
