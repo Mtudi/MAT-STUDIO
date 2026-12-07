@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { gsap } from "gsap";
 
-export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
+export function createHelmetScene(canvas, { reducedMotion = false, onAnchor } = {}) {
   if (!canvas || !("WebGLRenderingContext" in window || "WebGL2RenderingContext" in window)) {
     return null;
   }
@@ -23,6 +23,8 @@ export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
   camera.position.set(0, 0.1, 7.2);
 
   const group = new THREE.Group();
+  const character = new THREE.Group();
+  group.add(character);
   scene.add(group);
 
   const shellMaterial = new THREE.MeshPhysicalMaterial({
@@ -48,30 +50,30 @@ export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
 
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), shellMaterial);
   shell.scale.set(0.92, 1.12, 0.82);
-  group.add(shell);
+  character.add(shell);
 
   const lowerShell = new THREE.Mesh(new THREE.TorusGeometry(0.69, 0.075, 12, 72, Math.PI * 1.42), shellMaterial);
   lowerShell.rotation.x = Math.PI * 0.5;
   lowerShell.rotation.z = Math.PI * 0.28;
   lowerShell.position.set(0, -0.45, 0.28);
   lowerShell.scale.set(1, 0.74, 1);
-  group.add(lowerShell);
+  character.add(lowerShell);
 
   const visor = new THREE.Mesh(new THREE.SphereGeometry(0.72, 48, 32, 0, Math.PI * 2, 0.58, 0.7), visorMaterial);
   visor.position.set(0, 0.02, 0.57);
   visor.scale.set(1.04, 0.52, 0.35);
-  group.add(visor);
+  character.add(visor);
 
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.52, 0.035), accentMaterial);
   stripe.position.set(0.48, 0.02, 0.69);
   stripe.rotation.z = -0.14;
-  group.add(stripe);
+  character.add(stripe);
 
   const crown = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.018, 8, 72), accentMaterial);
   crown.position.set(0, 0.78, 0.05);
   crown.rotation.x = Math.PI * 0.5;
   crown.scale.set(1.2, 0.78, 1);
-  group.add(crown);
+  character.add(crown);
 
   const ambient = new THREE.HemisphereLight(0xe5f0d7, 0x20251e, 2.1);
   scene.add(ambient);
@@ -89,8 +91,26 @@ export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
   scene.add(fill);
 
   const state = { visible: true, disposed: false, reducedMotion };
+  const guideAnchor = new THREE.Vector3(0, 1.36, 0.12);
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+
   const render = () => {
-    if (!state.disposed && state.visible) renderer.render(scene, camera);
+    if (state.disposed || !state.visible) return;
+
+    camera.updateMatrixWorld();
+    group.updateMatrixWorld(true);
+
+    if (onAnchor) {
+      const projected = guideAnchor.clone();
+      character.localToWorld(projected);
+      projected.project(camera);
+      const bounds = canvas.getBoundingClientRect();
+      const x = clamp((projected.x * 0.5 + 0.5) * bounds.width, 96, bounds.width - 96);
+      const y = clamp((-projected.y * 0.5 + 0.5) * bounds.height, 172, bounds.height - 18);
+      onAnchor({ x, y });
+    }
+
+    renderer.render(scene, camera);
   };
 
   const resize = () => {
@@ -111,10 +131,12 @@ export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
   } else {
     window.addEventListener("resize", resize);
   }
-  resize();
 
   let rotationTween;
-  if (!reducedMotion) {
+  let pointerTween;
+
+  const startIdleMotion = () => {
+    if (rotationTween || state.reducedMotion || !state.visible) return;
     rotationTween = gsap.to(group.rotation, {
       y: 0.28,
       x: 0.045,
@@ -124,11 +146,44 @@ export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
       repeat: -1,
       onUpdate: render
     });
-  }
+  };
+
+  const onPointerMove = (event) => {
+    if (state.reducedMotion || !state.visible || event.pointerType !== "mouse") return;
+    const bounds = canvas.getBoundingClientRect();
+    const nx = ((event.clientX - bounds.left) / Math.max(1, bounds.width)) * 2 - 1;
+    const ny = ((event.clientY - bounds.top) / Math.max(1, bounds.height)) * 2 - 1;
+    gsap.killTweensOf(character.rotation);
+    pointerTween = gsap.to(character.rotation, {
+      y: THREE.MathUtils.clamp(nx, -1, 1) * 0.14,
+      x: THREE.MathUtils.clamp(ny, -1, 1) * -0.08,
+      duration: 0.7,
+      ease: "power3.out",
+      overwrite: true,
+      onUpdate: render
+    });
+  };
+
+  const onPointerLeave = () => {
+    gsap.killTweensOf(character.rotation);
+    pointerTween = gsap.to(character.rotation, {
+      x: 0,
+      y: 0,
+      duration: 0.9,
+      ease: "power2.out",
+      onUpdate: render
+    });
+  };
+
+  canvas.addEventListener("pointermove", onPointerMove, { passive: true });
+  canvas.addEventListener("pointerleave", onPointerLeave);
+  resize();
+  startIdleMotion();
 
   const onContextLost = (event) => {
     event.preventDefault();
     rotationTween?.pause();
+    pointerTween?.pause();
   };
   const onContextRestored = () => {
     if (!state.reducedMotion && state.visible) rotationTween?.resume();
@@ -140,35 +195,37 @@ export function createHelmetScene(canvas, { reducedMotion = false } = {}) {
   return {
     setVisible(visible) {
       state.visible = visible;
-      if (visible && !state.reducedMotion) rotationTween?.resume();
-      else rotationTween?.pause();
-      if (visible) render();
+      if (visible) {
+        rotationTween?.resume();
+        render();
+      } else {
+        rotationTween?.pause();
+        pointerTween?.pause();
+      }
     },
     setReducedMotion(value) {
       state.reducedMotion = value;
       if (value) {
         rotationTween?.kill();
+        pointerTween?.kill();
         rotationTween = undefined;
+        pointerTween = undefined;
         group.rotation.set(0, 0, 0);
+        character.rotation.set(0, 0, 0);
         render();
-      } else if (!rotationTween && state.visible) {
-        rotationTween = gsap.to(group.rotation, {
-          y: 0.28,
-          x: 0.045,
-          duration: 5.5,
-          ease: "sine.inOut",
-          yoyo: true,
-          repeat: -1,
-          onUpdate: render
-        });
+      } else {
+        startIdleMotion();
       }
     },
     dispose() {
       if (state.disposed) return;
       state.disposed = true;
       rotationTween?.kill();
+      pointerTween?.kill();
       resizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerleave", onPointerLeave);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       const geometries = new Set();
