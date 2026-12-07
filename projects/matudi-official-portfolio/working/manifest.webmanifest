@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "MATUDI — Personal Digital Archive",
+  "short_name": "MATUDI",
+  "description": "A personal archive of technology, design, chess, history and curiosity.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f2f0e9",
+  "theme_color": "#f2f0e9",
+  "categories": ["personalization", "education", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "About",
+      "short_name": "About",
+      "url": "./#about"
+    },
+    {
+      "name": "Selected Work",
+      "short_name": "Work",
+      "url": "./#work"
+    }
+  ]
+}
