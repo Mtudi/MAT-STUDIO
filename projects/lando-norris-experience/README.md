@@ -4,7 +4,7 @@ An independent motorsport storytelling and creative-engineering study inspired b
 
 ## Current phase
 
-**Interactive prototype — build verification pending for this revision; browser QA pending.**
+**Interactive prototype — text-only guide integrated; latest production build verification pending.**
 
 The current branch contains:
 - Vite project shell isolated from the repository root.
@@ -43,10 +43,10 @@ npm run preview
 
 ## Guide behavior
 
-- The circular guide is positioned above the helmet using the 3D object's projected anchor, so it follows subtle character movement.
-- Dialogue is limited to the project: hero, project explanation, manifesto and closing message.
+- The circular guide is anchored above the 3D helmet using its projected position, so it follows the character's subtle movement.
+- Dialogue is limited to APEX / 04 and changes across the hero, project, manifesto and closing sections.
 - Messages rotate every 10.5 seconds while the page is visible.
-- Clicking the circle advances the message; hovering or keyboard focus pauses automatic rotation.
+- Clicking the circle advances the message; hover and keyboard focus pause automatic rotation.
 - No audio, speech synthesis, chatbot, external API or off-topic conversation is included.
 
 ## Art direction
