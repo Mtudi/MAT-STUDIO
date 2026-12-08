@@ -25,7 +25,7 @@ No GitHub token, AI provider key, or TubeAlfred credential is stored in browser 
 
 ## Planned secure integration
 
-The proposed backend design is documented in [YouTube Knowledge Pipeline Architecture](../../docs/architecture/youtube-knowledge-pipeline.md). It specifies:
+The backend implementation scaffold now lives in `worker/` and its deployment configuration is `wrangler.jsonc`. It is not deployed. The proposed backend design is documented in [YouTube Knowledge Pipeline Architecture](../../docs/architecture/youtube-knowledge-pipeline.md). It specifies:
 - Cloudflare Workers + Static Assets for one frontend/backend origin.
 - Cloudflare Access authentication and server-side secret storage.
 - TubeAlfred REST for transcript retrieval.
@@ -37,7 +37,7 @@ The backend is **not implemented or deployed**. Setup requires provider keys, Cl
 
 ## Run locally
 
-Open `index.html` in a modern browser. No build step, package manager, or external dependency is required.
+Open `public/index.html` in a modern browser. The `public/` folder is the deployment asset root; Worker source and configuration stay outside it. No build step, package manager, or external dependency is required.
 
 ## MATUDI PES readiness classification
 
