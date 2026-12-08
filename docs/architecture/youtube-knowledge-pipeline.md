@@ -19,7 +19,7 @@ This keeps the browser as an editor, not a credential holder.
 
 ## 2. Why this architecture
 
-### Cloudflare Workers + Static Assets
+### Cloudflare Workers + Static Assets (public files isolated under `public/`)
 
 Workers can serve the existing HTML/CSS/JS and route `/api/*` requests through the same deployment. This avoids CORS complexity and avoids maintaining a separate frontend host and API host. Workers Free currently documents 100,000 requests/day, 128 MB memory, and 10 ms CPU per invocation; network calls are external I/O and must still be bounded by request timeouts and provider limits.
 
@@ -118,7 +118,7 @@ The save endpoint must require an explicit user action and a valid Access identi
 - Secrets live only in Cloudflare Worker secrets: `TUBEALFRED_API_KEY`, `GEMINI_API_KEY`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY`.
 - No secret, transcript, or provider response is written to browser storage or routine logs.
 - Restrict request methods, content types, body sizes, transcript length, and accepted video IDs.
-- Add per-user request limits and a bounded provider timeout. Respect `Retry-After` on 429; use bounded exponential backoff only for transient 5xx.
+- Add approximate Cloudflare per-user/per-route request limits and a bounded provider timeout. Cloudflare's built-in counters are per location, not a strict global spend cap. Respect `Retry-After` on 429; use bounded exponential backoff only for transient 5xx.
 - Do not blindly retry invalid IDs, unavailable captions, auth failures, or quota errors.
 - Treat transcript text and generated Markdown as untrusted. Render preview with `textContent`, never `innerHTML`.
 - Do not cache transcripts persistently in the first release. Keep operational logs to request ID, route, status, latency, and provider error category; redact credentials and content.
