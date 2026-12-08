@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const ids = ["videoUrl","videoTitle","channel","published","duration","language","captionType","transcript","summary","outline","concepts","workflow","lessons","references","limitations","exercise","application"];
+  const ids = ["videoUrl","videoTitle","channel","published","duration","language","captionType","transcript","summary","outline","concepts","workflow","lessons","references","limitations","exercise","application","aiDraft"];
   const fields = Object.fromEntries(ids.map(id => [id, $(id)]));
   const status = $("actionStatus");
   const urlStatus = $("urlStatus");
@@ -75,8 +75,10 @@
     ].join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
   }
 
+  function currentMarkdown() { return safeText(fields.aiDraft.value) || markdown(); }
+
   function update() {
-    const md = markdown();
+    const md = currentMarkdown();
     preview.textContent = md;
     const title = safeText(fields.videoTitle.value);
     $("fileName").textContent = slugify(title) + ".md";
@@ -144,12 +146,12 @@
   });
 
   $("copyMarkdown").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(markdown()); notify("Markdown copied. Review it before adding it to GitHub."); }
+    try { await navigator.clipboard.writeText(currentMarkdown()); notify("Markdown copied. Review it before adding it to GitHub."); }
     catch { notify("Clipboard unavailable. You can download the Markdown file instead."); }
   });
 
   $("downloadMarkdown").addEventListener("click", () => {
-    const blob = new Blob([markdown()], {type:"text/markdown;charset=utf-8"});
+    const blob = new Blob([currentMarkdown()], {type:"text/markdown;charset=utf-8"});
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = $("fileName").textContent;
@@ -183,7 +185,78 @@
     update(); notify("Sample loaded. This is a draft example, not a live TubeAlfred fetch.");
   });
 
-  ids.forEach(id => fields[id].addEventListener("input", update));
+  $("fetchTranscript").addEventListener("click", async () => {
+    const id = videoIdFromUrl(fields.videoUrl.value);
+    if (!id) { notify("Enter a valid YouTube URL first."); fields.videoUrl.focus(); return; }
+    const button = $("fetchTranscript");
+    button.disabled = true;
+    notify("Fetching available captions through TubeAlfred...");
+    try {
+      const language = fields.language.value === "Arabic" ? "ar" : fields.language.value === "English" ? "en" : undefined;
+      const response = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: fields.videoUrl.value, language, kind: "any" })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Transcript request failed.");
+      fields.transcript.value = result.transcript.text;
+      if (result.transcript.kind === "auto") fields.captionType.value = "Auto-generated";
+      else if (result.transcript.kind === "manual") fields.captionType.value = "Manual";
+      const code = String(result.transcript.language_code || "").toLowerCase();
+      if (code.startsWith("ar")) fields.language.value = "Arabic";
+      else if (code.startsWith("en")) fields.language.value = "English";
+      else fields.language.value = "Other";
+      fields.aiDraft.value = "";
+      update();
+      notify("Transcript loaded: " + result.transcript.text.length.toLocaleString() + " characters · " + (result.transcript.kind || "unknown") + " captions.");
+    } catch (error) {
+      notify(error.message + " If running locally, use the Cloudflare Worker URL behind Access.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("runAnalysis").addEventListener("click", async () => {
+    const id = videoIdFromUrl(fields.videoUrl.value);
+    if (!id) { notify("Enter a valid YouTube URL first."); fields.videoUrl.focus(); return; }
+    if (!safeText(fields.transcript.value)) { notify("Fetch or paste a transcript before analysis."); fields.transcript.focus(); return; }
+    const button = $("runAnalysis");
+    button.disabled = true;
+    notify("Gemini is analyzing the transcript. Keep this tab open...");
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          video: {
+            url: canonicalUrl(),
+            title: safeText(fields.videoTitle.value),
+            channel: safeText(fields.channel.value),
+            published: fields.published.value
+          },
+          transcript: {
+            language: fields.language.value,
+            text: safeText(fields.transcript.value)
+          }
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "AI analysis failed.");
+      fields.aiDraft.value = result.markdown || "";
+      update();
+      notify("Analysis draft generated. Verify facts, then edit the Markdown draft before export.");
+    } catch (error) {
+      notify(error.message + " No paid-provider fallback is enabled.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  ids.forEach(id => fields[id].addEventListener("input", () => {
+    if (id !== "aiDraft") fields.aiDraft.value = "";
+    update();
+  }));
   ids.forEach(id => fields[id].addEventListener("change", update));
   update();
 })();
