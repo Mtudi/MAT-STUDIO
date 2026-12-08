@@ -1,68 +1,72 @@
 # MATUDI YouTube Knowledge Studio
 
-A lightweight, mobile-first workspace for preparing source-backed YouTube case studies for the MAT-STUDIO knowledge base.
+A mobile-first workspace for turning public YouTube videos into reusable engineering case studies for the MAT-STUDIO knowledge base.
 
-## MVP scope
+## Current capabilities
 
-This first version is a static, dependency-free browser app:
-- Validates and canonicalizes YouTube video URLs.
-- Captures source metadata and transcript text supplied by the user.
-- Builds a structured analysis prompt for use in ChatGPT.
-- Provides editable case-study sections and a live Markdown preview.
-- Copies or downloads the Markdown artifact.
+- Validates and canonicalizes supported YouTube URLs.
+- Fetches available captions through the TubeAlfred REST API when the Worker is deployed and configured.
+- Sends a bounded transcript to Gemini Developer API for a structured Markdown draft.
+- Lets the user edit the generated Markdown, preview it, copy it, or download it.
+- Keeps the manual ChatGPT prompt workflow as a fallback.
+- Keeps provider credentials out of browser code.
 
-## Current integration boundary
+## Integration status
 
-The browser app does **not** call TubeAlfred or an AI provider directly. TubeAlfred has a separate REST API for application developers, but this repository does not yet have a configured API key or backend deployment. Therefore, the current workflow remains:
-1. Paste a YouTube URL into the studio.
-2. Retrieve metadata/transcript through the connected TubeAlfred workflow in ChatGPT.
-3. Paste the transcript and source facts into the studio.
-4. Use **Prepare AI prompt** and submit it in ChatGPT for analysis.
-5. Review the generated case study, then copy/download it.
-6. Add the reviewed Markdown to `docs/knowledge/youtube/` using the GitHub workflow.
+The backend scaffold is implemented in `worker/index.mjs`, configured in `wrangler.jsonc`, and served with static assets from `public/`. It is **not deployed or configured with live credentials**.
 
-No GitHub token, AI provider key, or TubeAlfred credential is stored in browser code. No transcript is uploaded by the static app. Browser local storage is not used.
+The current automated flow, once configured:
+1. User opens the app through Cloudflare Access.
+2. User enters a YouTube URL and chooses **Fetch transcript via TubeAlfred**.
+3. Worker validates the video ID and fetches available captions from TubeAlfred.
+4. User chooses **Run AI analysis**; Worker sends the transcript and minimal source metadata to Gemini.
+5. User reviews and edits the complete Markdown draft, then copies or downloads it.
+6. Saving to GitHub remains manual for now. A GitHub App write/PR workflow is not implemented.
 
-## Planned secure integration
+## Data and privacy boundary
 
-The backend implementation scaffold now lives in `worker/` and its deployment configuration is `wrangler.jsonc`. It is not deployed. The proposed backend design is documented in [YouTube Knowledge Pipeline Architecture](../../docs/architecture/youtube-knowledge-pipeline.md). It specifies:
-- Cloudflare Workers + Static Assets for one frontend/backend origin.
-- Cloudflare Access authentication and server-side secret storage.
-- TubeAlfred REST for transcript retrieval.
-- Gemini Developer API behind an AI-provider adapter.
-- A repository-scoped GitHub App for draft-branch commits and pull requests.
-- Human review before any GitHub write; no direct writes to `main`.
-
-The backend is **not implemented or deployed**. Setup requires provider keys, Cloudflare Access configuration, and a GitHub App installation. Never paste keys into chat or commit them.
+- No transcript database or browser local storage is used.
+- When API mode is enabled, transcript text is sent to TubeAlfred for caption retrieval and to Gemini for analysis. The Worker does not persist it.
+- Gemini's free tier may use submitted content to improve Google products. Do not process confidential, private, or sensitive transcripts on the free tier.
+- No API key is placed in browser code. Provider keys belong in Cloudflare Worker Secrets.
+- Human review is required. AI-generated claims are not independently verified.
 
 ## Run locally
 
-Open `public/index.html` in a modern browser. The `public/` folder is the deployment asset root; Worker source and configuration stay outside it. No build step, package manager, or external dependency is required.
+For the manual editor only, open `public/index.html` in a modern browser.
+
+For the API flow, use Wrangler from this directory (`npx wrangler dev`) and configure Cloudflare Access test settings plus the required secrets. See [Worker setup](worker/README.md). Do not disable authentication for a public preview.
 
 ## MATUDI PES readiness classification
 
-| Layer | Classification | MVP decision |
+| Layer | Classification | Current decision |
 |---|---|---|
-| UI/UX | Required | Responsive form and preview |
-| Database | N/A | No persistent server data; user exports Markdown |
-| Authentication | N/A | Current local-only MVP has no account or private server operation |
-| Authorization | N/A | No protected resource is accessed |
-| Secrets | Required | No secrets in client; no secret-bearing integration |
-| Hosting | Optional | Static hosting can be added after review |
-| HTTPS | Required if hosted | Use HTTPS on any public host |
-| Rate limiting | N/A | No backend endpoint |
-| Logs | Optional | No telemetry or remote logging |
-| Backups | Optional | Exported Markdown is versioned in GitHub by the user |
-| Recovery | Optional | Reopen the source transcript and rebuild the draft |
-| Monitoring | N/A | No server-side service |
-| Compliance/privacy | Required | No automatic upload; warn users not to paste private data |
-| Deployment | Optional | Not deployed by this change |
+| UI/UX | Required | Responsive editor, fetch/analyze controls, editable draft |
+| Database | N/A | No server-side persistence in this release |
+| Authentication | Required | Cloudflare Access JWT validation on API POST routes |
+| Authorization | Required | Access audience validation; no GitHub write permission yet |
+| Secrets | Required | TubeAlfred and Gemini keys are Worker Secrets |
+| Hosting | Required | Cloudflare Workers + Static Assets planned |
+| HTTPS | Required | Cloudflare-managed HTTPS on deployment |
+| Rate limiting | Required | Approx. 8 requests/minute per user and route; not a strict global quota |
+| Logs | Required | Cloudflare observability enabled; avoid logging transcript/provider payloads |
+| Backups | Optional | Reviewed Markdown is exported and versioned in GitHub |
+| Recovery | Required | Bounded provider timeouts and clear error mapping |
+| Monitoring | Optional | Worker metrics and provider failure monitoring still need review |
+| Compliance/privacy | Required | Public-source scope; free-tier Gemini data-use disclosure |
+| Deployment | Required | Not deployed; staging and manual promotion still required |
 
 ## QA status
 
-- Source review: completed for this isolated static MVP.
-- JavaScript syntax and interaction checks: pending local validation.
-- Browser matrix and mobile device testing: not yet performed.
-- Accessibility: semantic labels, visible focus, keyboard operation and live status are implemented; formal WCAG audit pending.
-- Security: no external dependencies, no credential fields, no remote API calls; input rendering uses text nodes / escaped Markdown.
+- GitHub Actions Worker CI: **passed** — Node syntax check, URL/API guard tests, Wrangler JSON validation, and static asset checks.
+- Existing static project quality workflow: **passed**.
+- Live TubeAlfred/Gemini calls: not tested; no credentials configured.
+- Cloudflare deployment and Access policy: not configured or tested.
+- Browser/mobile E2E: not performed.
+- Formal WCAG audit: not performed.
 - Production readiness: **not claimed**.
+
+## Related documentation
+
+- [Secure pipeline architecture](../../docs/architecture/youtube-knowledge-pipeline.md)
+- [Worker API and setup](worker/README.md)
