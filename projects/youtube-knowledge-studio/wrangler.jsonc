@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "matudi-youtube-knowledge-studio",
+  "main": "./worker/index.mjs",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "vars": {
+    "GEMINI_MODEL": "gemini-3.8-flash"
+  },
+  "secrets": {
+    "required": [
+      "TUBEALFRED_API_KEY",
+      "GEMINI_API_KEY"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "2026120801",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    }
+  ]
+}

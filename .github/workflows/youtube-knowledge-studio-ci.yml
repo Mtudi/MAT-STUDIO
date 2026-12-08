@@ -1,0 +1,38 @@
+name: YouTube Knowledge Studio Worker CI
+
+on:
+  pull_request:
+    paths:
+      - "projects/youtube-knowledge-studio/**"
+      - ".github/workflows/youtube-knowledge-studio-ci.yml"
+  push:
+    branches:
+      - feat/youtube-knowledge-pipeline
+    paths:
+      - "projects/youtube-knowledge-studio/**"
+      - ".github/workflows/youtube-knowledge-studio-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/youtube-knowledge-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker syntax
+        run: node --check worker/index.mjs
+      - name: Run unit and API guard tests
+        run: node --test worker/tests/*.test.mjs
+      - name: Validate Wrangler JSON configuration
+        run: node -e "JSON.parse(require('node:fs').readFileSync('wrangler.jsonc', 'utf8')); console.log('wrangler.jsonc is valid JSON')"
+      - name: Validate and bundle Worker without deploying
+        run: npx wrangler@4.36.0 deploy --dry-run --outdir /tmp/matudi-youtube-worker-build
+      - name: Check static asset entrypoints
+        run: node -e "const fs=require('node:fs'); for (const p of ['public/index.html','public/styles.css','public/app.js']) if (!fs.existsSync(p)) throw new Error('Missing '+p); console.log('Static asset entrypoints exist')"
