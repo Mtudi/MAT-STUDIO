@@ -87,7 +87,8 @@ export async function verifyAccessJwt(token, env) {
     if (!audiences.includes(env.CF_ACCESS_AUD)) return false;
 
     const now = Math.floor(Date.now() / 1000);
-    if (typeof claims.sub !== "string" || !claims.sub) return false;\n    if (!Number.isFinite(claims.exp) || claims.exp <= now) return false;
+    if (typeof claims.sub !== "string" || !claims.sub) return false;
+    if (!Number.isFinite(claims.exp) || claims.exp <= now) return false;
     if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) return false;
 
     const keys = await getAccessKeys(teamDomain);
