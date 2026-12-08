@@ -179,7 +179,7 @@
       exercise:"Implement tiny causal self-attention. Log Q, K, V, score, mask, and output tensor shapes. Verify that future tokens cannot affect earlier masked outputs.",
       application:"Use as an isolated AI-learning experiment relevant to Xi. Document tensor shapes, numerical stability, training behavior, and limitations before reusing any component."
     };
-    for (const [id,value] of Object.entries(sample)) if (fields[id]) fields[id].value = value;
+    fields.aiDraft.value = "";\n    for (const [id,value] of Object.entries(sample)) if (fields[id]) fields[id].value = value;
     urlStatus.classList.remove("error");
     urlStatus.textContent = "Sample loaded from an existing MAT-STUDIO case study. Edit any field.";
     update(); notify("Sample loaded. This is a draft example, not a live TubeAlfred fetch.");
