@@ -18,7 +18,7 @@ Set these in the Cloudflare Worker settings:
 
 - `CF_ACCESS_TEAM_DOMAIN`: e.g. `your-team.cloudflareaccess.com` (hostname only; no scheme).
 - `CF_ACCESS_AUD`: the Access application's audience tag.
-- `GEMINI_MODEL`: model identifier. Wrangler currently defaults to `gemini-2.5-flash`; confirm model availability and free-tier eligibility in Google AI Studio before use.
+- `GEMINI_MODEL`: model identifier. Wrangler currently defaults to `gemini-3.8-flash`; confirm model availability and free-tier eligibility in Google AI Studio before use.
 
 ### Worker secrets
 
@@ -32,7 +32,7 @@ Never add real credentials to `wrangler.jsonc`, source files, GitHub, or chat. F
 ## Local setup
 
 1. Install a current Node.js LTS release.
-2. From this directory, run `npx wrangler dev`.
+2. From this directory, run `npx wrangler dev`. Static assets are served only from `./public`; Worker source and configuration stay outside the public asset directory.
 3. Configure local Access test credentials only in your local environment. Do not disable JWT verification for a public preview.
 4. Run the unit tests with `node --test worker/tests/*.test.mjs`.
 
@@ -72,9 +72,9 @@ Cf-Access-Jwt-Assertion: <Cloudflare Access JWT>
 
 ## Security notes
 
-- The Worker never accepts an arbitrary upstream URL; only a parsed YouTube video ID is used in the TubeAlfred path.
+- The Worker applies an approximate Cloudflare rate limit of 8 requests per minute per authenticated user and route. Cloudflare documents that these limits are per location and approximate, not a strict global quota.\n- The Worker never accepts an arbitrary upstream URL; only a parsed YouTube video ID is used in the TubeAlfred path.
 - Provider credentials are read only from Worker environment secrets.
 - Transcript content is explicitly treated as untrusted model input.
 - API responses use no-store and JSON content types.
-- Cross-origin browser requests are rejected.
+- Requests without the exact same-origin Origin header are rejected.
 - Do not process confidential transcripts with a free Gemini tier; Google's free-tier data-use terms differ from paid service terms.
