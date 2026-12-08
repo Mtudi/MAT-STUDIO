@@ -2,6 +2,10 @@
 
 A source-first library for turning useful YouTube material into reusable engineering knowledge.
 
+## Workspace
+
+- [YouTube Knowledge Studio](../../../projects/youtube-knowledge-studio/index.html) — local-first intake, study editor, live Markdown preview, prompt preparation, and Markdown export.
+
 ## Purpose
 
 Do not save transcripts as an end in themselves. Extract concepts, implementation patterns, trade-offs, tools, references, and lessons that can be reused in MAT-STUDIO projects.
