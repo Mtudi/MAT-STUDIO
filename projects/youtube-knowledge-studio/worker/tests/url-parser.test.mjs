@@ -29,3 +29,42 @@ test("rejects non-string and oversized input", () => {
   assert.equal(parseYoutubeVideoId(null), null);
   assert.equal(parseYoutubeVideoId("x".repeat(2049)), null);
 });
+
+import worker from "../index.mjs";
+
+test("health endpoint is public and does not expose configuration", async () => {
+  const response = await worker.fetch(new Request("https://studio.example/api/health"), {});
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    status: "ok",
+    service: "matudi-youtube-knowledge-api",
+    version: "0.1.0"
+  });
+});
+
+test("API POST requires a same-origin request", async () => {
+  const response = await worker.fetch(
+    new Request("https://studio.example/api/intake", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url: "https://youtu.be/dQw4w9WgXcQ" })
+    }),
+    {}
+  );
+  assert.equal(response.status, 403);
+});
+
+test("API POST rejects missing Access JWT", async () => {
+  const response = await worker.fetch(
+    new Request("https://studio.example/api/intake", {
+      method: "POST",
+      headers: {
+        origin: "https://studio.example",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({ url: "https://youtu.be/dQw4w9WgXcQ" })
+    }),
+    { CF_ACCESS_TEAM_DOMAIN: "example.cloudflareaccess.com", CF_ACCESS_AUD: "aud" }
+  );
+  assert.equal(response.status, 401);
+});
