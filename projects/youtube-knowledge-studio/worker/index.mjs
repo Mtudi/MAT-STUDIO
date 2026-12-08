@@ -91,7 +91,7 @@ export async function verifyAccessJwt(token, env) {
     if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) return false;
 
     const keys = await getAccessKeys(teamDomain);
-    const jwk = keys.find(key => key.kid === header.kid && key.kty === "RSA");
+    const jwk = keys.find(key => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256") && (!key.use || key.use === "sig"));
     if (!jwk) return false;
 
     const publicKey = await crypto.subtle.importKey(
@@ -103,12 +103,13 @@ export async function verifyAccessJwt(token, env) {
     );
 
     const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
-    return await crypto.subtle.verify(
+    const valid = await crypto.subtle.verify(
       "RSASSA-PKCS1-v1_5",
       publicKey,
       decodeBase64Url(parts[2]),
       signed
     );
+    return valid ? claims : false;
   } catch {
     return false;
   }
@@ -131,7 +132,11 @@ async function readJson(request) {
   }
 
   try {
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { error: "invalid_json", message: "JSON body must be an object." };
+    }
+    return parsed;
   } catch {
     return { error: "invalid_json", message: "Request body is not valid JSON." };
   }
@@ -153,7 +158,10 @@ function errorStatus(code) {
     provider_unavailable: 502,
     model_unavailable: 502,
     model_quota: 429,
-    model_failed: 502
+    model_failed: 502,
+    configuration: 503,
+    rate_limited: 429,
+    origin_rejected: 403
   })[code] || 400;
 }
 
@@ -371,13 +379,21 @@ export default {
     }
 
     const origin = request.headers.get("origin");
-    if (origin && origin !== url.origin) {
+    if (origin !== url.origin) {
       return json({ error: "origin_rejected", message: "Cross-origin requests are not accepted." }, 403);
     }
 
     const assertion = request.headers.get("cf-access-jwt-assertion");
-    if (!(await verifyAccessJwt(assertion, env))) {
+    const identity = await verifyAccessJwt(assertion, env);
+    if (!identity) {
       return json({ error: "unauthorized", message: "A valid Cloudflare Access session is required." }, 401);
+    }
+
+    const rate = await env.API_RATE_LIMITER.limit({
+      key: String(identity.sub || "authenticated-user") + ":" + url.pathname
+    });
+    if (!rate.success) {
+      return json({ error: "rate_limited", message: "Request limit reached. Wait one minute before retrying." }, 429, { "retry-after": "60" });
     }
 
     const body = await readJson(request);
