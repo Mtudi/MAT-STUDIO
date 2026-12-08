@@ -84,7 +84,8 @@
               <label class="field-label" for="transcript">TRANSCRIPT / NOTES</label>
               <span id="transcriptCount" class="counter">0 characters</span>
             </div>
-            <textarea id="transcript" rows="6" placeholder="Paste the transcript retrieved through TubeAlfred, or source notes. The text stays in this browser tab; this app does not upload it."></textarea>
+            <textarea id="transcript" rows="6" placeholder="Fetch captions automatically or paste a transcript here."></textarea>
+            <div class="action-grid intake-actions"><button id="fetchTranscript" class="button button-secondary" type="button">Fetch transcript via TubeAlfred</button></div>
             <p class="field-hint">Large transcripts are fine for local drafting. The analysis prompt may be too large for one chat message; split long transcripts into chapters or segments.</p>
           </section>
 
@@ -131,6 +132,10 @@
               <label class="field-label" for="application">MAT-STUDIO APPLICATION</label>
               <textarea id="application" rows="2" placeholder="Which project or reusable skill can benefit, and what is the bounded next step?"></textarea>
             </div>
+            <div class="field">
+              <label class="field-label" for="aiDraft">AI-GENERATED MARKDOWN DRAFT / EDIT BEFORE EXPORT</label>
+              <textarea id="aiDraft" rows="10" placeholder="Run AI analysis to generate the complete Markdown study. You can edit the result here before export."></textarea>
+            </div>
           </section>
 
           <section class="panel export-panel">
@@ -140,10 +145,11 @@
             </div>
             <div class="notice">
               <span class="notice-mark">!</span>
-              <p><strong>Human review required.</strong> This studio does not fetch transcripts or call an AI model. Use the prepared prompt in ChatGPT with TubeAlfred, then review the claims before saving.</p>
+              <p><strong>Human review required.</strong> When hosted behind Cloudflare Access with provider secrets configured, this studio can fetch captions and request an AI draft. Manual prompt mode remains available as a fallback.</p>
             </div>
             <div class="action-grid">
-              <button id="preparePrompt" class="button button-primary" type="button">Prepare AI prompt <span>↗</span></button>
+              <button id="runAnalysis" class="button button-primary" type="button">Run AI analysis <span>↗</span></button>
+              <button id="preparePrompt" class="button button-secondary" type="button">Prepare manual AI prompt</button>
               <button id="copyMarkdown" class="button button-secondary" type="button">Copy Markdown</button>
               <button id="downloadMarkdown" class="button button-secondary" type="button">Download .md</button>
               <button id="loadSample" class="button button-quiet" type="button">Load sample study</button>
