@@ -39,7 +39,8 @@
   }
   function markdown() {
     const title = safeText(fields.videoTitle.value) || "Untitled video study";
-    const url = canonicalUrl();
+    const videoId = videoIdFromUrl(fields.videoUrl.value);
+    const url = videoId ? "https://www.youtube.com/watch?v=" + videoId : "";
     const source = [
       "**Video:** " + (url ? "[" + title.replace(/[\[\]]/g, "") + "](" + url + ")" : title),
       fields.channel.value.trim() ? "**Channel:** " + safeText(fields.channel.value) : "",
