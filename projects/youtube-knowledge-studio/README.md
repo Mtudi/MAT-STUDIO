@@ -11,9 +11,9 @@ This first version is a static, dependency-free browser app:
 - Provides editable case-study sections and a live Markdown preview.
 - Copies or downloads the Markdown artifact.
 
-## Important integration boundary
+## Current integration boundary
 
-The app does **not** call TubeAlfred directly. TubeAlfred is currently available as a connected ChatGPT tool, not as a browser API credential configured for this project. Therefore:
+The browser app does **not** call TubeAlfred or an AI provider directly. TubeAlfred has a separate REST API for application developers, but this repository does not yet have a configured API key or backend deployment. Therefore, the current workflow remains:
 1. Paste a YouTube URL into the studio.
 2. Retrieve metadata/transcript through the connected TubeAlfred workflow in ChatGPT.
 3. Paste the transcript and source facts into the studio.
@@ -23,6 +23,18 @@ The app does **not** call TubeAlfred directly. TubeAlfred is currently available
 
 No GitHub token, AI provider key, or TubeAlfred credential is stored in browser code. No transcript is uploaded by the static app. Browser local storage is not used.
 
+## Planned secure integration
+
+The proposed backend design is documented in [YouTube Knowledge Pipeline Architecture](../../docs/architecture/youtube-knowledge-pipeline.md). It specifies:
+- Cloudflare Workers + Static Assets for one frontend/backend origin.
+- Cloudflare Access authentication and server-side secret storage.
+- TubeAlfred REST for transcript retrieval.
+- Gemini Developer API behind an AI-provider adapter.
+- A repository-scoped GitHub App for draft-branch commits and pull requests.
+- Human review before any GitHub write; no direct writes to `main`.
+
+The backend is **not implemented or deployed**. Setup requires provider keys, Cloudflare Access configuration, and a GitHub App installation. Never paste keys into chat or commit them.
+
 ## Run locally
 
 Open `index.html` in a modern browser. No build step, package manager, or external dependency is required.
@@ -31,9 +43,9 @@ Open `index.html` in a modern browser. No build step, package manager, or extern
 
 | Layer | Classification | MVP decision |
 |---|---|---|
-| UI/UX | Required | Responsive, keyboard-accessible form and preview |
+| UI/UX | Required | Responsive form and preview |
 | Database | N/A | No persistent server data; user exports Markdown |
-| Authentication | N/A | No account or private server operation |
+| Authentication | N/A | Current local-only MVP has no account or private server operation |
 | Authorization | N/A | No protected resource is accessed |
 | Secrets | Required | No secrets in client; no secret-bearing integration |
 | Hosting | Optional | Static hosting can be added after review |
@@ -54,7 +66,3 @@ Open `index.html` in a modern browser. No build step, package manager, or extern
 - Accessibility: semantic labels, visible focus, keyboard operation and live status are implemented; formal WCAG audit pending.
 - Security: no external dependencies, no credential fields, no remote API calls; input rendering uses text nodes / escaped Markdown.
 - Production readiness: **not claimed**.
-
-## Next integration phase
-
-A true one-click pipeline requires a trusted server-side integration for transcript retrieval and AI analysis, plus an approved GitHub write mechanism. Do not put PATs or provider credentials in the browser. Add those integrations only after selecting and configuring the relevant server-side credentials and permissions.
