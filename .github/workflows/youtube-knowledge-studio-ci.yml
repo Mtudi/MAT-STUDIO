@@ -32,5 +32,7 @@ jobs:
         run: node --test worker/tests/*.test.mjs
       - name: Validate Wrangler JSON configuration
         run: node -e "JSON.parse(require('node:fs').readFileSync('wrangler.jsonc', 'utf8')); console.log('wrangler.jsonc is valid JSON')"
+      - name: Validate and bundle Worker without deploying
+        run: npx wrangler@4.36.0 deploy --dry-run --outdir /tmp/matudi-youtube-worker-build
       - name: Check static asset entrypoints
         run: node -e "const fs=require('node:fs'); for (const p of ['public/index.html','public/styles.css','public/app.js']) if (!fs.existsSync(p)) throw new Error('Missing '+p); console.log('Static asset entrypoints exist')"
