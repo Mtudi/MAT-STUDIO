@@ -32,7 +32,7 @@ Never add real credentials to `wrangler.jsonc`, source files, GitHub, or chat. F
 ## Local setup
 
 1. Install a current Node.js LTS release.
-2. From this directory, run `npx wrangler dev`. Static assets are served only from `./public`; Worker source and configuration stay outside the public asset directory.
+2. From `projects/youtube-knowledge-studio/` (the directory containing `wrangler.jsonc`), run `npx wrangler dev`. Static assets are served only from `./public`; Worker source and configuration stay outside the public asset directory.
 3. Configure Cloudflare Access variables and secrets in your local environment. Do not disable JWT verification for a public preview.
 4. Run unit tests with `node --test worker/tests/*.test.mjs`.
 
