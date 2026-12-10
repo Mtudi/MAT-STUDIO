@@ -57,7 +57,7 @@ Default application limits are 12 requests per guest per 15 minutes and 50 reque
 
 Free tiers are provider-controlled quotas, not unlimited token grants. Provider limits, available models, and access rules can change. OpenRouter usage metadata is displayed only when the upstream stream actually returns it; otherwise the UI says usage was not reported. The router does not fabricate token counts.
 
-The API enforces request-size limits and in-process guest/IP throttles. Serverless instances may have independent memory, so these throttles are not a globally consistent quota ledger. Provider-side rate limits remain authoritative.
+The API enforces request-size limits and atomic, persistent guest/IP request limits in Supabase Postgres. Provider-side token quotas and rate limits remain authoritative; MAT AI does not promise unlimited free tokens.
 
 ## Deployment
 
