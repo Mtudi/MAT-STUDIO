@@ -10,7 +10,7 @@ function cors(origin, env) {
   return { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
 }
 async function consumePersistentQuota(guestId, ip, env) {
-  if (!env.SUPABASE_SERVICE_ROLE_KEY || !env.MAT_AI_RATE_LIMIT_SALT) {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY || !env.MAT_AI_RATE_LIMIT_SALT || env.MAT_AI_RATE_LIMIT_SALT.length < 32) {
     throw new Error("Persistent quota is not configured.");
   }
   const key = await crypto.subtle.importKey(
