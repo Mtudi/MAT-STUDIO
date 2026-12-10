@@ -8,6 +8,7 @@ MAT AI is a separate interface and API route inside MAT-STUDIO. It reuses the ex
 - `projects/mat-ai-design/app.js` — guest auth, streaming chat, and local conversation history.
 - `api/mat-ai-chat.js` — server-side provider router and request validation.
 - `api/supabase-config` — existing public Supabase configuration endpoint.
+- `cloudflare/worker.js` + `wrangler.toml` — alternative edge API host if Vercel preview builds remain blocked.
 - Provider credentials are server-only environment variables.
 
 ## Provider order
