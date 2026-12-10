@@ -110,14 +110,18 @@ module.exports = async function handler(req, res) {
   if (!available.length) return json(res, 503, { error: "No provider is configured. Add OPENROUTER_API_KEY or GROQ_API_KEY to the server environment." });
   const preferred = body.provider === "groq" || body.provider === "openrouter" ? body.provider : "auto";
   const candidates = preferred === "auto" ? available : [...available.filter(p => p.id === preferred), ...available.filter(p => p.id !== preferred)];
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 55000);
   let headersSent = false;
+  let clientDisconnected = false;
+  let activeController = null;
+  res.on("close", () => { clientDisconnected = true; if (activeController) activeController.abort(); });
   let selected = null;
   const send = payload => res.write("data: " + JSON.stringify(payload) + "\n\n");
   try {
     for (const provider of candidates) {
-      if (controller.signal.aborted) break;
+      if (clientDisconnected) break;
+      const controller = new AbortController();
+      activeController = controller;
+      const providerTimeout = setTimeout(() => controller.abort(), 25000);
       let upstream;
       try {
         upstream = await fetch(provider.url, {
@@ -133,8 +137,13 @@ module.exports = async function handler(req, res) {
           }),
           signal: controller.signal
         });
-      } catch { continue; }
+      } catch {
+        clearTimeout(providerTimeout); activeController = null;
+        if (clientDisconnected) break;
+        continue;
+      }
       if (!upstream.ok || !upstream.body || !upstream.body.getReader) {
+        clearTimeout(providerTimeout); activeController = null;
         try { await upstream.body?.cancel(); } catch {}
         continue;
       }
@@ -162,7 +171,6 @@ module.exports = async function handler(req, res) {
                 res.setHeader("X-Accel-Buffering", "no");
                 res.setHeader("X-MAT-AI-Provider", provider.id);
                 if (typeof res.flushHeaders === "function") res.flushHeaders();
-                res.on("close", () => controller.abort());
                 send({ provider: provider.id, model: provider.model });
               }
               providerText += parsed.token;
@@ -181,12 +189,14 @@ module.exports = async function handler(req, res) {
               res.setHeader("Cache-Control", "no-cache, no-transform"); res.setHeader("Connection", "keep-alive");
               res.setHeader("X-Accel-Buffering", "no"); res.setHeader("X-MAT-AI-Provider", provider.id);
               if (typeof res.flushHeaders === "function") res.flushHeaders();
-              res.on("close", () => controller.abort()); send({ provider: provider.id, model: provider.model });
+              send({ provider: provider.id, model: provider.model });
             }
             providerText += parsed.token; send({ token: parsed.token });
           }
         }
       } catch { providerFailed = true; }
+      clearTimeout(providerTimeout); activeController = null;
+      if (clientDisconnected) return res.end();
       if (providerText.trim() && !providerFailed) {
         if (providerUsage) send({ usage: providerUsage });
         send({ done: true, provider: provider.id, model: provider.model });
@@ -203,7 +213,5 @@ module.exports = async function handler(req, res) {
     if (!headersSent) return json(res, 502, { error: "MAT AI could not complete this request." });
     send({ error: "The connection was interrupted." });
     return res.end();
-  } finally {
-    clearTimeout(timeout);
   }
 };
