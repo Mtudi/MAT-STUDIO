@@ -36,35 +36,34 @@ self.addEventListener("fetch", event => {
   if (url.origin !== scope.origin || !url.href.startsWith(scope.href)) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./", copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_NAME);
-          return (await cache.match(request)) ||
-            (await cache.match("./")) ||
-            (await cache.match("./index.html"));
-        })
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          // Keep the app entry point available after the first successful visit.
+          event.waitUntil(cache.put("./", response.clone()));
+        }
+        return response;
+      } catch {
+        return (await cache.match(request)) ||
+          (await cache.match("./")) ||
+          (await cache.match("./index.html")) ||
+          Response.error();
+      }
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+
+    const response = await fetch(request);
+    if (response.ok && response.type === "basic") {
+      const cache = await caches.open(CACHE_NAME);
+      event.waitUntil(cache.put(request, response.clone()));
+    }
+    return response;
+  })());
 });
