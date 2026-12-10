@@ -70,6 +70,7 @@ function providerList(env) {
 async function firstToken(provider, messages, system) {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 25000);
+  let handedOff = false;
   try {
     const response = await fetch(provider.url, {
       method: "POST", headers: { "Content-Type": "application/json", ...provider.headers },
@@ -78,7 +79,7 @@ async function firstToken(provider, messages, system) {
     });
     if (!response.ok || !response.body) { try { await response.body?.cancel(); } catch {} return null; }
     const reader = response.body.getReader(), decoder = new TextDecoder();
-    let buffer = "", handedOff = false;
+    let buffer = "";
     while (true) {
       const part = await reader.read();
       if (part.done) return null;
