@@ -91,4 +91,4 @@ Live path after Vercel deployment: `https://mat-studio.vercel.app/projects/mat-a
 - Local conversation history.
 - Provider-reported token usage when available.
 
-Not implemented yet: cross-device sync, user accounts, provider quota dashboards, persistent global usage accounting, Gemini server adapter, attachments/vision, tools, or web search.
+Not implemented yet: cross-device sync, non-anonymous user accounts, provider quota dashboards, persistent token-usage accounting, Gemini server adapter, attachments/vision, tools, or web search. Persistent guest/IP request-abuse quotas are implemented separately; they do not measure provider token consumption. Quota-row cleanup is documented but not scheduled.
