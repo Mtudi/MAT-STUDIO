@@ -90,13 +90,13 @@ main{padding:44px 0 80px}.welcome{display:flex;justify-content:space-between;ali
   window.NOIR_UPDATE_READY=ready;
   const finish=()=>{if(finished)return;finished=true;resolveReady();if(screen)screen.classList.add('is-done');};
   const setStatus=(a,b)=>{if(status)status.textContent=a;if(detail)detail.textContent=b||'';};
-  if(sessionStorage.getItem('noir-update-reload')==='1')sessionStorage.removeItem('noir-update-reload');
+  try{if(sessionStorage.getItem('noir-update-reload')==='1')sessionStorage.removeItem('noir-update-reload');}catch(_){}
   if(!('serviceWorker' in navigator)||!window.isSecureContext){setStatus('Opening NOIR','Offline storage stays on this device.');finish();return;}
   const hadController=!!navigator.serviceWorker.controller;
   const timeout=setTimeout(()=>{setStatus('Opening saved version','Update check took too long.');finish();},15000);
   const complete=()=>{clearTimeout(timeout);finish();};
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(reloadForUpdate){sessionStorage.setItem('noir-update-reload','1');location.reload();return;}
+    if(reloadForUpdate){try{sessionStorage.setItem('noir-update-reload','1');}catch(_){}location.reload();return;}
     complete();
   });
   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(async registration=>{
