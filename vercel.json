@@ -8,6 +8,9 @@
     },
     "api/xi-auth.js": {
       "maxDuration": 10
+    },
+    "api/mat-ai-chat.js": {
+      "maxDuration": 60
     }
   }
 }
