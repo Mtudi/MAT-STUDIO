@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "NOIR — Digital Experiences",
+  "name": "NOIR — Personal Space",
   "short_name": "NOIR",
-  "description": "A focused digital studio experience.",
+  "description": "A private, offline-first space for personal notes and tasks.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
