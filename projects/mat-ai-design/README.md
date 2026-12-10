@@ -44,9 +44,25 @@ The API enforces request-size limits and in-process guest/IP throttles. Serverle
 
 ## Deployment
 
-The app is intended to run on the existing MAT-STUDIO Vercel deployment because the API routes and Supabase configuration endpoint are server-side. A static GitHub Pages preview can show the design but cannot execute these API routes.
+The default app path targets the existing MAT-STUDIO Vercel deployment. Vercel preview checks on this branch reported account-level `build-rate-limit` failures, so the branch has not been deployed there.
 
-Live path after deployment: `https://mat-studio.vercel.app/projects/mat-ai-design/index.html`
+### Alternative: Cloudflare Workers
+
+A platform-neutral Worker adapter is included at `cloudflare/worker.js`, with `wrangler.toml`. Cloudflare's official Workers Free limits currently list 100,000 requests/day and 10 ms CPU per request; network wait time is not counted as CPU time. See [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/).
+
+1. Install Wrangler and authenticate: `npm install -g wrangler`, then `wrangler login`.
+2. Add server secrets (never commit them):
+   - `wrangler secret put SUPABASE_URL`
+   - `wrangler secret put SUPABASE_PUBLISHABLE_KEY`
+   - `wrangler secret put OPENROUTER_API_KEY`
+   - `wrangler secret put GROQ_API_KEY` (optional fallback)
+3. Deploy the Worker: `wrangler deploy`.
+4. Set `window.MAT_AI_API_BASE` before loading `app.js` to the returned Worker origin, e.g. `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev`.
+5. Set `MAT_STUDIO_ORIGIN` in `wrangler.toml` to the exact browser origin serving MAT AI, then deploy again.
+
+Cloudflare hosting is prepared in source only. It has not been deployed because no Cloudflare account connection or authorization is available in this workflow. A static GitHub Pages preview cannot execute API routes by itself.
+
+Live path after Vercel deployment: `https://mat-studio.vercel.app/projects/mat-ai-design/index.html`
 
 ## Current scope
 
