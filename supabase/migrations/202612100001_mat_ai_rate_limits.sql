@@ -10,7 +10,7 @@ create table if not exists public.mat_ai_rate_limits (
 );
 
 alter table public.mat_ai_rate_limits enable row level security;
-revoke all on table public.mat_ai_rate_limits from public, anon, authenticated;
+revoke all on table public.mat_ai_rate_limits from public, anon, authenticated, service_role;
 
 create or replace function public.mat_ai_consume_rate_limit(
   p_guest_id uuid,
@@ -107,6 +107,8 @@ $$;
 
 revoke all on function public.mat_ai_consume_rate_limit(uuid, text, integer, integer, integer, integer) from public, anon, authenticated;
 grant execute on function public.mat_ai_consume_rate_limit(uuid, text, integer, integer, integer, integer) to service_role;
+
+notify pgrst, 'reload schema';
 
 -- Schedule periodic cleanup with Supabase Cron if enabled:
 -- delete from public.mat_ai_rate_limits
