@@ -17,6 +17,8 @@ main{padding:44px 0 80px}.welcome{display:flex;justify-content:space-between;ali
 .hero-grid{display:grid;grid-template-columns:1.5fr .8fr;gap:14px;margin-bottom:14px}.focus-card,.stats-card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px}.focus-card{min-height:205px;position:relative;overflow:hidden;padding:25px 28px;display:flex;align-items:center;justify-content:space-between}.focus-copy{position:relative;z-index:2;max-width:400px}.focus-copy h2{font-size:clamp(25px,3.5vw,38px);letter-spacing:-.055em;line-height:1.08;margin:12px 0}.focus-copy p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.focus-art{width:180px;height:160px;position:absolute;right:12px;top:20px;display:grid;place-items:center;opacity:.88;pointer-events:none}.orbit{position:absolute;width:145px;height:145px;border:1px solid #ffffff22;border-radius:50%;transform:rotate(-25deg) scaleY(.42)}.orbit.two{width:175px;transform:rotate(55deg) scaleY(.42);border-color:#f0443555}.core-wrap{width:105px;height:125px;position:relative;display:grid;place-items:center;animation:float 7s ease-in-out infinite}.core{width:74px;height:105px;clip-path:polygon(50% 0,95% 24%,84% 79%,50% 100%,16% 79%,5% 24%);background:linear-gradient(140deg,#ff7164 0%,#c82720 30%,#50110e 60%,#130b0b 100%);filter:drop-shadow(0 0 30px #f0443533);transform:rotate(18deg);animation:turn 24s linear infinite}.core:after{content:"";position:absolute;inset:12%;border:1px solid #ffffff44;clip-path:polygon(50% 0,95% 24%,84% 79%,50% 100%,16% 79%,5% 24%)}.stats-card{padding:23px 24px;display:flex;flex-direction:column;justify-content:space-between}.stats-head{display:flex;justify-content:space-between;align-items:center}.stats-head span:last-child{color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat strong{display:block;font-size:32px;letter-spacing:-.06em;font-weight:600}.stat span{font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.progress{height:3px;background:#292929;margin-top:15px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:26px 0 14px}.tabs{display:flex;gap:5px}.tab{border:0;background:transparent;color:var(--muted);padding:10px 14px;border-radius:3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.tab[aria-pressed=true]{background:#1d1d1d;color:white}.toolbar-right{display:flex;gap:8px;align-items:center}.search{width:min(220px,35vw);background:#111;border:1px solid var(--line);border-radius:3px;color:white;padding:10px 12px;font-size:11px}.content-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}.panel{padding:21px;min-height:280px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.panel-title{font-size:12px;font-weight:600;letter-spacing:.04em}.panel-count{font-size:9px;color:var(--muted);letter-spacing:.1em}.task-list,.note-list{display:flex;flex-direction:column;gap:8px}.task-item{display:flex;align-items:flex-start;gap:11px;padding:13px 12px;background:#161616;border:1px solid transparent;border-radius:3px;transition:border-color .2s}.task-item:hover,.note-item:hover{border-color:#ffffff22}.check{appearance:none;width:16px;height:16px;flex:0 0 16px;border:1px solid #65615e;border-radius:50%;margin:1px 0 0;cursor:pointer;position:relative}.check:checked{background:var(--red);border-color:var(--red)}.check:checked:after{content:"";position:absolute;width:7px;height:4px;border-left:1.5px solid white;border-bottom:1.5px solid white;transform:rotate(-45deg);left:4px;top:4px}.task-main{min-width:0;flex:1}.task-title{font-size:12px;line-height:1.5;overflow-wrap:anywhere}.task-item.done .task-title{text-decoration:line-through;color:#777}.task-meta{display:flex;gap:10px;align-items:center;margin-top:5px;color:#777;font-size:9px}.task-meta .overdue{color:#ff8176}.item-actions{display:flex;gap:5px;opacity:.65}.icon-btn{border:0;background:transparent;color:#888;padding:3px 5px;cursor:pointer;font-size:13px}.icon-btn:hover{color:white}.note-item{background:#161616;border:1px solid transparent;border-radius:3px;padding:14px;cursor:pointer;text-align:left;display:block;width:100%}.note-title{font-size:12px;font-weight:600;display:block;overflow-wrap:anywhere}.note-preview{font-size:10px;color:#888;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}.note-date{display:block;color:#666;font-size:9px;margin-top:10px}.empty{padding:34px 12px;text-align:center;color:#777;font-size:11px;line-height:1.8}.empty b{display:block;color:#ccc;font-size:12px;font-weight:500;margin-bottom:4px}.bottom-note{margin-top:24px;color:#555;font-size:9px;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
 .modal-backdrop{position:fixed;inset:0;background:#000b;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}.modal{width:min(480px,100%);background:#111;border:1px solid #ffffff24;border-radius:5px;padding:24px;box-shadow:0 25px 100px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.modal-head h2{font-size:20px;letter-spacing:-.04em;margin:0}.close{border:0;background:transparent;color:#888;font-size:22px;cursor:pointer}.field{display:block;margin:13px 0}.field span{display:block;color:#999;font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;background:#191919;border:1px solid var(--line);border-radius:3px;color:white;padding:12px;font-size:12px}.field textarea{min-height:140px;resize:vertical;line-height:1.6}.field input::placeholder,.field textarea::placeholder{color:#666}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:30;background:#eee;color:#111;padding:11px 16px;border-radius:3px;font-size:11px;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}.storage-warning{display:none;margin:0 0 15px;padding:11px 13px;border:1px solid #f0443566;background:#f0443512;color:#ffaaa2;font-size:11px;line-height:1.5}
+
+.boot-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#090909;padding:24px;transition:opacity .22s ease,visibility .22s ease}.boot-screen.is-done{opacity:0;visibility:hidden;pointer-events:none}.boot-inner{width:min(320px,100%);text-align:center}.boot-mark{font-size:23px;font-weight:850;letter-spacing:.3em}.boot-mark span{color:var(--red)}.boot-spinner{width:22px;height:22px;border:2px solid #ffffff22;border-top-color:var(--red);border-radius:50%;margin:30px auto 18px;animation:boot-spin .8s linear infinite}.boot-status{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#aaa}.boot-detail{font-size:10px;color:#666;margin-top:9px;line-height:1.6}@keyframes boot-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.boot-spinner{animation:none}}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(3deg)}}@keyframes turn{to{transform:rotate(378deg)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:760px){.shell{width:calc(100% - 32px)}.topbar{height:66px}.top-meta{font-size:9px;gap:10px}.top-meta .status{display:none}main{padding:32px 0 55px}.welcome{align-items:flex-start}.welcome h1{font-size:39px}.welcome p{font-size:11px}.date-label{font-size:9px}.date-label strong{font-size:11px}.hero-grid{grid-template-columns:1fr}.focus-card{min-height:180px;padding:22px}.focus-art{right:-8px;opacity:.6}.stats-card{min-height:140px}.stats{grid-template-columns:repeat(2,1fr)}.stats-card .progress{margin-top:10px}.toolbar{align-items:flex-start;flex-direction:column}.toolbar-right{width:100%}.search{width:100%;flex:1}.content-grid{grid-template-columns:1fr}.panel{min-height:0}.bottom-note{font-size:8px;flex-wrap:wrap}}
@@ -24,6 +26,8 @@ main{padding:44px 0 80px}.welcome{display:flex;justify-content:space-between;ali
 </style>
 </head>
 <body>
+<div class="boot-screen" id="bootScreen" role="status" aria-live="polite"><div class="boot-inner"><div class="boot-mark">N<span>O</span>IR.</div><div class="boot-spinner" aria-hidden="true"></div><div class="boot-status" id="bootStatus">Checking for updates</div><div class="boot-detail" id="bootDetail">Your private space is getting ready.</div></div></div>
+
 <header class="shell topbar">
 <a class="brand" href="./" aria-label="NOIR home">N<span>O</span>IR.</a>
 <div class="top-meta"><span class="status"><i class="dot"></i> LOCAL MODE</span><span id="clock">—</span><button class="pill" id="installBtn" hidden>Install app</button></div>
@@ -73,6 +77,57 @@ main{padding:44px 0 80px}.welcome{display:flex;justify-content:space-between;ali
 </section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const screen=document.getElementById('bootScreen');
+  const status=document.getElementById('bootStatus');
+  const detail=document.getElementById('bootDetail');
+  let resolveReady;
+  let finished=false;
+  let reloadForUpdate=false;
+  const ready=new Promise(resolve=>{resolveReady=resolve;});
+  window.NOIR_UPDATE_READY=ready;
+  const finish=()=>{if(finished)return;finished=true;resolveReady();if(screen)screen.classList.add('is-done');};
+  const setStatus=(a,b)=>{if(status)status.textContent=a;if(detail)detail.textContent=b||'';};
+  if(sessionStorage.getItem('noir-update-reload')==='1')sessionStorage.removeItem('noir-update-reload');
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){setStatus('Opening NOIR','Offline storage stays on this device.');finish();return;}
+  const hadController=!!navigator.serviceWorker.controller;
+  const timeout=setTimeout(()=>{setStatus('Opening saved version','Update check took too long.');finish();},15000);
+  const complete=()=>{clearTimeout(timeout);finish();};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(reloadForUpdate){sessionStorage.setItem('noir-update-reload','1');location.reload();return;}
+    complete();
+  });
+  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(async registration=>{
+    const activateUpdate=worker=>{
+      if(!worker||!hadController)return;
+      reloadForUpdate=true;
+      setStatus('Applying update','Installing the latest NOIR version.');
+      worker.postMessage({type:'NOIR_SKIP_WAITING'});
+    };
+    registration.addEventListener('updatefound',()=>{
+      const worker=registration.installing;
+      if(!worker)return;
+      worker.addEventListener('statechange',()=>{
+        if(worker.state==='installed'&&hadController)activateUpdate(registration.waiting||worker);
+        if(worker.state==='activated'&&!hadController)complete();
+      });
+    });
+    try{await registration.update();}catch(_){/* Offline: use the installed app shell. */}
+    if(registration.waiting&&hadController){activateUpdate(registration.waiting);return;}
+    if(registration.installing){
+      const worker=registration.installing;
+      worker.addEventListener('statechange',()=>{
+        if(worker.state==='installed'&&hadController)activateUpdate(registration.waiting||worker);
+        if(worker.state==='activated'&&!hadController)complete();
+      });
+      return;
+    }
+    complete();
+  }).catch(()=>{setStatus('Opening saved version','The network is unavailable.');complete();});
+})();
+</script>
 <script>
 (() => {
   'use strict';
@@ -238,10 +293,11 @@ main{padding:44px 0 80px}.welcome{display:flex;justify-content:space-between;ali
   let installPrompt=null;
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('installBtn').hidden=false;});
   $('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').hidden=true;});
-  if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+  
   (async()=>{
-    try {state.db=await openDatabase();await refresh();state.ready=true;}
+    try {await (window.NOIR_UPDATE_READY||Promise.resolve());state.db=await openDatabase();await refresh();state.ready=true;}
     catch(error){$('storageWarning').style.display='block';$('storageWarning').textContent='Your browser could not open local storage. Notes and tasks cannot be saved here. Try opening NOIR in Chrome and check available device storage.';}
+    finally {const boot=$('bootScreen');if(boot)boot.classList.add('is-done');}
   })();
 })();
 </script>
