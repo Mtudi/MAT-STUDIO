@@ -11,7 +11,6 @@ create table if not exists public.mat_ai_rate_limits (
 
 alter table public.mat_ai_rate_limits enable row level security;
 revoke all on table public.mat_ai_rate_limits from public, anon, authenticated;
-grant all on table public.mat_ai_rate_limits to service_role;
 
 create or replace function public.mat_ai_consume_rate_limit(
   p_guest_id uuid,
