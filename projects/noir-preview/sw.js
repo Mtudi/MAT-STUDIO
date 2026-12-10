@@ -1,5 +1,5 @@
-/* NOIR offline app shell — scoped to /MAT-STUDIO/noir-preview/ */
-const CACHE_NAME = "noir-shell-v2";
+/* NOIR offline app shell — scope follows the deployed app directory. */
+const CACHE_NAME = "noir-shell-v3";
 const APP_ROOT = new URL("./", self.registration.scope);
 const APP_INDEX = new URL("index.html", APP_ROOT);
 const APP_SHELL = [
@@ -13,8 +13,11 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(APP_SHELL);
-    await self.skipWaiting();
   })());
+});
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "NOIR_SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
