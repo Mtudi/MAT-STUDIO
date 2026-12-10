@@ -53,7 +53,7 @@ async function firstToken(provider, messages, system) {
     });
     if (!response.ok || !response.body) { try { await response.body?.cancel(); } catch {} return null; }
     const reader = response.body.getReader(), decoder = new TextDecoder();
-    let buffer = "";
+    let buffer = "", handedOff = false;
     while (true) {
       const part = await reader.read();
       if (part.done) return null;
@@ -63,11 +63,14 @@ async function firstToken(provider, messages, system) {
         const frame = buffer.slice(0, boundary); buffer = buffer.slice(boundary + 2);
         let parsed;
         try { parsed = parseFrame(frame); } catch { return null; }
-        if (parsed.token) { clearTimeout(timer); return { reader, decoder, buffer, first: parsed.token, usage: parsed.usage, abort }; }
+        if (parsed.token) {
+          handedOff = true;
+          return { reader, decoder, buffer, first: parsed.token, usage: parsed.usage, abort, timer };
+        }
       }
     }
   } catch { return null; }
-  finally { clearTimeout(timer); }
+  finally { if (!handedOff) clearTimeout(timer); }
 }
 function streamResponse(first, provider, headers) {
   const body = new ReadableStream({
@@ -99,9 +102,11 @@ function streamResponse(first, provider, headers) {
       } catch (error) {
         send({ error: error.message || "Provider stream interrupted." });
         controller.close();
+      } finally {
+        clearTimeout(first.timer);
       }
     },
-    cancel() { first.abort.abort(); }
+    cancel() { clearTimeout(first.timer); first.abort.abort(); }
   });
   return new Response(body, { status: 200, headers: { ...headers, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" } });
 }
