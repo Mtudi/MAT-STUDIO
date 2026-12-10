@@ -19,7 +19,7 @@ async function consumePersistentQuota(guestId, ip, env) {
   );
   const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(ip || "unknown"));
   const ipHash = Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
-  const endpoint = env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/rpc/mat_ai_consume_rate_limit";
+  const endpoint = env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/mat_ai_consume_rate_limit";
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
