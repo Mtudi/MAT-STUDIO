@@ -61,7 +61,13 @@ The API enforces request-size limits and atomic, persistent guest/IP request lim
 
 ## Deployment
 
-The default app path targets the existing MAT-STUDIO Vercel deployment. Vercel preview checks on this branch reported account-level `build-rate-limit` failures, so the branch has not been deployed there.
+The default app path is intended to be served from the existing MAT-STUDIO Vercel project. Current deployment inspection found Vercel deployments marked `READY` for `matudi-digital-chaos` and `matudi-ai-workspace-preview` on this branch, but their build logs show the repository root as the entrypoint, near-empty build output, and no prepared application files. Both preview projects also report no environment variables. These deployments are therefore not verified MAT AI previews and must not be presented as a working app. Other Vercel checks on the branch have also reported account-level `build-rate-limit` failures.
+
+### Existing MATUDI AI Engine — alternative integration candidate
+
+A separate `matudi-ai-engine` Vercel production deployment exists from the `Mtudi/MAT-CORE` repository. Its project environment lists Gemini provider configuration and a server-side engine token. The existing `mat-studio` Vercel project also has server-side `MATUDI_ENGINE_URL` and `MATUDI_ENGINE_TOKEN` variables, alongside OpenRouter and public Supabase configuration. This offers a potential route that avoids depending on the inactive Supabase project for provider access.
+
+This engine is not yet integrated into MAT AI, and a live chat request through it has not been verified. The MAT AI preview projects do not have these environment variables. Do not assume the existing engine is an operational substitute until an authenticated end-to-end request is tested. The existing engine API is non-streaming and currently has a separate owner/session model, so integration requires an explicit authentication and UX decision.
 
 ### Alternative: Cloudflare Workers
 
