@@ -1,30 +1,32 @@
 /* NOIR offline app shell — scoped to /MAT-STUDIO/noir-preview/ */
-const CACHE_NAME = "noir-shell-v1";
+const CACHE_NAME = "noir-shell-v2";
+const APP_ROOT = new URL("./", self.registration.scope);
+const APP_INDEX = new URL("index.html", APP_ROOT);
 const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icon.svg"
+  APP_ROOT.href,
+  APP_INDEX.href,
+  new URL("manifest.webmanifest", APP_ROOT).href,
+  new URL("icon.svg", APP_ROOT).href
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys
-          .filter(key => key.startsWith("noir-shell-") && key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter(key => key.startsWith("noir-shell-") && key !== CACHE_NAME)
+        .map(key => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", event => {
@@ -32,8 +34,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  const scope = new URL(self.registration.scope);
-  if (url.origin !== scope.origin || !url.href.startsWith(scope.href)) return;
+  if (url.origin !== APP_ROOT.origin || !url.pathname.startsWith(APP_ROOT.pathname)) return;
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
@@ -41,14 +42,18 @@ self.addEventListener("fetch", event => {
       try {
         const response = await fetch(request);
         if (response.ok) {
-          // Keep the app entry point available after the first successful visit.
-          event.waitUntil(cache.put("./", response.clone()));
+          const cacheKey = request.url;
+          try {
+            await cache.put(cacheKey, response.clone());
+          } catch (_) {
+            // A cache write must never prevent a successful navigation.
+          }
         }
         return response;
-      } catch {
+      } catch (_) {
         return (await cache.match(request)) ||
-          (await cache.match("./")) ||
-          (await cache.match("./index.html")) ||
+          (await cache.match(APP_ROOT.href)) ||
+          (await cache.match(APP_INDEX.href)) ||
           Response.error();
       }
     })());
@@ -56,14 +61,22 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith((async () => {
-    const cached = await caches.match(request);
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
     if (cached) return cached;
 
-    const response = await fetch(request);
-    if (response.ok && response.type === "basic") {
-      const cache = await caches.open(CACHE_NAME);
-      event.waitUntil(cache.put(request, response.clone()));
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === "basic") {
+        try {
+          await cache.put(request, response.clone());
+        } catch (_) {
+          // Keep the network response usable even if storage is unavailable.
+        }
+      }
+      return response;
+    } catch (_) {
+      return Response.error();
     }
-    return response;
   })());
 });
