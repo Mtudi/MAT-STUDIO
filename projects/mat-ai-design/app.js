@@ -42,7 +42,7 @@ async function initAuth() {
   if (authTask) return authTask;
   authTask = (async () => {
     try {
-      const response = await fetch("/api/supabase-config", { cache: "no-store" });
+      const response = await fetch(API_BASE + "/api/supabase-config", { cache: "no-store" });
       if (!response.ok) throw new Error("Supabase configuration unavailable on this deployment.");
       const config = await response.json();
       if (!config.url || !config.publishableKey) throw new Error("Supabase public configuration is incomplete.");
