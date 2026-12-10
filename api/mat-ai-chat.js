@@ -111,6 +111,7 @@ module.exports = async function handler(req, res) {
   const preferred = body.provider === "groq" || body.provider === "openrouter" ? body.provider : "auto";
   const candidates = preferred === "auto" ? available : [...available.filter(p => p.id === preferred), ...available.filter(p => p.id !== preferred)];
   const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 55000);
   let headersSent = false;
   let selected = null;
   const send = payload => res.write("data: " + JSON.stringify(payload) + "\n\n");
@@ -202,5 +203,7 @@ module.exports = async function handler(req, res) {
     if (!headersSent) return json(res, 502, { error: "MAT AI could not complete this request." });
     send({ error: "The connection was interrupted." });
     return res.end();
+  } finally {
+    clearTimeout(timeout);
   }
 };
