@@ -100,30 +100,27 @@ main{padding:44px 0 80px}.welcome{display:flex;justify-content:space-between;ali
     complete();
   });
   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(async registration=>{
+    let activationRequested=false;
     const activateUpdate=worker=>{
-      if(!worker||!hadController)return;
+      if(!worker||!hadController||activationRequested)return;
+      activationRequested=true;
       reloadForUpdate=true;
       setStatus('Applying update','Installing the latest NOIR version.');
       worker.postMessage({type:'NOIR_SKIP_WAITING'});
     };
-    registration.addEventListener('updatefound',()=>{
-      const worker=registration.installing;
+    const watchInstalling=worker=>{
       if(!worker)return;
-      worker.addEventListener('statechange',()=>{
+      const inspect=()=>{
         if(worker.state==='installed'&&hadController)activateUpdate(registration.waiting||worker);
         if(worker.state==='activated'&&!hadController)complete();
-      });
-    });
+      };
+      worker.addEventListener('statechange',inspect);
+      inspect();
+    };
+    registration.addEventListener('updatefound',()=>watchInstalling(registration.installing));
     try{await registration.update();}catch(_){/* Offline: use the installed app shell. */}
     if(registration.waiting&&hadController){activateUpdate(registration.waiting);return;}
-    if(registration.installing){
-      const worker=registration.installing;
-      worker.addEventListener('statechange',()=>{
-        if(worker.state==='installed'&&hadController)activateUpdate(registration.waiting||worker);
-        if(worker.state==='activated'&&!hadController)complete();
-      });
-      return;
-    }
+    if(registration.installing){watchInstalling(registration.installing);return;}
     complete();
   }).catch(()=>{setStatus('Opening saved version','The network is unavailable.');complete();});
 })();
