@@ -34,6 +34,11 @@ declare
   v_retry_guest integer := 0;
   v_retry_ip integer := 0;
 begin
+  -- Only the server-side Supabase service_role JWT may invoke this privileged RPC.
+  if coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') <> 'service_role' then
+    raise exception 'Not authorized to consume MAT AI quota' using errcode = '42501';
+  end if;
+
   if p_guest_id is null
      or p_ip_hash is null
      or p_ip_hash !~ '^[a-f0-9]{64}$'
