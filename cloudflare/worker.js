@@ -8,7 +8,7 @@ const json = (body, status, headers = {}) => new Response(JSON.stringify(body), 
 function cors(origin, env) {
   const allowed = env.MAT_STUDIO_ORIGIN || "https://mat-studio.vercel.app";
   if (origin && origin !== allowed) return null;
-  return { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
+  return { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
 }
 function limit(key, max, windowMs) {
   const now = Date.now(), item = guestLimits.get(key);
@@ -111,7 +111,12 @@ export default {
     const headers = cors(origin, env);
     if (!headers) return json({ error: "Origin not allowed." }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "POST, OPTIONS" });
+    const pathname = new URL(request.url).pathname;
+    if (request.method === "GET" && pathname.endsWith("/api/supabase-config")) {
+      if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return json({ error: "Supabase public configuration is missing." }, 503, headers);
+      return json({ url: env.SUPABASE_URL, publishableKey: env.SUPABASE_PUBLISHABLE_KEY }, 200, headers);
+    }
+    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "GET, POST, OPTIONS" });
     if (!String(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415, headers);
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid JSON body." }, 400, headers); }
