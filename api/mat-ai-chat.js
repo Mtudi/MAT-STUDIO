@@ -5,7 +5,7 @@ const { createHmac } = require("crypto");
 async function consumePersistentQuota(guestId, ip, env) {
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
   const salt = env.MAT_AI_RATE_LIMIT_SALT;
-  if (!serviceKey || !salt) throw new Error("Persistent quota is not configured.");
+  if (!serviceKey || !salt || salt.length < 32) throw new Error("Persistent quota is not configured or its HMAC salt is too short.");
   const ipHash = createHmac("sha256", salt).update(ip || "unknown").digest("hex");
   const endpoint = env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/mat_ai_consume_rate_limit";
   const response = await fetch(endpoint, {
