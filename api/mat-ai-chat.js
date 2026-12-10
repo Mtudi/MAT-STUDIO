@@ -7,7 +7,7 @@ async function consumePersistentQuota(guestId, ip, env) {
   const salt = env.MAT_AI_RATE_LIMIT_SALT;
   if (!serviceKey || !salt) throw new Error("Persistent quota is not configured.");
   const ipHash = createHmac("sha256", salt).update(ip || "unknown").digest("hex");
-  const endpoint = env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/rpc/mat_ai_consume_rate_limit";
+  const endpoint = env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/mat_ai_consume_rate_limit";
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
