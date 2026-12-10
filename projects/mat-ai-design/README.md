@@ -66,8 +66,8 @@ A platform-neutral Worker adapter is included at `cloudflare/worker.js`, with `w
    - `wrangler secret put OPENROUTER_API_KEY`
    - `wrangler secret put GROQ_API_KEY` (optional fallback)
 3. Deploy the Worker: `wrangler deploy`.
-4. Set `window.MAT_AI_API_BASE` before loading `app.js` to the returned Worker origin, e.g. `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev`.
-5. Set `MAT_STUDIO_ORIGIN` in `wrangler.toml` to the exact browser origin serving MAT AI, then deploy again.
+4. Set `window.MAT_AI_API_BASE` before loading `app.js` to the returned Worker origin, e.g. `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev`. The client uses this origin for both `/api/supabase-config` and `/api/mat-ai-chat`.
+5. Set `MAT_STUDIO_ORIGIN` in `wrangler.toml` to the exact browser origin serving MAT AI (Vercel or GitHub Pages), then deploy again. The Worker exposes only the public Supabase URL and publishable key from its environment; it never returns provider secrets.
 
 Cloudflare hosting is prepared in source only. It has not been deployed because no Cloudflare account connection or authorization is available in this workflow. A static GitHub Pages preview cannot execute API routes by itself.
 
