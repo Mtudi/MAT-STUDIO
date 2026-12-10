@@ -100,19 +100,6 @@ module.exports = async function handler(req, res) {
     guest = await verify.json();
   } catch { return json(res, 503, { error: "Could not verify the guest session." }); }
   if (!guest || !guest.id || guest.is_anonymous !== true) return json(res, 403, { error: "A valid anonymous guest session is required." });
-  const forwarded = String(req.headers["x-forwarded-for"] || "");
-  const ip = String(req.headers["x-real-ip"] || forwarded.split(",")[0] || "unknown").trim().slice(0, 80);
-  let quota;
-  try {
-    quota = await consumePersistentQuota(guest.id, ip, process.env);
-  } catch {
-    return json(res, 503, { error: "MAT AI quota protection is temporarily unavailable. Please retry later." });
-  }
-  if (!quota.allowed) {
-    const retry = Math.max(1, Number(quota.retry_after_seconds) || 60);
-    res.setHeader("Retry-After", String(retry));
-    return json(res, 429, { error: "MAT AI free request limit reached. Wait before trying again.", retry_after_seconds: retry });
-  }
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 16) {
     return json(res, 400, { error: "Send between 1 and 16 messages." });
   }
@@ -131,6 +118,20 @@ module.exports = async function handler(req, res) {
   if (!available.length) return json(res, 503, { error: "No provider is configured. Add OPENROUTER_API_KEY or GROQ_API_KEY to the server environment." });
   const preferred = body.provider === "groq" || body.provider === "openrouter" ? body.provider : "auto";
   const candidates = preferred === "auto" ? available : [...available.filter(p => p.id === preferred), ...available.filter(p => p.id !== preferred)];
+  const forwarded = String(req.headers["x-forwarded-for"] || "");
+  const ip = String(req.headers["x-real-ip"] || forwarded.split(",")[0] || "unknown").trim().slice(0, 80);
+  let quota;
+  try {
+    quota = await consumePersistentQuota(guest.id, ip, process.env);
+  } catch {
+    return json(res, 503, { error: "MAT AI quota protection is temporarily unavailable. Please retry later." });
+  }
+  if (!quota.allowed) {
+    const retry = Math.max(1, Number(quota.retry_after_seconds) || 60);
+    res.setHeader("Retry-After", String(retry));
+    return json(res, 429, { error: "MAT AI free request limit reached. Wait before trying again.", retry_after_seconds: retry });
+  }
+
   let headersSent = false;
   let clientDisconnected = false;
   let activeController = null;
