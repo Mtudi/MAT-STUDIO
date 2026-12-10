@@ -18,6 +18,14 @@ MAT AI is a separate interface and API route inside MAT-STUDIO. It reuses the ex
 
 When the preferred provider returns an HTTP error or fails before producing its first text token, the router tries the next configured provider. Once text has been streamed, it does not splice another model into the same answer; it reports an interruption instead.
 
+## Router alternatives considered
+
+- **Custom MAT AI router (current):** minimal dependencies, direct provider control, and the same request contract on Vercel and Cloudflare. It currently covers OpenRouter Free and optional Groq.
+- **OmniRoute:** much broader provider catalog, quota-aware routing, caching, and token compression. It is a strong later candidate, but it introduces a separately hosted gateway and its own deployment/configuration lifecycle. See [OmniRoute](https://github.com/cheaper-inference/OmniRoute).
+- **LiteLLM:** mature OpenAI-compatible gateway with routing and fallback, but a separate Python service and additional operational components are unnecessary for this first personal version. See [LiteLLM](https://github.com/BerriAI/litellm).
+
+Decision: keep MAT AI's first release small and auditable. Revisit OmniRoute or LiteLLM if the provider list grows enough to justify a dedicated gateway service.
+
 ## Required server environment
 
 The deployment already uses these variables for the existing MAT-STUDIO guest chat; verify they remain configured in the Vercel project:
