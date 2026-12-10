@@ -160,17 +160,6 @@ export default {
       guest = await verify.json();
     } catch { return json({ error: "Could not verify the guest session." }, 503, headers); }
     if (!guest?.id || guest.is_anonymous !== true) return json({ error: "A valid anonymous guest session is required." }, 403, headers);
-    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    let quota;
-    try {
-      quota = await consumePersistentQuota(guest.id, ip, env);
-    } catch {
-      return json({ error: "MAT AI quota protection is temporarily unavailable. Please retry later." }, 503, headers);
-    }
-    if (!quota.allowed) {
-      const retry = Math.max(1, Number(quota.retry_after_seconds) || 60);
-      return json({ error: "MAT AI free request limit reached. Wait before trying again.", retry_after_seconds: retry }, 429, { ...headers, "Retry-After": String(retry) });
-    }
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 16) return json({ error: "Send between 1 and 16 messages." }, 400, headers);
     let total = 0;
     const messages = [];
@@ -186,6 +175,18 @@ export default {
     if (!all.length) return json({ error: "Add OPENROUTER_API_KEY or GROQ_API_KEY as Worker secrets." }, 503, headers);
     const preferred = ["openrouter", "groq"].includes(body.provider) ? body.provider : "auto";
     const ordered = preferred === "auto" ? all : [...all.filter(p => p.id === preferred), ...all.filter(p => p.id !== preferred)];
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    let quota;
+    try {
+      quota = await consumePersistentQuota(guest.id, ip, env);
+    } catch {
+      return json({ error: "MAT AI quota protection is temporarily unavailable. Please retry later." }, 503, headers);
+    }
+    if (!quota.allowed) {
+      const retry = Math.max(1, Number(quota.retry_after_seconds) || 60);
+      return json({ error: "MAT AI free request limit reached. Wait before trying again.", retry_after_seconds: retry }, 429, { ...headers, "Retry-After": String(retry) });
+    }
+
     for (const provider of ordered) {
       const first = await firstToken(provider, messages, system);
       if (first) return streamResponse(first, provider, headers);
