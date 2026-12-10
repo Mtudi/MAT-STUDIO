@@ -2,6 +2,7 @@ const $ = s => document.querySelector(s);
 const shell = $("#shell"), messages = $("#messages"), input = $("#prompt"), toast = $("#toast");
 let supabase = null, user = null, busy = false, history = [], authTask = null;
 const KEY = "mat-ai-history-v1";
+const API_BASE = String(window.MAT_AI_API_BASE || "").replace(/\/$/, "");
 function notify(message) {
   toast.textContent = message; toast.classList.add("show");
   clearTimeout(notify.timer); notify.timer = setTimeout(() => toast.classList.remove("show"), 2600);
@@ -95,7 +96,7 @@ async function sendMessage(text) {
     const sessionResult = await supabase.auth.getSession();
     const token = sessionResult.data?.session?.access_token;
     if (!token) throw new Error("Guest session expired. Reconnect and retry.");
-    const response = await fetch("/api/mat-ai-chat", {
+    const response = await fetch(API_BASE + "/api/mat-ai-chat", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         guestToken: token, messages: history.slice(-16), provider: $("#model").value,
