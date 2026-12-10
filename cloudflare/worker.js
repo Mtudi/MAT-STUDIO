@@ -1,6 +1,5 @@
 "use strict";
 
-const guestLimits = new Map();
 const encoder = new TextEncoder();
 const json = (body, status, headers = {}) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers }
@@ -10,11 +9,37 @@ function cors(origin, env) {
   if (origin && origin !== allowed) return null;
   return { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
 }
-function limit(key, max, windowMs) {
-  const now = Date.now(), item = guestLimits.get(key);
-  if (!item || now >= item.reset) { guestLimits.set(key, { count: 1, reset: now + windowMs }); return true; }
-  if (item.count >= max) return false;
-  item.count++; return true;
+async function consumePersistentQuota(guestId, ip, env) {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY || !env.MAT_AI_RATE_LIMIT_SALT) {
+    throw new Error("Persistent quota is not configured.");
+  }
+  const key = await crypto.subtle.importKey(
+    "raw", encoder.encode(env.MAT_AI_RATE_LIMIT_SALT),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(ip || "unknown"));
+  const ipHash = Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
+  const endpoint = env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/rpc/mat_ai_consume_rate_limit";
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
+    },
+    body: JSON.stringify({
+      p_guest_id: guestId,
+      p_ip_hash: ipHash,
+      p_guest_limit: 12,
+      p_guest_window_seconds: 900,
+      p_ip_limit: 50,
+      p_ip_window_seconds: 86400
+    })
+  });
+  if (!response.ok) throw new Error("Persistent quota service unavailable.");
+  const result = await response.json();
+  if (!result || typeof result.allowed !== "boolean") throw new Error("Invalid persistent quota response.");
+  return result;
 }
 function parseFrame(frame) {
   for (const line of frame.split(/\r?\n/)) {
@@ -136,8 +161,16 @@ export default {
     } catch { return json({ error: "Could not verify the guest session." }, 503, headers); }
     if (!guest?.id || guest.is_anonymous !== true) return json({ error: "A valid anonymous guest session is required." }, 403, headers);
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    if (!limit("u:" + guest.id, 12, 900000) || !limit("ip:" + ip, 50, 86400000)) return json({ error: "MAT AI free request limit reached. Wait before trying again." }, 429, headers);
-    if (guestLimits.size > 5000) for (const [key, value] of guestLimits) if (Date.now() >= value.reset) guestLimits.delete(key);
+    let quota;
+    try {
+      quota = await consumePersistentQuota(guest.id, ip, env);
+    } catch {
+      return json({ error: "MAT AI quota protection is temporarily unavailable. Please retry later." }, 503, headers);
+    }
+    if (!quota.allowed) {
+      const retry = Math.max(1, Number(quota.retry_after_seconds) || 60);
+      return json({ error: "MAT AI free request limit reached. Wait before trying again.", retry_after_seconds: retry }, 429, { ...headers, "Retry-After": String(retry) });
+    }
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 16) return json({ error: "Send between 1 and 16 messages." }, 400, headers);
     let total = 0;
     const messages = [];
