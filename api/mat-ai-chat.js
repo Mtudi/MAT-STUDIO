@@ -1,16 +1,33 @@
 "use strict";
 
-const guestRate = new Map();
-function allow(key, limit, windowMs) {
-  const now = Date.now();
-  const current = guestRate.get(key);
-  if (!current || now >= current.resetAt) {
-    guestRate.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-  if (current.count >= limit) return false;
-  current.count++;
-  return true;
+const { createHmac } = require("crypto");
+
+async function consumePersistentQuota(guestId, ip, env) {
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  const salt = env.MAT_AI_RATE_LIMIT_SALT;
+  if (!serviceKey || !salt) throw new Error("Persistent quota is not configured.");
+  const ipHash = createHmac("sha256", salt).update(ip || "unknown").digest("hex");
+  const endpoint = env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/rpc/mat_ai_consume_rate_limit";
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: serviceKey,
+      Authorization: "Bearer " + serviceKey
+    },
+    body: JSON.stringify({
+      p_guest_id: guestId,
+      p_ip_hash: ipHash,
+      p_guest_limit: 12,
+      p_guest_window_seconds: 900,
+      p_ip_limit: 50,
+      p_ip_window_seconds: 86400
+    })
+  });
+  if (!response.ok) throw new Error("Persistent quota service unavailable.");
+  const result = await response.json();
+  if (!result || typeof result.allowed !== "boolean") throw new Error("Invalid persistent quota response.");
+  return result;
 }
 function json(res, status, body) {
   res.statusCode = status;
@@ -85,12 +102,16 @@ module.exports = async function handler(req, res) {
   if (!guest || !guest.id || guest.is_anonymous !== true) return json(res, 403, { error: "A valid anonymous guest session is required." });
   const forwarded = String(req.headers["x-forwarded-for"] || "");
   const ip = String(req.headers["x-real-ip"] || forwarded.split(",")[0] || "unknown").trim().slice(0, 80);
-  if (!allow("u:" + guest.id, 12, 15 * 60 * 1000) || !allow("ip:" + ip, 50, 24 * 60 * 60 * 1000)) {
-    return json(res, 429, { error: "MAT AI free request limit reached. Wait before trying again." });
+  let quota;
+  try {
+    quota = await consumePersistentQuota(guest.id, ip, process.env);
+  } catch {
+    return json(res, 503, { error: "MAT AI quota protection is temporarily unavailable. Please retry later." });
   }
-  if (guestRate.size > 5000) {
-    const now = Date.now();
-    for (const [key, value] of guestRate) if (now >= value.resetAt) guestRate.delete(key);
+  if (!quota.allowed) {
+    const retry = Math.max(1, Number(quota.retry_after_seconds) || 60);
+    res.setHeader("Retry-After", String(retry));
+    return json(res, 429, { error: "MAT AI free request limit reached. Wait before trying again.", retry_after_seconds: retry });
   }
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 16) {
     return json(res, 400, { error: "Send between 1 and 16 messages." });
