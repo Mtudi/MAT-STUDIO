@@ -1,16 +1,14 @@
 {
-  "id": "./",
-  "name": "NOIR — Personal Space",
-  "short_name": "NOIR",
-  "description": "A private, offline-first space for personal notes and tasks.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
-  "background_color": "#090909",
-  "theme_color": "#090909",
-  "orientation": "portrait",
-  "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ]
+  "id":"./",
+  "name":"NOIR — MATUDI Command Center",
+  "short_name":"NOIR",
+  "description":"The MATUDI project command center.",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "display_override":["standalone","fullscreen"],
+  "background_color":"#080a0f",
+  "theme_color":"#080a0f",
+  "orientation":"any",
+  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
