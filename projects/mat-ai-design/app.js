@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const shell = $("#shell"), messages = $("#messages"), input = $("#prompt"), toast = $("#toast");
-let supabase = null, user = null, busy = false, history = [];
+let supabase = null, user = null, busy = false, history = [], authTask = null;
 const KEY = "mat-ai-history-v1";
 function notify(message) {
   toast.textContent = message; toast.classList.add("show");
@@ -10,8 +10,8 @@ function setStatus(message, connected) {
   $("#connectionStatus").innerHTML = "<i></i> " + message.toUpperCase();
   $("#guestState").textContent = connected ? "CONNECTED" : "OFFLINE";
   $("#composerStatus").textContent = connected ? "FREE GUEST SESSION · READY" : "CONNECT A FREE GUEST SESSION TO START";
-  $("#connectBtn").textContent = connected ? "Guest connected" : "Connect free access";
-  $("#connectBtn").disabled = !!connected;
+  $("#connectBtn").textContent = connected ? "Disconnect guest" : "Connect free access";
+  $("#connectBtn").disabled = false;
 }
 function saveHistory() { try { localStorage.setItem(KEY, JSON.stringify(history.slice(-40))); } catch {} }
 function renderMessage(text, role, persist = false) {
@@ -38,22 +38,29 @@ function restoreHistory() {
   } catch { history = []; }
 }
 async function initAuth() {
-  try {
-    const response = await fetch("/api/supabase-config", { cache: "no-store" });
-    if (!response.ok) throw new Error("Supabase configuration unavailable on this deployment.");
-    const config = await response.json();
-    if (!config.url || !config.publishableKey) throw new Error("Supabase public configuration is incomplete.");
-    await window.__matSupabaseReady;
-    if (!window.supabase?.createClient) throw new Error("Supabase client failed to load.");
-    supabase = window.supabase.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-    const { data, error } = await supabase.auth.getSession(); if (error) throw error;
-    user = data.session?.user || null;
-    setStatus(user?.is_anonymous ? "Guest session active" : "Auth ready · guest needed", !!user?.is_anonymous);
-    supabase.auth.onAuthStateChange((_event, session) => {
-      user = session?.user || null;
+  if (authTask) return authTask;
+  authTask = (async () => {
+    try {
+      const response = await fetch("/api/supabase-config", { cache: "no-store" });
+      if (!response.ok) throw new Error("Supabase configuration unavailable on this deployment.");
+      const config = await response.json();
+      if (!config.url || !config.publishableKey) throw new Error("Supabase public configuration is incomplete.");
+      await window.__matSupabaseReady;
+      if (!window.supabase?.createClient) throw new Error("Supabase client failed to load.");
+      supabase = window.supabase.createClient(config.url, config.publishableKey, { auth: { persistSession: true, autoRefreshToken: true } });
+      const { data, error } = await supabase.auth.getSession(); if (error) throw error;
+      user = data.session?.user || null;
       setStatus(user?.is_anonymous ? "Guest session active" : "Auth ready · guest needed", !!user?.is_anonymous);
-    });
-  } catch (error) { setStatus("Auth unavailable", false); notify(error.message || "Could not initialize authentication."); }
+      supabase.auth.onAuthStateChange((_event, session) => {
+        user = session?.user || null;
+        setStatus(user?.is_anonymous ? "Guest session active" : "Auth ready · guest needed", !!user?.is_anonymous);
+      });
+    } catch (error) {
+      authTask = null; setStatus("Auth unavailable", false);
+      notify(error.message || "Could not initialize authentication.");
+    }
+  })();
+  return authTask;
 }
 async function connectGuest() {
   if (!supabase) await initAuth();
@@ -67,7 +74,14 @@ async function connectGuest() {
     if (!user?.is_anonymous) throw new Error("Supabase did not return an anonymous guest session.");
     setStatus("Guest session active", true); notify("Free guest access connected.");
   } catch (error) { setStatus("Guest sign-in failed", false); notify(error.message || "Guest sign-in failed."); }
-  finally { $("#connectBtn").disabled = !!user?.is_anonymous; }
+}
+async function toggleGuest() {
+  if (user?.is_anonymous && supabase) {
+    try { const { error } = await supabase.auth.signOut(); if (error) throw error; user = null; setStatus("Guest disconnected", false); notify("Guest session disconnected. Local chat history remains on this device."); }
+    catch (error) { notify(error.message || "Could not disconnect guest session."); }
+    return;
+  }
+  await connectGuest();
 }
 async function sendMessage(text) {
   if (busy) return;
@@ -99,6 +113,8 @@ async function sendMessage(text) {
         if (item.provider) {
           provider = item.provider;
           $("#routerState").textContent = "LIVE";
+          $("#openrouterState").textContent = provider === "openrouter" ? "ACTIVE" : "FALLBACK READY";
+          $("#groqState").textContent = provider === "groq" ? "ACTIVE" : "FALLBACK READY";
           $("#connectionStatus").innerHTML = "<i></i> " + provider.toUpperCase() + " ACTIVE";
         }
         if (typeof item.token === "string") { full += item.token; output.textContent = full; messages.scrollTop = messages.scrollHeight; }
@@ -137,7 +153,7 @@ document.querySelectorAll(".nav button").forEach(button => button.addEventListen
   notify(button.dataset.view === "chat" ? "Workspace ready." : "This section is planned for the next iteration.");
 }));
 document.querySelectorAll("[data-prompt]").forEach(button => button.addEventListener("click", () => { input.value = button.dataset.prompt; input.focus(); }));
-$("#connectBtn").addEventListener("click", connectGuest);
+$("#connectBtn").addEventListener("click", toggleGuest);
 $("#newChat").addEventListener("click", () => {
   if (busy) { notify("Wait for the current response to finish."); return; }
   history = []; saveHistory(); messages.innerHTML = "";
