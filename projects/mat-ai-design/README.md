@@ -32,6 +32,8 @@ The deployment already uses these variables for the existing MAT-STUDIO guest ch
 
 - `SUPABASE_URL`
 - `SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only; required for persistent quotas)
+- `MAT_AI_RATE_LIMIT_SALT` (server-only HMAC salt; generate with `openssl rand -hex 32`)
 - `OPENROUTER_API_KEY`
 
 Optional fallback:
@@ -44,6 +46,12 @@ Optional origin override:
 - `MAT_STUDIO_ORIGIN` (defaults to `https://mat-studio.vercel.app`)
 
 Do not put provider keys in `app.js`, HTML, localStorage, or GitHub. Do not commit a `.env` file.
+
+## Persistent request quotas
+
+Before enabling either API host, apply `supabase/migrations/202612100001_mat_ai_rate_limits.sql` in the Supabase SQL Editor. It creates an RLS-protected table and an atomic Postgres RPC. The API uses the server-only `SUPABASE_SERVICE_ROLE_KEY` to call that RPC; never expose this key to the browser. Set `MAT_AI_RATE_LIMIT_SALT` to the same high-entropy random secret on every host. IP addresses are HMAC-SHA256 hashed before storage; raw IPs are not written to the quota table. If the RPC or secrets are unavailable, the API fails closed with HTTP 503 rather than silently dropping protection.
+
+Default application limits are 12 requests per guest per 15 minutes and 50 requests per hashed IP per 24 hours. These are request-abuse controls, not token allowances. Expired rows should be periodically removed using Supabase Cron or a scheduled SQL job: `delete from public.mat_ai_rate_limits where window_started_at < now() - interval '2 days';`.
 
 ## Free-tier and usage notes
 
@@ -63,6 +71,8 @@ A platform-neutral Worker adapter is included at `cloudflare/worker.js`, with `w
 2. Add server secrets (never commit them):
    - `wrangler secret put SUPABASE_URL`
    - `wrangler secret put SUPABASE_PUBLISHABLE_KEY`
+   - `wrangler secret put SUPABASE_SERVICE_ROLE_KEY`
+   - `wrangler secret put MAT_AI_RATE_LIMIT_SALT`
    - `wrangler secret put OPENROUTER_API_KEY`
    - `wrangler secret put GROQ_API_KEY` (optional fallback)
 3. Deploy the Worker: `wrangler deploy`.
