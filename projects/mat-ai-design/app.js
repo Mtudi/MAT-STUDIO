@@ -74,6 +74,7 @@ async function connectGuest() {
     if (!user?.is_anonymous) throw new Error("Supabase did not return an anonymous guest session.");
     setStatus("Guest session active", true); notify("Free guest access connected.");
   } catch (error) { setStatus("Guest sign-in failed", false); notify(error.message || "Guest sign-in failed."); }
+  finally { $("#connectBtn").disabled = false; }
 }
 async function toggleGuest() {
   if (user?.is_anonymous && supabase) {
