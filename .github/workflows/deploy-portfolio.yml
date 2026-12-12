@@ -6,6 +6,7 @@ on:
     paths:
       - "projects/matudi-official-portfolio/working/**"
       - "projects/noir-preview/**"
+      - "projects/calculator/**"
       - ".github/workflows/deploy-portfolio.yml"
       - ".github/workflows/noir-preview-pages.yml"
   workflow_dispatch:
@@ -32,9 +33,10 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Prepare combined site
         run: |
-          mkdir -p site/portfolio site/noir-preview
+          mkdir -p site/portfolio site/noir-preview site/calculator
           cp -R projects/matudi-official-portfolio/working/. site/portfolio/
           cp -R projects/noir-preview/. site/noir-preview/
+          cp -R projects/calculator/. site/calculator/
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
