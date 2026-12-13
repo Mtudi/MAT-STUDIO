@@ -63,3 +63,32 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   });
 }
+
+
+// Copy the Discord username without inventing a profile URL.
+(()=>{
+  document.querySelectorAll("[data-copy-username]").forEach(button=>{
+    const username=button.dataset.copyUsername;
+    const original=button.innerHTML;
+    button.addEventListener("click",async()=>{
+      try{
+        if(navigator.clipboard&&window.isSecureContext){
+          await navigator.clipboard.writeText(username);
+        }else{
+          const field=document.createElement("textarea");
+          field.value=username;field.setAttribute("readonly","");
+          field.style.position="fixed";field.style.opacity="0";
+          document.body.appendChild(field);field.select();
+          const copied=document.execCommand("copy");field.remove();
+          if(!copied)throw new Error("Clipboard unavailable");
+        }
+        button.textContent="DISCORD COPIED ✓";
+        button.setAttribute("aria-label","Discord username copied: "+username);
+        window.setTimeout(()=>{button.innerHTML=original;button.setAttribute("aria-label","Copy Discord username "+username)},1600);
+      }catch(error){
+        button.textContent=username;
+        button.setAttribute("aria-label","Discord username: "+username+" — copy manually");
+      }
+    });
+  });
+})();
