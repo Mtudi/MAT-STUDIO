@@ -13,3 +13,9 @@
 .install-app:hover,.install-app:focus-visible{background:var(--blue);color:#fff}
 .install-app[hidden]{display:none}
 @media(max-width:800px){.install-app{margin-left:auto;margin-right:8px;padding:8px 10px;font-size:.58rem}}
+
+/* Social username copy control — intentionally matches the existing link treatment. */
+.social-links .social-copy{appearance:none;border:0;border-bottom:1px solid var(--ink);background:transparent;color:inherit;padding:0 0 7px;cursor:pointer;font:inherit;letter-spacing:inherit;text-align:left}
+.social-links .social-copy:hover{color:white;border-color:white}
+.social-links .social-copy:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+@media(max-width:520px){.social-links{gap:14px 18px}}
