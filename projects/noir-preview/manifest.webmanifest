@@ -1,16 +1,35 @@
 {
   "id": "./",
-  "name": "NOIR — Personal Space",
+  "name": "NOIR — MATUDI Personal Digital Archive",
   "short_name": "NOIR",
-  "description": "A private, offline-first space for personal notes and tasks.",
+  "description": "A personal archive of technology, design, chess, history and curiosity.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
-  "background_color": "#090909",
-  "theme_color": "#090909",
-  "orientation": "portrait",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f2f0e9",
+  "theme_color": "#f2f0e9",
+  "categories": ["personalization", "education", "productivity"],
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "About",
+      "short_name": "About",
+      "url": "./#about"
+    },
+    {
+      "name": "Selected Work",
+      "short_name": "Work",
+      "url": "./#work"
+    }
   ]
 }

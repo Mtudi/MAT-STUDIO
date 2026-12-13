@@ -1,82 +1,63 @@
-/* NOIR offline app shell — scoped to /MAT-STUDIO/noir-preview/ */
-const CACHE_NAME = "noir-shell-v2";
-const APP_ROOT = new URL("./", self.registration.scope);
-const APP_INDEX = new URL("index.html", APP_ROOT);
-const APP_SHELL = [
-  APP_ROOT.href,
-  APP_INDEX.href,
-  new URL("manifest.webmanifest", APP_ROOT).href,
-  new URL("icon.svg", APP_ROOT).href
+const CACHE_NAME = 'noir-profile-v3';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './style.css',
+  './script.js',
+  './manifest.webmanifest',
+  './icons/icon.svg'
 ];
 
-self.addEventListener("install", event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
-    await self.skipWaiting();
-  })());
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(
-      keys
-        .filter(key => key.startsWith("noir-shell-") && key !== CACHE_NAME)
-        .map(key => caches.delete(key))
-    );
-    await self.clients.claim();
-  })());
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.filter(key => key.startsWith('matudi-portfolio-') && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener("fetch", event => {
+self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== "GET") return;
+  if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== APP_ROOT.origin || !url.pathname.startsWith(APP_ROOT.pathname)) return;
+  const scopeUrl = new URL(self.registration.scope);
+  if (url.origin !== scopeUrl.origin) return;
 
-  if (request.mode === "navigate") {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      try {
-        const response = await fetch(request);
-        if (response.ok) {
-          const cacheKey = request.url;
-          try {
-            await cache.put(cacheKey, response.clone());
-          } catch (_) {
-            // A cache write must never prevent a successful navigation.
-          }
-        }
-        return response;
-      } catch (_) {
-        return (await cache.match(request)) ||
-          (await cache.match(APP_ROOT.href)) ||
-          (await cache.match(APP_INDEX.href)) ||
-          Response.error();
-      }
-    })());
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+          return response;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
     return;
   }
 
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
-    if (cached) return cached;
-
-    try {
-      const response = await fetch(request);
-      if (response.ok && response.type === "basic") {
-        try {
-          await cache.put(request, response.clone());
-        } catch (_) {
-          // Keep the network response usable even if storage is unavailable.
+  event.respondWith(
+    caches.match(request).then(cached => {
+      if (cached) return cached;
+      return fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
-      }
-      return response;
-    } catch (_) {
-      return Response.error();
-    }
-  })());
+        return response;
+      });
+    })
+  );
 });
