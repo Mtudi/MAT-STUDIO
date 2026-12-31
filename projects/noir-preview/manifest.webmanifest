@@ -1,35 +1,16 @@
 {
   "id": "./",
-  "name": "NOIR — MATUDI Personal Digital Archive",
+  "name": "NOIR — Personal Command Center",
   "short_name": "NOIR",
-  "description": "A personal archive of technology, design, chess, history and curiosity.",
+  "description": "Matudi's local-first workspace for tasks, learning, fitness, chess and projects.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#f2f0e9",
-  "theme_color": "#f2f0e9",
-  "categories": ["personalization", "education", "productivity"],
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "About",
-      "short_name": "About",
-      "url": "./#about"
-    },
-    {
-      "name": "Selected Work",
-      "short_name": "Work",
-      "url": "./#work"
-    }
-  ]
+  "background_color": "#090b12",
+  "theme_color": "#090b12",
+  "categories": ["productivity", "education", "personalization"],
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
