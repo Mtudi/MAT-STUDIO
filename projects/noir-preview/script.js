@@ -51,7 +51,7 @@ function renderAnalytics(){
 }
 function validBackup(x){
  if(!x||x.format!=='NOIR_BACKUP'||x.version!==1||!x.data||typeof x.data!=='object')return false;
- const d=x.data,day=v=>typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T12:00:00'));
+ const d=x.data,day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T12:00:00'));
  if(!Array.isArray(d.tasks)||d.tasks.length>1000||!d.study||typeof d.study!=='object'||Array.isArray(d.study)||!Array.isArray(d.workouts)||d.workouts.length>1000||!Array.isArray(d.weights)||d.weights.length>2000)return false;
  if(!d.tasks.every(t=>t&&Number.isSafeInteger(t.id)&&typeof t.text==='string'&&t.text.length<=100&&typeof t.done==='boolean'&&['normal','high'].includes(t.priority)&&(t.createdAt==null||day(t.createdAt))&&(t.completedAt==null||day(t.completedAt))))return false;
  if(!Object.entries(d.study).every(([k,v])=>day(k)&&Number.isInteger(v)&&v>=0&&v<=60000))return false;
