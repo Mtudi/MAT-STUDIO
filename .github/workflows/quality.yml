@@ -21,3 +21,9 @@ jobs:
           node-version: 22
       - name: Check inline JavaScript and HTML IDs
         run: node scripts/check-static-html.mjs
+      - name: Check NOIR JavaScript syntax
+        run: |
+          node --check projects/noir-preview/noir-core.js
+          node --check projects/noir-preview/script.js
+      - name: Run NOIR core tests
+        run: node --test projects/noir-preview/noir-core.test.cjs
