@@ -9,7 +9,7 @@
 ## 1. Executive result
 
 - The repository default branch is `main`; the inspected HEAD is identical to the supplied baseline commit.
-- The repository contains 19 directories under `projects/`, not only the seven directories referenced by the current GitHub Pages workflows.
+- The repository contains 20 directories under `projects/`, not only the seven directories referenced by the current GitHub Pages workflows.
 - Three workflows independently deploy artifacts to the same GitHub Pages environment: `deploy-portfolio.yml`, `deploy-pixel-fire.yml`, and `deploy-english-one-idea.yml`. The legacy `noir-preview-pages.yml` also deploys there and is triggered on every push to `main`.
 - These workflows do not share one repository-wide deployment concurrency group. They can therefore race and replace the same Pages publication with different, incomplete artifacts.
 - In the latest inspected run set on 2026-12-31, `deploy-portfolio.yml` completed successfully, `noir-preview-pages.yml` was cancelled, and `quality.yml` passed. This is direct evidence of cancellation in the observed run set; it is not proof that every cancellation has the same cause.
@@ -50,7 +50,7 @@ The `projects/` directory currently contains 19 project directories:
 
 `ai-workspace`, `bugatti-atelier`, `bugatti-personal-preview`, `calculator`, `chess-lab`, `christmas`, `deutsch`, `english-one-idea`, `faceted-raven`, `matsong`, `matudi-2d-animation-studio`, `matudi-autonomous-engine`, `matudi-digital-chaos`, `matudi-official-portfolio`, `noir-preview`, `pixel-fire-original`, `pixel-fire-studio`, `pixel-fire`, `portfolio`, `xi`.
 
-The list above contains 20 names; the GitHub directory listing returned 20 entries. This count supersedes the earlier provisional count of 19.
+The directory listing returned 20 entries.
 
 The existing workflows directly reference these deployment sources:
 - `projects/matudi-official-portfolio/working`
@@ -110,7 +110,24 @@ The latest inspected `quality.yml` run for the baseline commit succeeded. This c
 6. Add route-existence smoke tests for every manifest entry.
 7. Keep the existing public production deployment unchanged until branch checks and route tests pass.
 
-## 8. Verification status
+
+## 9. Phase 1 implementation on the audit branch
+
+The following changes are included in the open pull request:
+- Added `projects/noir-preview/noir-core.js`: dependency-free state normalization, safe LocalStorage load/save, unique task ID generation, strict backup validation, and deadline timer arithmetic.
+- Existing unversioned NOIR state is normalized on load. Invalid entries are filtered; malformed JSON is preserved once under `noir-os-v1:corrupt-backup` before safe defaults are used.
+- Added `projects/noir-preview/noir-core.test.cjs` with eight Node built-in tests.
+- Updated the app to load the core before its UI script, reconcile changes from other tabs, persist paused timer state, calculate elapsed timer time from a deadline, and verify storage writes before declaring backup restore successful.
+- Updated the service worker cache to `noir-os-v6`, include the core module, and delete only caches in the `noir-os-` namespace.
+- Extended `quality.yml` to syntax-check both external NOIR scripts and run the NOIR core tests.
+
+### Known implementation limitation
+Cross-tab synchronization is last-writer-wins. It refreshes tabs when another tab writes, but it does not implement conflict-free merging or edit locking. This is an explicit lightweight policy, not a distributed transaction system.
+
+### Deployment workflow decision
+The Pages workflows have **not** been consolidated or disabled. The inventory documents several Vercel-canonical applications, while the Pages workflows publish different full-site artifacts to the same Pages target and disagree about root ownership. A safe consolidation requires a provider-aware route manifest and route-preservation tests. The current PR deliberately avoids changing production publication behavior until that map is proven.
+
+## 10. Verification status
 
 | Gate | Status |
 |---|---|
