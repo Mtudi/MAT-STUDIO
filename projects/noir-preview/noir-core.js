@@ -15,7 +15,7 @@
 
   const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const isDay = value => typeof value === 'string' &&
-    /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+    /^\d{4}-\\d{2}-\\d{2}$/.test(value) &&
     !Number.isNaN(Date.parse(value + 'T12:00:00'));
 
   function normalizeState(input) {
