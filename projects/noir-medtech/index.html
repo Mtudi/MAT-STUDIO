@@ -158,6 +158,100 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;backg
 @media(max-width:720px){.device-visual-layout{grid-template-columns:1fr}.device-photo-button img{height:clamp(210px,68vw,330px)}.visual-parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.device-photo-button img{transition:none}}
 
+
+/* SCIENTIFIC ATLAS × SPATIAL LAB — visual-first design system */
+:root{color-scheme:dark;--atlas-ice:#eaf2f8;--atlas-paper:#f6f9fc;--atlas-ink:#10283c;--atlas-muted:#557083;--atlas-navy:#0a1b2c;--atlas-cyan:#32bcd0;--atlas-line:#cbdbe6}
+body{background:#eaf1f6;color:var(--atlas-ink);background-image:radial-gradient(ellipse at 85% 0%,rgba(87,180,204,.18),transparent 32%),linear-gradient(180deg,#eef4f8,#e8f0f5 68%,#eaf1f6);background-attachment:scroll}
+body:after{display:none}
+.app{max-width:1460px;padding-top:14px}
+.top{padding:10px 14px 15px;border:1px solid rgba(116,158,183,.26);border-radius:15px;background:linear-gradient(115deg,#0b1d2e,#102b40);box-shadow:0 12px 32px rgba(18,48,70,.12)}
+.top:after{right:14px;width:150px}
+.brand{color:#f0f7fb}.brand b{color:#66dce9}.brand small{color:#9cb6c7}
+.pill{background:rgba(255,255,255,.055);border-color:#34536a;color:#c3d6e2}
+.layout{grid-template-columns:210px minmax(0,1fr);gap:20px;margin-top:16px}
+.sidebar{background:linear-gradient(160deg,#10283b,#091a2a);border-color:#28485d;box-shadow:0 15px 36px rgba(16,43,64,.14)}
+.navlabel{color:#8aa9bb}.navbtn{color:#c0d2dd}.navbtn:hover,.navbtn.active{background:rgba(82,171,194,.16);color:#fff}.navbtn.active{box-shadow:inset -2px 0 #59d7e5,0 0 20px rgba(69,190,207,.07)}.navico{color:#72dce7}
+.sidebarfoot{border-color:#29475b;color:#91aabb}
+.main{color:var(--atlas-ink)}
+.main>.section>.hero:not(.hero-neural),.atlas-page-hero{color:var(--atlas-ink)}
+.main>.section>.hero h1{color:#102b40;letter-spacing:-.045em}
+.main>.section>.hero p{color:#587286}
+.eyebrow{color:#168ca6}
+.card{background:linear-gradient(145deg,#fff,#f5f9fc);border-color:#c9d9e4;color:#18364b;box-shadow:0 8px 25px rgba(23,55,77,.055)}
+.card:hover{border-color:#8bbdce;box-shadow:0 12px 28px rgba(23,55,77,.09)}
+.cardhead h2,.cardhead h3{color:#18364b}
+.muted,.card .muted{color:#587286}
+.metric{color:#102c42}
+.progress{background:#dce7ee}.progress i{background:linear-gradient(90deg,#3189c4,#35c0ce);box-shadow:none}
+.info{background:#edf4f8;border-color:#d1e0e9}.info h4{color:#18364b}.info p{color:#557083}
+.listrow{border-color:#dce6ed}.listrow strong{color:#18364b}.listrow small{color:#617b8d}
+.field{background:#fff;color:#16344a;border-color:#c5d7e2}.field::placeholder{color:#8299a8}.field:focus{border-color:#42afc2;box-shadow:0 0 0 3px rgba(50,188,208,.12)}
+.btn{background:#e7f0f5;color:#15354a;border-color:#b9d0dd}.btn:hover{background:#d9eaf1;border-color:#4aaec0;box-shadow:0 5px 15px rgba(38,133,157,.12)}
+.btn.primary{background:linear-gradient(115deg,#0e526b,#176c85);color:#fff;border-color:#267e96}.btn.ghost{background:#f8fbfd;color:#526f82;border-color:#cfdee7}
+.badge{background:#e2f3ef;color:#18755c;border-color:#c4e7dc}.badge.blue{background:#e4f0fa;color:#286b9d;border-color:#c9e0f1}.badge.amber{background:#fff3df;color:#95611c;border-color:#f2dfbd}
+.hero-neural{background:linear-gradient(112deg,#0b2032,#102d42 60%,#12394b);border-color:#315a70;box-shadow:0 18px 45px rgba(14,43,65,.16)}
+.hero-neural h1{color:#f0f8fb}.hero-neural p{color:#bdd0dc}.hero-neural .eyebrow{color:#7ce3ed}.hero-meta{color:#91b0c1}
+.device{background:#fff;border-color:#d0dfe8;color:#17374c;box-shadow:0 7px 22px rgba(18,53,76,.07)}
+.device:hover{border-color:#66bdcd;box-shadow:0 14px 30px rgba(18,53,76,.12),0 0 0 1px rgba(66,178,196,.1)}
+.device h3{color:#15374d}.device p{color:#5a7486}
+.deviceicon{background:linear-gradient(145deg,#e5f0f6,#f8fbfd);border-color:#d6e4ec}
+.deviceicon svg{filter:none}
+.tag{border-color:#c5e0e8;background:#edf7fa;color:#28758a}
+.option{background:#fff;color:#17374c;border-color:#cbdce6}.option:hover{background:#eef7fa;border-color:#55b5c5}
+.option.correct{background:#e4f5ed;border-color:#66bd96;color:#155d43}.option.wrong{background:#fff0f1;border-color:#df8993;color:#8b3441}
+.feedback{background:#e5f5ef;color:#155d48}.feedback.bad{background:#fff0f1;color:#8b3441}
+.casebox{background:#f4f8fb;border-color:#d2e0e8;color:#17374c}
+.step{border-color:#dce6ed}.stepnum{background:#dff1f5;color:#167e94}
+.checkline{color:#29485d;border-color:#dce6ed}
+.diagram{background:linear-gradient(145deg,#0a1b2b,#102b3d);border-color:#294d63}
+.diagram text{fill:#e0f0f7}.diagram .node{fill:#15364a;stroke:#5dc9d8}.diagram .wire{stroke:#65dce8}
+.footer{border-color:#cbdbe5;color:#587286}
+.toast{background:#123d47;border-color:#39808a;color:#e2fbfb}
+.atlas-page-hero{align-items:end;margin:20px 0 16px}
+.atlas-page-hero h1{font-size:clamp(28px,4vw,42px);margin:8px 0 5px}
+.atlas-hero-index{font:9px/1.9 ui-monospace,monospace;letter-spacing:.12em;text-align:left;color:#69869a;border-left:2px solid #70cbd8;padding-left:12px}
+.atlas-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:0 0 14px;border:1px solid #c9dce7;border-radius:15px;background:linear-gradient(110deg,#fdfefe,#e8f3f8);box-shadow:0 8px 22px rgba(25,66,91,.045)}
+.atlas-intro>div{min-width:0}.atlas-intro-kicker,.atlas-section-index{display:block;font:800 9px/1.5 ui-monospace,monospace;letter-spacing:.15em;color:#168ba1}
+.atlas-intro strong{display:block;font-size:17px;color:#17374c;margin:5px 0}
+.atlas-intro p{font-size:11px;line-height:1.8;color:#5c7688;margin:0}
+.atlas-search-wrap{display:grid;gap:6px;min-width:min(260px,40%);font-size:10px;color:#527084}
+.atlas-library{padding:17px;border:1px solid #cbdbe5;border-radius:16px;background:rgba(255,255,255,.62)}
+.atlas-library>.cardhead{align-items:center;margin-bottom:14px}
+.atlas-library .cardhead h2{font-size:18px;margin:5px 0 0}
+.atlas-device-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.atlas-device{padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(145px,.9fr) minmax(0,1.1fr);min-height:190px;align-items:stretch}
+.atlas-device .deviceicon{height:100%;min-height:190px;margin:0;border:0;border-radius:0;position:relative;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#dceaf2,#f2f7fa)}
+.atlas-device-image img{width:100%;height:100%;min-height:190px;position:absolute;inset:0;object-fit:contain;padding:12px;mix-blend-mode:multiply}
+.atlas-device-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 72%,rgba(255,255,255,.7));pointer-events:none}
+.device-icon-fallback{width:100%;height:100%;display:grid;place-items:center}
+.device-icon-fallback svg{width:80%;height:110px;stroke:#258ba2}
+.device-image-label{position:absolute;bottom:9px;left:10px;z-index:1;font:8px ui-monospace,monospace;letter-spacing:.12em;color:#52788a;background:rgba(255,255,255,.8);padding:5px 7px;border-radius:5px}
+.atlas-device-copy{padding:15px 15px 13px;display:flex;flex-direction:column;min-width:0}
+.atlas-device-kicker{font:800 8px ui-monospace,monospace;letter-spacing:.1em;color:#36869b;margin-bottom:7px}
+.atlas-device h3{font-size:16px;margin:0 0 5px}
+.atlas-device p{font-size:11px;line-height:1.8;margin:0;color:#5d7688}
+.atlas-device-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+.atlas-device-footer .tag{margin:0}
+.atlas-open{font-size:10px;color:#167f96;font-weight:800}
+.atlas-open b{font-size:14px;margin-right:4px}
+.device-visual-layout{grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:16px}
+.device-photo.card{background:#fff}
+.device-photo-button{background:#eaf2f7;border-color:#c8dce6}
+.device-photo-button img{background:radial-gradient(ellipse at center,#f8fbfd,#e5eef4 78%)}
+.device-photo figcaption{color:#5c7485}
+.device-photo figcaption a{color:#087f99}
+.visual-note{background:#f1f7fa;border-color:#d2e3eb;color:#526f82}
+.visual-part{background:#f5f9fb;color:#17374c;border-color:#d1e0e8}
+.visual-part b{color:#176b82}.visual-part span{color:#627d8f}
+.visual-part[aria-pressed="true"]{background:#e5f4f7;border-color:#42aabe;box-shadow:inset -3px 0 #35b8c9}
+.visual-explain{background:linear-gradient(140deg,#102d42,#0a1c2c);border-color:#315b70}
+.image-lightbox{background:rgba(3,13,22,.96)}
+@media(max-width:950px){.atlas-device{grid-template-columns:1fr;min-height:0}.atlas-device .deviceicon,.atlas-device-image img{height:150px;min-height:150px}.atlas-device-copy{min-height:160px}}
+@media(max-width:720px){.atlas-intro{align-items:stretch;flex-direction:column}.atlas-search-wrap{min-width:0;width:100%}.atlas-device-grid{grid-template-columns:1fr}.atlas-device{grid-template-columns:minmax(115px,.78fr) minmax(0,1.22fr)}.atlas-device .deviceicon,.atlas-device-image img{height:100%;min-height:170px}.atlas-device-copy{min-height:170px}.atlas-page-hero{display:block}.atlas-hero-index{display:none}.device-visual-layout{grid-template-columns:1fr}}
+@media(max-width:430px){.atlas-device{grid-template-columns:1fr}.atlas-device .deviceicon,.atlas-device-image img{height:175px;min-height:175px}.atlas-device-copy{min-height:150px}.atlas-library{padding:11px}.atlas-intro{padding:15px}.atlas-device h3{font-size:15px}}
+@media(min-width:951px){.atlas-device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-device{min-height:205px}.atlas-device .deviceicon,.atlas-device-image img{min-height:205px}}
+@media(prefers-reduced-motion:reduce){.atlas-device,.atlas-device *{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -188,8 +282,9 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;backg
   </div>
 </section>
 <section id="devices" class="section">
-  <div class="hero"><div><div class="eyebrow">KNOWLEDGE BASE / DEVICES</div><h1>مكتبة الأجهزة</h1><p>مداخل تعليمية لفهم البنية الوظيفية للأجهزة الطبية.</p></div></div>
-  <div class="card"><div class="cardhead"><h2>الأجهزة المتاحة</h2><input id="deviceSearch" class="field search" placeholder="ابحث عن جهاز..." aria-label="ابحث عن جهاز"></div><div class="devicegrid" id="allDevices"></div></div>
+  <div class="hero atlas-page-hero"><div><div class="eyebrow">VISUAL KNOWLEDGE ATLAS / 01</div><h1>مكتبة الأجهزة</h1><p>ابدأ من شكل الجهاز، ثم استكشف مكوّناته وطريقة عمله خطوة بخطوة.</p></div><span class="atlas-hero-index">4 DEVICE FAMILIES<br>VISUAL-FIRST LEARNING</span></div>
+  <div class="atlas-intro"><div><span class="atlas-intro-kicker">HOW TO LEARN</span><strong>شاهد ← استكشف ← افهم</strong><p>اختر جهازاً لعرض صورته المرجعية، مكوّناته، مخططه الوظيفي، ومحاور فهم الأعطال.</p></div><label class="atlas-search-wrap"><span>ابحث عن جهاز</span><input id="deviceSearch" class="field search" placeholder="مثال: ECG أو مضخة..." aria-label="ابحث عن جهاز"></label></div>
+  <div class="atlas-library"><div class="cardhead"><div><span class="atlas-section-index">01 / DEVICE COLLECTION</span><h2>الأجهزة المتاحة</h2></div><span class="badge blue">VISUAL GUIDE</span></div><div class="devicegrid atlas-device-grid" id="allDevices"></div></div>
 </section>
 <section id="deviceDetail" class="section">
   <div id="deviceContent"></div>
@@ -244,7 +339,7 @@ function save(){try{localStorage.setItem("noir-medtech-state",JSON.stringify(sta
 function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
 function renderStats(){document.getElementById("score").innerHTML=state.xp+' <small>XP</small>';document.getElementById("xpbar").style.width=(state.xp%101)+"%";document.getElementById("quizCount").textContent=state.quizzes;document.getElementById("caseCount").textContent=state.cases;document.getElementById("maintCount").textContent=state.maintenance.length+"/5"}
 function iconSvg(id){const shapes={monitor:'<rect x="28" y="9" width="84" height="65" rx="7"/><path d="M35 43h14l7-16 10 31 10-23 8 8h20"/><path d="M58 78h24m-12-4v12m-25 0h50"/>',ventilator:'<rect x="42" y="8" width="58" height="78" rx="7"/><rect x="50" y="16" width="42" height="25" rx="3"/><path d="M54 31h8l5-8 7 13 5-7h8M56 51h30M56 60h30M56 69h20M100 25h13v32h-13M57 86v6m28-6v6"/>',ecg:'<rect x="29" y="12" width="83" height="62" rx="6"/><path d="M35 44h16l7-14 10 29 11-22 7 7h19"/><path d="M57 78v9m27-9v9m-39 0h51"/>',infusion:'<path d="M48 12h45v11H48zM54 23v42h33V23M60 31h21M60 39h21M60 47h21M70 65v18M57 84h27"/><path d="M70 12V5m0 78c0 8 13 8 13 0"/>',default:'<rect x="25" y="12" width="90" height="62" rx="7"/><path d="M38 42h16l8-12 10 25 9-17 8 4h13M60 78v8m20-8v8m-31 0h62"/>'};return '<svg viewBox="0 0 140 100" fill="none" stroke="#65dce6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[id]||shapes.default)+'</svg>'}
-function deviceCard(d){return '<article class="device" data-device="'+d.id+'" tabindex="0" role="button" aria-label="فتح '+d.name+'"><div class="deviceicon">'+iconSvg(d.id)+'</div><h3>'+d.name+'</h3><p>'+d.ar+' · '+d.desc+'</p><span class="tag">'+d.type+'</span><span class="tag">'+d.level+'</span></article>'}
+function deviceCard(d){return '<article class="device atlas-device" data-device="'+d.id+'" tabindex="0" role="button" aria-label="فتح '+d.name+'"><div class="deviceicon atlas-device-image"><img src="'+d.image+'" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="device-icon-fallback" hidden>'+iconSvg(d.id)+'</div><span class="device-image-label">DEVICE / '+d.type.toUpperCase()+'</span></div><div class="atlas-device-copy"><div class="atlas-device-kicker">'+d.level+' · VISUAL GUIDE</div><h3>'+d.name+'</h3><p>'+d.ar+' · '+d.desc+'</p><div class="atlas-device-footer"><span class="tag">'+d.type+'</span><span class="atlas-open">استكشف الجهاز <b>←</b></span></div></div></article>'}
 function renderDevices(target,filter=""){const el=document.getElementById(target);const q=filter.toLowerCase();el.innerHTML=devices.filter(d=>(d.name+" "+d.ar+" "+d.type).toLowerCase().includes(q)).map(deviceCard).join("")||'<div class="empty">لا توجد نتائج مطابقة.</div>';el.querySelectorAll("[data-device]").forEach(x=>{x.addEventListener("click",()=>openDevice(x.dataset.device));x.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDevice(x.dataset.device)}})})}
 function openDevice(id){const d=devices.find(x=>x.id===id);if(!d)return;document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("deviceDetail").classList.add("active");document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page==="devices"));document.getElementById("deviceContent").innerHTML='<div class="detailtop"><div><div class="eyebrow">DEVICE PROFILE / '+d.type.toUpperCase()+'</div><h2>'+d.name+'</h2><p>'+d.ar+' · '+d.desc+'</p></div><div class="actions"><button class="btn ghost" id="backDevices">رجوع للمكتبة</button></div></div><div class="device-visual-layout"><figure class="device-photo card"><div class="visual-section-label"><h3>الصورة الحقيقية للجهاز</h3><span class="badge blue">REFERENCE PHOTO</span></div><button class="device-photo-button" id="devicePhotoOpen" type="button" aria-label="تكبير صورة الجهاز"><img id="deviceMainPhoto" src="'+d.image+'" alt="'+d.imageAlt+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 640 360%22%3E%3Crect width=%22640%22 height=%22360%22 fill=%22%230b1724%22/%3E%3Ctext x=%22320%22 y=%22170%22 text-anchor=%22middle%22 fill=%22%2369e7ef%22 font-size=%2224%22%3EImage unavailable%3C/text%3E%3Ctext x=%22320%22 y=%22210%22 text-anchor=%22middle%22 fill=%22%238499aa%22 font-size=%2215%22%3ESee source link below%3C/text%3E%3C/svg%3E\'"></button><figcaption>صورة مرجعية لجهاز حقيقي. قد يختلف التصميم والتوزيع بين الشركات والطرازات. المصدر: <a href="'+d.imageSource+'" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> · '+d.imageCredit+' · <a href="'+d.imageLicense+'" target="_blank" rel="noopener noreferrer">الترخيص</a>.</figcaption><div class="visual-note">تنبيه تعليمي: الصورة تعرض مثالاً لطراز واحد، ولا تعني أن كل الأجهزة من هذا النوع لها نفس الشكل أو ترتيب الأجزاء.</div></figure><section class="card" aria-labelledby="visualPartsTitle"><div class="visual-section-label"><h3 id="visualPartsTitle">استكشف أجزاء الجهاز</h3><span class="badge">TAP TO LEARN</span></div><p class="muted tiny" style="line-height:1.8;margin:0 0 10px">اضغط على أي جزء لتعرف اسمه ووظيفته. هذه قائمة مفاهيمية عامة وليست تحديداً لمواضع الأجزاء داخل الصورة.</p><div class="visual-parts" id="visualParts">'+d.parts.map((p,i)=>'<button class="visual-part" type="button" data-visual-part="'+i+'" aria-pressed="'+(i===0?'true':'false')+'"><b>'+p[0]+'</b><span>اضغط لعرض الوظيفة</span></button>').join("")+'</div><div class="visual-explain" id="visualExplain" aria-live="polite"><strong>'+d.parts[0][0]+'</strong><p>'+d.parts[0][1]+'</p></div></section></div><div class="image-lightbox" id="deviceImageLightbox" role="dialog" aria-modal="true" aria-label="صورة الجهاز المكبرة"><button type="button" id="deviceImageClose" aria-label="إغلاق الصورة">×</button><img src="'+d.image+'" alt="'+d.imageAlt+'"></div><div class="grid"><div class="card span7"><div class="cardhead"><h3>المخطط الوظيفي المبسط</h3><span class="badge blue">CONCEPTUAL</span></div><div class="diagram"><svg viewBox="0 0 620 150" role="img" aria-label="مخطط وظيفي مبسط لتدفق الإشارة"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#57d4e2"/></marker></defs>'+d.blocks.map((b,i)=>{const x=8+i*153;return '<rect class="node" x="'+x+'" y="40" width="132" height="58" rx="9"/><text x="'+(x+66)+'" y="64" text-anchor="middle">'+b.split(" / ")[0]+'</text><text x="'+(x+66)+'" y="82" text-anchor="middle" style="font-size:9px;fill:#8da8bd">'+(i===0?"INPUT":i===d.blocks.length-1?"OUTPUT":"PROCESS")+'</text>'+(i<d.blocks.length-1?'<path class="wire" marker-end="url(#arr)" d="M'+(x+133)+' 69h18"/>':'')}).join("")+'</svg></div><h3 style="font-size:13px;margin:17px 0 7px">مبدأ العمل</h3><p class="muted" style="font-size:12px;line-height:2">'+d.principle+'</p></div><div class="card span5"><div class="cardhead"><h3>الوظيفة الأساسية</h3><span class="badge">'+d.level+'</span></div><p class="muted" style="font-size:12px;line-height:1.9">'+d.use+'</p><div class="info" style="margin-top:14px"><h4>ملاحظة سلامة</h4><p>'+d.warning+'</p></div></div><div class="card span6"><div class="cardhead"><h3>المكونات الرئيسية</h3><span class="eyebrow">COMPONENTS</span></div>'+d.parts.map(p=>'<div class="listrow"><div><strong>'+p[0]+'</strong><small>'+p[1]+'</small></div></div>').join("")+'</div><div class="card span6"><div class="cardhead"><h3>محاور فحص تعليمية</h3><span class="eyebrow">LEARNING CHECKS</span></div><ul class="bullets">'+d.checks.map(c=>'<li>'+c+'</li>').join("")+'</ul><button class="btn primary" id="startCaseFromDevice">انتقل إلى محاكي الأعطال</button></div></div>';document.getElementById("backDevices").onclick=()=>showPage("devices");document.getElementById("startCaseFromDevice").onclick=()=>showPage("simulator");const photoBox=document.getElementById("deviceImageLightbox");const closePhoto=()=>{photoBox.classList.remove("open");document.getElementById("devicePhotoOpen").focus()};document.getElementById("devicePhotoOpen").onclick=()=>{photoBox.classList.add("open");document.getElementById("deviceImageClose").focus()};document.getElementById("deviceImageClose").onclick=closePhoto;photoBox.onclick=e=>{if(e.target===photoBox)closePhoto()};document.addEventListener("keydown",function imageEsc(e){if(e.key==="Escape"&&photoBox.classList.contains("open")){closePhoto();document.removeEventListener("keydown",imageEsc)}});document.querySelectorAll("[data-visual-part]").forEach(btn=>btn.addEventListener("click",()=>{const p=d.parts[Number(btn.dataset.visualPart)];document.querySelectorAll("[data-visual-part]").forEach(x=>x.setAttribute("aria-pressed",String(x===btn)));document.getElementById("visualExplain").innerHTML="<strong>"+p[0]+"</strong><p>"+p[1]+"</p>"}));}
 function showPage(id){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===id||(id==="deviceDetail"&&b.dataset.page==="devices")));if(id==="devices")renderDevices("allDevices",document.getElementById("deviceSearch").value);window.scrollTo({top:0,behavior:"smooth"})}
