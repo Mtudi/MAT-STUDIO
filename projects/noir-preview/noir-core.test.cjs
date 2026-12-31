@@ -77,6 +77,9 @@ test('backup validation rejects duplicate IDs, bad dates and malformed nested da
   const invalidDate = structuredClone(base);
   invalidDate.data.study = { '2026-99-99': 30 };
   assert.equal(Core.isValidBackup(invalidDate), false);
+  const impossibleDate = structuredClone(base);
+  impossibleDate.data.study = { '2026-02-31': 30 };
+  assert.equal(Core.isValidBackup(impossibleDate), false);
   const invalidWorkout = structuredClone(base);
   invalidWorkout.data.workouts = [{ date: '2026-12-31', note: 12 }];
   assert.equal(Core.isValidBackup(invalidWorkout), false);
