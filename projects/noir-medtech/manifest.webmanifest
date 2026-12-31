@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "NOIR MedTech Lab",
+  "short_name": "NOIR MedTech",
+  "description": "Offline-ready medical technology engineering learning lab.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "categories": ["education", "productivity"],
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
