@@ -1,5 +1,5 @@
-const CACHE='noir-os-v5';
-const CORE=['./','./index.html','./style.css','./script.js','./manifest.webmanifest','./icon.svg'];
+const CACHE='noir-os-v6';
+const CORE=['./','./index.html','./style.css','./script.js','./noir-core.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('noir-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('noir-os-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;if(r.mode==='navigate'){event.respondWith(fetch(r).then(response=>{if(response.ok)caches.open(CACHE).then(c=>c.put('./index.html',response.clone()));return response;}).catch(()=>caches.match('./index.html')));return;}event.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(response=>{if(response.ok)caches.open(CACHE).then(c=>c.put(r,response.clone()));return response;})));});
