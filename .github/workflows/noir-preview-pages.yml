@@ -1,6 +1,11 @@
-name: Manual combined GitHub Pages deployment
+name: NOIR MedTech GitHub Pages deployment
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/noir-medtech/**"
+      - ".github/workflows/noir-preview-pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -9,8 +14,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: matudi-combined-pages
-  cancel-in-progress: true
+  group: noir-medtech-pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
