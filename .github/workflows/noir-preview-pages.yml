@@ -27,9 +27,10 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Prepare combined site
         run: |
-          mkdir -p site/portfolio site/noir-preview
+          mkdir -p site/portfolio site/noir-preview site/noir-medtech
           cp -R projects/matudi-official-portfolio/working/. site/portfolio/
           cp -R projects/noir-preview/. site/noir-preview/
+          cp -R projects/noir-medtech/. site/noir-medtech/
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
